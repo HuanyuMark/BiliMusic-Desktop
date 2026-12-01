@@ -1,0 +1,6 @@
+{
+  "kind": "fixed",
+  "platforms": ["android", "android-large", "android-large-armv7"],
+  "summary": "修复 Android 上选择 Hi-Res 无损音质后无法播放或提示媒体服务中断的问题。",
+  "detail": "Android 的 MediaPlayer 不能稳定解码 B 站的无损 MP4 封装。播放 Hi-Res 时改由本机从同一份音轨无损提取原生 FLAC，再交给系统播放器；切换音质时继续播放原音源，并保留 AAC 回退。提取后的实际采样率、位深和声道写入播放计划与 /lossless 响应头，供测试断言最终播放的是 Hi-Res。"
+}

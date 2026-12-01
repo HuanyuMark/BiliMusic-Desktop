@@ -326,3 +326,13 @@ test('Android accepts expanded background collection parts and avoids a second r
   assert.equal(nativeTest.plays.length, 0)
   assert.equal(s.getState().status, 'error')
 })
+test('Android forwards the cached source flag so a server death can fall back to AAC', async () => {
+  const s = setup()
+  globalThis.iosTest = {plan: async () => ({url: `http://127.0.0.1:1234/token/${track.id}`, source: 'cache'})}
+  try {
+    await s.getState().play(track)
+    assert.equal(nativeTest.plays.at(-1)[13], true)
+  } finally {
+    delete globalThis.iosTest
+  }
+})

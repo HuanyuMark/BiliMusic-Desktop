@@ -1,12 +1,13 @@
 use super::{
+    flac_export::{self, AudioFormat},
     legacy_avc::AvcPatch,
-    playback_cache::{CHUNK_SIZE, PlaybackCache, Variant},
+    playback_cache::{CHUNK_SIZE, PlaybackCache, Variant, fingerprint_codec},
 };
 use axum::{
     Router,
     body::Body,
     extract::{OriginalUri, Path, State},
-    http::{HeaderMap, HeaderValue, Response, StatusCode, header},
+    http::{HeaderMap, HeaderName, HeaderValue, Response, StatusCode, header},
     routing::get,
 };
 use futures_util::StreamExt;
@@ -25,7 +26,7 @@ use std::{
 };
 use tauri::{Emitter, Manager};
 use tokio::{
-    io::{AsyncReadExt, AsyncSeekExt},
+    io::{AsyncReadExt, AsyncSeekExt, AsyncWriteExt},
     net::TcpListener,
     sync::{Mutex, RwLock},
 };
@@ -52,6 +53,44 @@ enum FragmentManifest {
 // streaming tasks.
 type LegacyAvcCell = Arc<tokio::sync::OnceCell<Option<(u64, Arc<AvcPatch>)>>>;
 
+const LOSSLESS_WAIT: Duration = Duration::from_secs(20);
+const LOSSLESS_DOWNLOAD_LIMIT: u64 = 512 * 1024 * 1024;
+const LOSSLESS_DISK_LIMIT: u64 = 1024 * 1024 * 1024;
+
+/// Android's platform MediaPlayer has no reliable FLAC-in-MP4 path. A derived
+/// native `.flac` is served instead of Bilibili's fragmented container.
+#[derive(Clone)]
+enum RawStatus {
+    Pending,
+    Ready {
+        path: std::path::PathBuf,
+        format: AudioFormat,
+    },
+    Failed(String),
+}
+struct RawFlac {
+    status: tokio::sync::watch::Sender<RawStatus>,
+}
+impl RawFlac {
+    fn pending() -> Self {
+        let (status, _) = tokio::sync::watch::channel(RawStatus::Pending);
+        Self { status }
+    }
+    fn ready(path: std::path::PathBuf, format: AudioFormat) -> Self {
+        let (status, _) = tokio::sync::watch::channel(RawStatus::Ready { path, format });
+        Self { status }
+    }
+    fn finish(&self, result: Result<(std::path::PathBuf, AudioFormat), String>) {
+        let _ = self.status.send(match result {
+            Ok((path, format)) => RawStatus::Ready { path, format },
+            Err(message) => RawStatus::Failed(message),
+        });
+    }
+    fn current(&self) -> RawStatus {
+        self.status.borrow().clone()
+    }
+}
+
 #[derive(Clone)]
 struct MediaEntry {
     manifest: Option<FragmentManifest>,
@@ -64,6 +103,7 @@ struct MediaEntry {
     legacy_edit: Arc<tokio::sync::OnceCell<Option<usize>>>,
     legacy_avc: LegacyAvcCell,
     cached: Option<Arc<CachedAudio>>,
+    raw: Option<Arc<RawFlac>>,
 }
 
 #[derive(Clone)]
@@ -71,6 +111,7 @@ struct ProxyState {
     access_token: String,
     client: Arc<RwLock<Client>>,
     entries: Arc<RwLock<HashMap<String, MediaEntry>>>,
+    raw_preparations: Arc<Mutex<HashMap<String, Arc<RawFlac>>>>,
     cache: Option<Arc<PlaybackCache>>,
     app: Option<tauri::AppHandle>,
 }
@@ -117,6 +158,7 @@ impl MediaProxy {
             access_token: Uuid::new_v4().simple().to_string(),
             client: Arc::new(RwLock::new(Self::build_client()?)),
             entries: Arc::new(RwLock::new(HashMap::new())),
+            raw_preparations: Arc::new(Mutex::new(HashMap::new())),
             cache,
             app,
         };
@@ -140,6 +182,7 @@ impl MediaProxy {
         let router = Router::new()
             .route("/_health/{token}", get(proxy_health))
             .route("/{token}/{media_id}", get(proxy_media))
+            .route("/{token}/{media_id}/lossless", get(proxy_lossless))
             .route("/{token}/{media_id}/index.m3u8", get(proxy_manifest))
             .with_state(state);
         tauri::async_runtime::spawn(async move {
@@ -311,6 +354,7 @@ impl MediaProxy {
                 legacy_edit: Default::default(),
                 legacy_avc: Default::default(),
                 cached: None,
+                raw: None,
             },
         );
         self.local_url(&media_id).await
@@ -341,6 +385,7 @@ impl MediaProxy {
                 legacy_edit: Default::default(),
                 legacy_avc: Default::default(),
                 cached: None,
+                raw: None,
             },
         );
         self.local_url(&id).await
@@ -351,19 +396,143 @@ impl MediaProxy {
             .as_ref()
             .ok_or_else(|| "播放缓存暂不可用".into())
     }
+    #[cfg_attr(not(test), allow(dead_code))]
     pub async fn cached_audio(&self, track_id: &str, quality: u32) -> Option<String> {
+        self.cached_audio_info(track_id, quality)
+            .await
+            .map(|(url, _)| url)
+    }
+    pub async fn cached_audio_info(
+        &self,
+        track_id: &str,
+        quality: u32,
+    ) -> Option<(String, Option<String>)> {
         let cache = self.state.cache.as_ref()?;
         let variant = cache.find(track_id, quality)?;
-        Some(self.register_cached(variant, vec![]).await)
+        let codec = fingerprint_codec(&variant.fingerprint);
+        Some((self.register_cached(variant, vec![]).await, codec))
     }
+    #[cfg_attr(not(test), allow(dead_code))]
     pub async fn complete_cached_audio(&self, track_id: &str, quality: u32) -> Option<String> {
+        self.complete_cached_audio_info(track_id, quality)
+            .await
+            .map(|(url, _)| url)
+    }
+    pub async fn complete_cached_audio_info(
+        &self,
+        track_id: &str,
+        quality: u32,
+    ) -> Option<(String, Option<String>)> {
         let cache = self.state.cache.as_ref()?.clone();
         let id = track_id.to_owned();
         let variant =
             tauri::async_runtime::spawn_blocking(move || cache.find_complete(&id, quality))
                 .await
                 .ok()??;
-        Some(self.register_cached(variant, vec![]).await)
+        let codec = fingerprint_codec(&variant.fingerprint);
+        Some((self.register_cached(variant, vec![]).await, codec))
+    }
+    /// Android's MediaPlayer is not given Bilibili's FLAC-in-MP4. This returns
+    /// a local endpoint serving the same samples as a native `.flac`, starting
+    /// the conversion in the background. `wait` bounds how long a plan blocks
+    /// for a fast conversion, typically assembling an already cached variant.
+    pub async fn lossless_url(&self, url: &str, wait: Duration) -> Option<String> {
+        let id = url.rsplit('/').next()?;
+        let raw = self.ensure_raw(id).await?;
+        if !wait.is_zero() && matches!(raw.current(), RawStatus::Pending) {
+            let mut status = raw.status.subscribe();
+            let _ = tokio::time::timeout(wait, async {
+                while matches!(*status.borrow(), RawStatus::Pending) {
+                    if status.changed().await.is_err() {
+                        break;
+                    }
+                }
+            })
+            .await;
+        }
+        Some(format!("{url}/lossless"))
+    }
+    async fn ensure_raw(&self, id: &str) -> Option<Arc<RawFlac>> {
+        let (cached, urls) = {
+            let entries = self.state.entries.read().await;
+            let entry = entries.get(id)?;
+            (entry.cached.clone(), entry.upstream_urls.clone())
+        };
+        let key = cached
+            .as_ref()
+            .map(|audio| audio.variant.key.clone())
+            .unwrap_or_else(|| format!("stream-{id}"));
+        let mut preparations = self.state.raw_preparations.lock().await;
+        if let Some(existing) = preparations.get(&key).cloned() {
+            let still_valid = match existing.current() {
+                RawStatus::Pending => true,
+                RawStatus::Ready { path, .. } => tokio::fs::metadata(&path)
+                    .await
+                    .is_ok_and(|metadata| metadata.is_file() && metadata.len() > 0),
+                RawStatus::Failed(_) => false,
+            };
+            if still_valid {
+                drop(preparations);
+                self.attach_raw(id, existing.clone()).await;
+                return Some(existing);
+            }
+        }
+        preparations.remove(&key);
+        let directory = raw_root(&self.state);
+        let target = directory.join(format!("{key}.flac"));
+        let ready = if tokio::fs::metadata(&target)
+            .await
+            .is_ok_and(|metadata| metadata.is_file() && metadata.len() > 0)
+        {
+            let probe = target.clone();
+            match tauri::async_runtime::spawn_blocking(move || flac_export::probe_format(&probe))
+                .await
+            {
+                Ok(Ok(format)) => Some(Arc::new(RawFlac::ready(target.clone(), format))),
+                _ => None,
+            }
+        } else {
+            None
+        };
+        let raw = match ready {
+            Some(raw) => raw,
+            None => {
+                let raw = Arc::new(RawFlac::pending());
+                let state = self.state.clone();
+                let task = raw.clone();
+                let task_key = key.clone();
+                tauri::async_runtime::spawn(async move {
+                    let result =
+                        prepare_raw(state, task_key, target, directory, cached, urls).await;
+                    task.finish(result);
+                });
+                raw
+            }
+        };
+        preparations.insert(key, raw.clone());
+        drop(preparations);
+        self.attach_raw(id, raw.clone()).await;
+        Some(raw)
+    }
+    /// The actual format of a prepared lossless source, when it is already known.
+    pub async fn lossless_format(&self, url: &str) -> Option<AudioFormat> {
+        let mut segments = url.rsplit('/');
+        let last = segments.next()?;
+        let id = if last == "lossless" {
+            segments.next()?
+        } else {
+            last
+        };
+        let raw = self.state.entries.read().await.get(id)?.raw.clone()?;
+        match raw.current() {
+            RawStatus::Ready { format, .. } => Some(format),
+            RawStatus::Pending | RawStatus::Failed(_) => None,
+        }
+    }
+    async fn attach_raw(&self, id: &str, raw: Arc<RawFlac>) {
+        if let Some(entry) = self.state.entries.write().await.get_mut(id) {
+            entry.raw = Some(raw);
+        }
     }
     pub async fn guard_upgrade(&self, url: &str, bandwidth: u64) -> String {
         let id = Uuid::new_v4().simple().to_string();
@@ -574,6 +743,7 @@ impl MediaProxy {
                 legacy_edit: Default::default(),
                 legacy_avc: Default::default(),
                 cached: Some(Arc::new(audio)),
+                raw: None,
             },
         );
         self.local_url(&id).await
@@ -837,6 +1007,7 @@ impl CachedAudio {
             legacy_edit: Default::default(),
             legacy_avc: Default::default(),
             cached: None,
+            raw: None,
         };
         let stream = resumable_media(
             response,
@@ -1022,6 +1193,55 @@ async fn serve_cached_audio(
         );
     }
     response.body(Body::from_stream(body)).unwrap()
+}
+
+/// Serves the derived native FLAC once the background remux finishes. A
+/// request arriving early waits briefly instead of making MediaPlayer retry,
+/// which keeps the previous quality audible while a long track is prepared.
+async fn proxy_lossless(
+    State(state): State<ProxyState>,
+    Path((token, media_id)): Path<(String, String)>,
+    request_headers: HeaderMap,
+) -> Response<Body> {
+    if token != state.access_token {
+        return status_response(StatusCode::NOT_FOUND);
+    }
+    let raw = {
+        let mut entries = state.entries.write().await;
+        let Some(entry) = entries.get_mut(&media_id) else {
+            return status_response(StatusCode::GONE);
+        };
+        entry.expires_at = Instant::now() + ENTRY_LIFETIME;
+        entry.raw.clone()
+    };
+    let Some(raw) = raw else {
+        return status_response(StatusCode::NOT_FOUND);
+    };
+    let mut status = raw.status.subscribe();
+    if matches!(*status.borrow(), RawStatus::Pending) {
+        let _ = tokio::time::timeout(LOSSLESS_WAIT, async {
+            while matches!(*status.borrow(), RawStatus::Pending) {
+                if status.changed().await.is_err() {
+                    break;
+                }
+            }
+        })
+        .await;
+    }
+    let current = status.borrow().clone();
+    match current {
+        RawStatus::Ready { path, format } => serve_raw_flac(&path, &request_headers, &format).await,
+        RawStatus::Pending => Response::builder()
+            .status(StatusCode::SERVICE_UNAVAILABLE)
+            .header(header::RETRY_AFTER, "2")
+            .header(header::ACCESS_CONTROL_ALLOW_ORIGIN, "*")
+            .body(Body::empty())
+            .unwrap(),
+        RawStatus::Failed(message) => {
+            eprintln!("[playback] stage=lossless failed reason={message}");
+            status_response(StatusCode::BAD_GATEWAY)
+        }
+    }
 }
 
 async fn proxy_media(
@@ -1614,6 +1834,199 @@ async fn serve_local(path: &std::path::Path, headers: &HeaderMap) -> Response<Bo
         response = response.header(header::CONTENT_RANGE, format!("bytes {start}-{end}/{size}"));
     }
     response.body(Body::from_stream(stream)).unwrap()
+}
+
+/// Native FLAC is served with its own STREAMINFO so tests and diagnostics can
+/// assert the actual format handed to the system player.
+async fn serve_raw_flac(
+    path: &std::path::Path,
+    headers: &HeaderMap,
+    format: &AudioFormat,
+) -> Response<Body> {
+    let mut response = serve_local(path, headers).await;
+    for (name, value) in [
+        ("x-audio-codec", format.codec.clone()),
+        ("x-audio-sample-rate", format.sample_rate.to_string()),
+        (
+            "x-audio-bits-per-sample",
+            format.bits_per_sample.to_string(),
+        ),
+        ("x-audio-channels", format.channels.to_string()),
+    ] {
+        if let Ok(value) = HeaderValue::from_str(&value) {
+            response
+                .headers_mut()
+                .insert(HeaderName::from_static(name), value);
+        }
+    }
+    response.headers_mut().insert(
+        header::ACCESS_CONTROL_EXPOSE_HEADERS,
+        HeaderValue::from_static(
+            "X-Audio-Codec, X-Audio-Sample-Rate, X-Audio-Bits-Per-Sample, X-Audio-Channels",
+        ),
+    );
+    response
+}
+
+fn raw_root(state: &ProxyState) -> std::path::PathBuf {
+    state
+        .cache
+        .as_ref()
+        .map(|cache| cache.raw_dir())
+        .or_else(|| {
+            state
+                .app
+                .as_ref()
+                .and_then(|app| app.path().app_cache_dir().ok())
+                .map(|directory| directory.join("playback-raw"))
+        })
+        .unwrap_or_else(|| std::env::temp_dir().join("bilimusic-playback-raw"))
+}
+
+async fn prepare_raw(
+    state: ProxyState,
+    key: String,
+    target: std::path::PathBuf,
+    directory: std::path::PathBuf,
+    cached: Option<Arc<CachedAudio>>,
+    urls: Vec<String>,
+) -> Result<(std::path::PathBuf, AudioFormat), String> {
+    tokio::fs::create_dir_all(&directory)
+        .await
+        .map_err(|_| "无法创建无损音源缓存".to_owned())?;
+    let source = directory.join(format!("{key}.part.mp4"));
+    let converted = directory.join(format!("{key}.part.flac"));
+    match &cached {
+        Some(audio) if audio.cache.complete_key(&audio.variant.key) => {
+            let cache = audio.cache.clone();
+            let cache_key = audio.variant.key.clone();
+            let temporary = source.clone();
+            tauri::async_runtime::spawn_blocking(move || cache.assemble(&cache_key, &temporary))
+                .await
+                .map_err(|_| "无损音源准备失败".to_owned())?
+                .map_err(|_| "缓存中的无损音源不完整".to_owned())?;
+        }
+        Some(audio) => {
+            let urls = audio.urls.lock().await.clone();
+            download_lossless(&state, &urls, &source).await?;
+        }
+        None => download_lossless(&state, &urls, &source).await?,
+    }
+    let (input, output) = (source.clone(), converted.clone());
+    let size = tauri::async_runtime::spawn_blocking(move || flac_export::export(&input, &output))
+        .await
+        .map_err(|_| "无损音源转换失败".to_owned())?
+        .map_err(|_| "这份无损音源的封装不完整或暂不支持".to_owned())?;
+    if size == 0 {
+        return Err("无损音源为空".to_owned());
+    }
+    let _ = tokio::fs::remove_file(&target).await;
+    tokio::fs::rename(&converted, &target)
+        .await
+        .map_err(|_| "无法保存无损音源".to_owned())?;
+    let _ = tokio::fs::remove_file(&source).await;
+    let probe = target.clone();
+    let format = tauri::async_runtime::spawn_blocking(move || flac_export::probe_format(&probe))
+        .await
+        .map_err(|_| "无损音源格式读取失败".to_owned())?
+        .map_err(|_| "无损音源格式无法识别".to_owned())?;
+    clean_lossless(&directory, &target).await;
+    Ok((target, format))
+}
+
+async fn download_lossless(
+    state: &ProxyState,
+    urls: &[String],
+    target: &std::path::Path,
+) -> Result<(), String> {
+    let client = state.client.read().await.clone();
+    let (mut response, _) = fetch_upstream(&client, urls, None).await?;
+    let total = response.content_length();
+    if total.is_some_and(|length| length > LOSSLESS_DOWNLOAD_LIMIT) {
+        return Err("无损音源文件过大".to_owned());
+    }
+    let mut file = tokio::fs::File::create(target)
+        .await
+        .map_err(|_| "无法保存无损音源".to_owned())?;
+    let mut received = 0_u64;
+    let transfer = async {
+        while let Some(chunk) = response
+            .chunk()
+            .await
+            .map_err(|_| "无损音源下载中断".to_owned())?
+        {
+            received += chunk.len() as u64;
+            if received > LOSSLESS_DOWNLOAD_LIMIT {
+                return Err("无损音源文件过大".to_owned());
+            }
+            file.write_all(&chunk)
+                .await
+                .map_err(|_| "无法保存无损音源".to_owned())?;
+        }
+        Ok::<(), String>(())
+    };
+    tokio::time::timeout(Duration::from_secs(600), transfer)
+        .await
+        .map_err(|_| "无损音源下载超时".to_owned())??;
+    file.flush()
+        .await
+        .map_err(|_| "无法保存无损音源".to_owned())?;
+    if received == 0 || total.is_some_and(|length| length != received) {
+        return Err("无损音源下载不完整".to_owned());
+    }
+    Ok(())
+}
+
+/// Derived FLAC files are regenerable, so keep only the most recent ones.
+async fn clean_lossless(directory: &std::path::Path, keep: &std::path::Path) {
+    let Ok(mut reader) = tokio::fs::read_dir(directory).await else {
+        return;
+    };
+    let mut files = Vec::new();
+    let mut used = 0_u64;
+    while let Ok(Some(entry)) = reader.next_entry().await {
+        let Ok(metadata) = entry.metadata().await else {
+            continue;
+        };
+        if !metadata.is_file()
+            || entry
+                .file_name()
+                .to_str()
+                .is_some_and(|name| name.contains(".part."))
+        {
+            continue;
+        }
+        used += metadata.len();
+        // A prepared file may be open in a player that issues range requests
+        // one at a time; do not remove anything that could still be playing.
+        let modified = metadata.modified().ok();
+        if modified
+            .and_then(|time| time.elapsed().ok())
+            .is_some_and(|age| age < Duration::from_secs(3600))
+        {
+            continue;
+        }
+        files.push((
+            entry.path(),
+            metadata.len(),
+            modified.unwrap_or(std::time::UNIX_EPOCH),
+        ));
+    }
+    if used <= LOSSLESS_DISK_LIMIT {
+        return;
+    }
+    files.sort_by_key(|entry| entry.2);
+    for (path, size, _) in files {
+        if used <= LOSSLESS_DISK_LIMIT {
+            break;
+        }
+        if path == keep {
+            continue;
+        }
+        if tokio::fs::remove_file(&path).await.is_ok() {
+            used = used.saturating_sub(size);
+        }
+    }
 }
 
 // A successful decoder prepare alone does not prove a high bitrate can be
@@ -2893,6 +3306,7 @@ mod tests {
             legacy_edit: Default::default(),
             legacy_avc: Default::default(),
             cached: None,
+            raw: None,
         };
         let stream = super::resumable_media(
             response,
@@ -3261,5 +3675,85 @@ mod tests {
             eprintln!("browser media probe ready for 60 seconds");
             tokio::time::sleep(std::time::Duration::from_secs(60)).await;
         }
+    }
+
+    #[tokio::test]
+    async fn lossless_route_serves_a_native_flac_remux_with_ranges() {
+        use super::*;
+        let root = std::env::temp_dir().join(format!("bilimusic-lossless-{}", Uuid::new_v4()));
+        let cache =
+            Arc::new(PlaybackCache::open(root.join("cache"), root.join("config.json")).unwrap());
+        let proxy = MediaProxy::start_inner(Some(cache.clone()), None)
+            .await
+            .unwrap();
+        *proxy.state.client.write().await = Client::builder().no_proxy().build().unwrap();
+        let first = [0xFF, 0xF8, 0x69, 0x08, 0x00, 0x01, 0x02];
+        let second = [0xFF, 0xF9, 0x6A, 0x08, 0x03, 0x04, 0x05, 0x06];
+        let payload = flac_export::synthetic_flac_mp4(&[&first, &second]);
+        let source = super::super::providers::bilibili::PlaybackSource {
+            quality_id: 30251,
+            audio_url: "https://cdn.example/hires.m4s".into(),
+            backup_urls: vec![],
+            mime_type: "audio/mp4".into(),
+            codecs: "fLaC".into(),
+            bandwidth: 1_500_000,
+        };
+        let url = proxy
+            .register_audio("test:hires", "BVtest", 42, 30251, source)
+            .await;
+        let id = url.rsplit('/').next().unwrap();
+        let variant = proxy
+            .state
+            .entries
+            .read()
+            .await
+            .get(id)
+            .and_then(|entry| entry.cached.clone())
+            .unwrap()
+            .variant
+            .clone();
+        for (index, chunk) in payload.chunks(CHUNK_SIZE as usize).enumerate() {
+            cache
+                .write(&variant, payload.len() as u64, index as u64, chunk, 0)
+                .unwrap();
+        }
+        let raw = proxy
+            .lossless_url(&url, Duration::from_secs(5))
+            .await
+            .unwrap();
+        assert!(raw.ends_with("/lossless"));
+        assert_eq!(
+            proxy.lossless_format(&raw).await,
+            Some(flac_export::AudioFormat {
+                codec: "flac".into(),
+                sample_rate: 96_000,
+                bits_per_sample: 24,
+                channels: 2,
+            })
+        );
+        let client = Client::builder().no_proxy().build().unwrap();
+        let response = client.get(&raw).send().await.unwrap();
+        assert_eq!(response.status(), 200);
+        assert_eq!(response.headers()[header::CONTENT_TYPE], "audio/flac");
+        assert_eq!(response.headers()["x-audio-codec"], "flac");
+        assert_eq!(response.headers()["x-audio-sample-rate"], "96000");
+        assert_eq!(response.headers()["x-audio-bits-per-sample"], "24");
+        assert_eq!(response.headers()["x-audio-channels"], "2");
+        let body = response.bytes().await.unwrap();
+        assert_eq!(&body[..4], b"fLaC");
+        assert_eq!(&body[42..], &[&first[..], &second[..]].concat());
+        let ranged = client
+            .get(&raw)
+            .header(header::RANGE, "bytes=0-3")
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(ranged.status(), 206);
+        assert_eq!(ranged.headers()["x-audio-sample-rate"], "96000");
+        assert_eq!(&ranged.bytes().await.unwrap()[..], b"fLaC");
+        proxy.state.entries.write().await.clear();
+        drop(proxy);
+        drop(cache);
+        remove_temp_dir(&root).await;
     }
 }

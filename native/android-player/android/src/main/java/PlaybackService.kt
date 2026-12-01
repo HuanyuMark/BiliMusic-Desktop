@@ -15,6 +15,7 @@ import android.graphics.Color
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.media.MediaFormat
 import android.media.MediaPlayer
 import android.media.PlaybackParams
 import android.media.session.MediaController
@@ -992,7 +993,9 @@ class PlaybackService : MediaSessionService() {
         nativeRequest = resolutionRequests.incrementAndGet()
         resolvingNative = false
         if (!intent.getBooleanExtra("nativeRecovery", false)) resetRecovery()
-        cachedAudio = intent.getBooleanExtra("cachedAudio", false)
+        cachedAudio =
+            intent.getBooleanExtra("cachedAudio", false) ||
+            intent.getStringExtra("url")?.endsWith("/lossless") == true
         val nextDiagnostic =
             intent.getStringExtra("diagnosticId") ?: java.util.UUID
                 .randomUUID()
@@ -1096,6 +1099,36 @@ class PlaybackService : MediaSessionService() {
         }
     }
 
+    // Records the format the platform player actually accepted. The media proxy
+    // exposes the same STREAMINFO headers; together they make a Hi-Res playback
+    // assertion possible without a decoder API.
+    private fun logAudioFormat(media: MediaPlayer) {
+        runCatching {
+            media.trackInfo
+                .firstOrNull { it.trackType == MediaPlayer.TrackInfo.MEDIA_TRACK_TYPE_AUDIO }
+                ?.format
+                ?.let { format ->
+                    val mime = format.getString(MediaFormat.KEY_MIME) ?: "unknown"
+                    val rate =
+                        if (format.containsKey(MediaFormat.KEY_SAMPLE_RATE)) {
+                            format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+                        } else {
+                            0
+                        }
+                    val channels =
+                        if (format.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) {
+                            format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+                        } else {
+                            0
+                        }
+                    android.util.Log.i(
+                        "BiliMusicPlayback",
+                        "media format mime=$mime sampleRate=$rate channels=$channels",
+                    )
+                }
+        }
+    }
+
     private fun bindMedia(
         media: MediaPlayer,
         initialPosition: Double,
@@ -1105,6 +1138,7 @@ class PlaybackService : MediaSessionService() {
             if (player !== it) return@setOnPreparedListener
             diagnostic("media-ready", "succeeded")
             prepared = true
+            logAudioFormat(it)
             lastDuration = it.duration / 1000.0
             val position =
                 runCatching { playbackStartPosition(initialPosition, lastDuration, resumePolicy) }.getOrElse {
@@ -1230,6 +1264,7 @@ class PlaybackService : MediaSessionService() {
         url: String,
         expectedId: String,
         gainDb: Double? = null,
+        cached: Boolean = false,
         reply: (String?) -> Unit,
     ) {
         pendingUpgradeUrl = null
@@ -1244,14 +1279,17 @@ class PlaybackService : MediaSessionService() {
         val candidate = MediaPlayer()
         sourceCandidate = candidate
         sourceReply = reply
+        // A lossless replacement is remuxed on demand; it can legitimately take
+        // longer than an ordinary network source while the current track plays.
+        val lossless = url.endsWith("/lossless")
         sourceTimeout =
             Runnable {
                 if (sourceCandidate === candidate) {
                     cancelSourceSwitch(
-                        "新音源准备超时，已保留原音质",
+                        if (lossless) "Hi-Res 音源仍在准备，请稍后重试" else "新音源准备超时，已保留原音质",
                     )
                 }
-            }.also { handler.postDelayed(it, 12000) }
+            }.also { handler.postDelayed(it, if (lossless) 24_000 else 12_000) }
 
         fun valid() =
             sourceCandidate === candidate && player === original && id == expectedId && playbackRevision == revision && seekRevision == seek
@@ -1264,7 +1302,9 @@ class PlaybackService : MediaSessionService() {
             if (original.isPlaying) original.pause()
             player = candidate
             sourceCandidate = null
-            cachedAudio = false
+            // A derived lossless file is local too; keep the AAC fallback if
+            // the media server later dies on it.
+            cachedAudio = cached || lossless
             sourceTimeout?.let { handler.removeCallbacks(it) }
             sourceTimeout = null
             prepared = true
@@ -1274,6 +1314,7 @@ class PlaybackService : MediaSessionService() {
             lastPosition = candidate.currentPosition / 1000.0
             lastDuration = candidate.duration / 1000.0
             bindMedia(candidate, 0.0)
+            logAudioFormat(candidate)
             gainDb?.let { outputGain.plan(it) }
             applyOutput()
             resetPlaybackWatchdog()

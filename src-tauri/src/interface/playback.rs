@@ -1,10 +1,12 @@
 use super::error::CommandError;
 use crate::infrastructure::database::Database;
+use crate::infrastructure::flac_export::AudioFormat;
 use crate::infrastructure::media_proxy::MediaProxy;
 use crate::infrastructure::providers::bilibili::BilibiliProvider;
 use crate::infrastructure::repositories::library::{LibraryRepository, PlaybackCheckpoint};
 use crate::infrastructure::repositories::loudness::LoudnessRepository;
 use serde::Serialize;
+use std::time::Duration;
 use tauri::State;
 
 #[tauri::command]
@@ -166,6 +168,19 @@ mod resume_checkpoint_tests {
     }
 }
 
+#[cfg(test)]
+mod lossless_codec_tests {
+    use super::is_lossless_codec;
+
+    #[test]
+    fn only_flac_is_remuxed_for_android() {
+        assert!(is_lossless_codec(Some("fLaC")));
+        assert!(is_lossless_codec(Some("FLAC")));
+        assert!(!is_lossless_codec(Some("mp4a.40.2")));
+        assert!(!is_lossless_codec(None));
+    }
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PlaybackPlan {
@@ -180,6 +195,9 @@ pub struct PlaybackPlan {
     pub actual_quality: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub codec: Option<String>,
+    /// Actual native FLAC format when the plan serves a prepared lossless file.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub audio_format: Option<AudioFormat>,
 }
 impl PlaybackPlan {
     fn direct(
@@ -195,6 +213,7 @@ impl PlaybackPlan {
             requested_quality: None,
             actual_quality: None,
             codec: None,
+            audio_format: None,
         }
     }
 }
@@ -204,6 +223,10 @@ enum PlaybackStartup {
     Selected,
     Progressive,
     Compatible,
+}
+
+fn is_lossless_codec(codec: Option<&str>) -> bool {
+    codec.is_some_and(|codec| codec.eq_ignore_ascii_case("flac"))
 }
 
 #[tauri::command]
@@ -348,17 +371,35 @@ async fn playback_plan(
         crate::interface::media::preferences(&c).map_err(CommandError::database)?
     };
     if !prefer_online.unwrap_or(false)
-        && let Some(url) = media_proxy
-            .complete_cached_audio(&track_id, quality.audio_id)
+        && let Some((url, codec)) = media_proxy
+            .complete_cached_audio_info(&track_id, quality.audio_id)
             .await
     {
-        return Ok(PlaybackPlan::direct(
+        let url = media_proxy
+            .platform_cached_url(url, track.duration_seconds)
+            .await;
+        // A cached Hi-Res track is already on disk; extracting it is fast and
+        // keeps Android's MediaPlayer away from Bilibili's FLAC-in-MP4.
+        let lossless = is_lossless_codec(codec.as_deref()) && cfg!(target_os = "android");
+        let url = if lossless {
             media_proxy
-                .platform_cached_url(url, track.duration_seconds)
-                .await,
-            loudness_gain_db,
-            Source::Cache,
-        ));
+                .lossless_url(&url, Duration::from_secs(8))
+                .await
+                .unwrap_or(url)
+        } else {
+            url
+        };
+        let audio_format = if lossless {
+            media_proxy.lossless_format(&url).await
+        } else {
+            None
+        };
+        return Ok(PlaybackPlan {
+            requested_quality: Some(quality.audio_id),
+            codec,
+            audio_format,
+            ..PlaybackPlan::direct(url, loudness_gain_db, Source::Cache)
+        });
     }
     if offline_only {
         return Err(CommandError::new(
@@ -395,14 +436,33 @@ async fn playback_plan(
             if prefer_online.unwrap_or(false) {
                 return Err(CommandError::audio_source(error));
             }
-            if let Some(url) = media_proxy.cached_audio(&track_id, quality.audio_id).await {
-                return Ok(PlaybackPlan::direct(
+            if let Some((url, codec)) = media_proxy
+                .cached_audio_info(&track_id, quality.audio_id)
+                .await
+            {
+                let url = media_proxy
+                    .platform_cached_url(url, track.duration_seconds)
+                    .await;
+                let lossless = is_lossless_codec(codec.as_deref()) && cfg!(target_os = "android");
+                let url = if lossless {
                     media_proxy
-                        .platform_cached_url(url, track.duration_seconds)
-                        .await,
-                    loudness_gain_db,
-                    Source::Cache,
-                ));
+                        .lossless_url(&url, Duration::ZERO)
+                        .await
+                        .unwrap_or(url)
+                } else {
+                    url
+                };
+                let audio_format = if lossless {
+                    media_proxy.lossless_format(&url).await
+                } else {
+                    None
+                };
+                return Ok(PlaybackPlan {
+                    requested_quality: Some(quality.audio_id),
+                    codec,
+                    audio_format,
+                    ..PlaybackPlan::direct(url, loudness_gain_db, Source::Cache)
+                });
             }
             return Err(CommandError::audio_source(error));
         }
@@ -432,11 +492,23 @@ async fn playback_plan(
     let target = media_proxy
         .register_audio(&track_id, &track.bvid, track.cid, quality.audio_id, source)
         .await;
+    // Bilibili delivers Hi-Res as FLAC inside ISO BMFF. Android's platform
+    // MediaPlayer can die on that container, so it receives a native .flac
+    // remuxed from the same frames instead.
+    let lossless_target = cfg!(target_os = "android") && target_codecs.eq_ignore_ascii_case("flac");
     if let Some(initial) = initial {
-        let target = media_proxy
-            .platform_upgrade_url(target, track.duration_seconds, &target_codecs)
-            .await;
-        let target = media_proxy.guard_upgrade(&target, target_bandwidth).await;
+        let target = if lossless_target {
+            // The startup AAC keeps playing while this is prepared.
+            media_proxy
+                .lossless_url(&target, Duration::ZERO)
+                .await
+                .unwrap_or(target)
+        } else {
+            let target = media_proxy
+                .platform_upgrade_url(target, track.duration_seconds, &target_codecs)
+                .await;
+            media_proxy.guard_upgrade(&target, target_bandwidth).await
+        };
         let initial_quality = initial.quality_id;
         let initial_codecs = initial.codecs.clone();
         let url = media_proxy
@@ -459,13 +531,33 @@ async fn playback_plan(
             ..PlaybackPlan::direct(url, loudness_gain_db, Source::Online)
         })
     } else {
-        let target = media_proxy
-            .platform_audio_url(target, track.duration_seconds, &target_codecs)
-            .await;
+        let target = if lossless_target {
+            // A manual quality change keeps the current source audible while
+            // the replacement is prepared, so wait briefly for the fast path.
+            let wait = if startup == PlaybackStartup::Selected {
+                Duration::from_secs(8)
+            } else {
+                Duration::ZERO
+            };
+            media_proxy
+                .lossless_url(&target, wait)
+                .await
+                .unwrap_or(target)
+        } else {
+            media_proxy
+                .platform_audio_url(target, track.duration_seconds, &target_codecs)
+                .await
+        };
+        let audio_format = if lossless_target {
+            media_proxy.lossless_format(&target).await
+        } else {
+            None
+        };
         Ok(PlaybackPlan {
             requested_quality: Some(quality.audio_id),
             actual_quality: Some(target_quality),
             codec: Some(target_codecs),
+            audio_format,
             ..PlaybackPlan::direct(target, loudness_gain_db, Source::Online)
         })
     }

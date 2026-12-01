@@ -47,7 +47,7 @@ export function createNativeAudio(plugin: string, bind?: (callback: (state: Stat
       })
     return ready
   }
-  async function play(track: Track, url: string, position: number, volume: number, playing = true, collectionRef?: string, rate = 1, seamless = false, upgradeUrl?: string, automaticResume?: AutomaticResumePolicy, loudnessGainDb = 0, diagnosticId?: string, accountSession?: string) {
+  async function play(track: Track, url: string, position: number, volume: number, playing = true, collectionRef?: string, rate = 1, seamless = false, upgradeUrl?: string, automaticResume?: AutomaticResumePolicy, loudnessGainDb = 0, diagnosticId?: string, accountSession?: string, cachedAudio = false) {
     await ready
     await invoke(`plugin:${plugin}|play`, {
       ...mediaMetadata(track),
@@ -63,6 +63,7 @@ export function createNativeAudio(plugin: string, bind?: (callback: (state: Stat
       collectionRef,
       rate,
       ...(seamless ? {seamless: true} : {}),
+      ...(cachedAudio ? {cachedAudio: true} : {}),
       ...(upgradeUrl ? {upgradeUrl} : {}),
       ...(automaticResume ? {automaticResume} : {})
     })

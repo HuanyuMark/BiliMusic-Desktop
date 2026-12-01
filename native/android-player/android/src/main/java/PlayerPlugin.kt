@@ -39,6 +39,10 @@ class PlayArgs {
     var volume: Double = 1.0
     var playing: Boolean = true
     var seamless: Boolean = false
+
+    // A JS-initiated play can start from the complete playback cache; the
+    // service needs this to allow its cached server-died fallback.
+    var cachedAudio: Boolean = false
     var upgradeUrl: String? = null
     var rate: Double = 1.0
     var collectionRef: String? = null
@@ -574,7 +578,7 @@ class PlayerPlugin(
                 ) {
                     invoke.reject("当前没有可切换的音源")
                 } else {
-                    service.switchSource(args.url, args.id, args.loudnessGainDb) { message ->
+                    service.switchSource(args.url, args.id, args.loudnessGainDb, args.cachedAudio) { message ->
                         if (message ==
                             null
                         ) {
@@ -596,6 +600,7 @@ class PlayerPlugin(
                 ).putExtra("id", args.id)
                 .putExtra("diagnosticId", args.diagnosticId)
                 .putExtra("accountSession", args.accountSession)
+                .putExtra("cachedAudio", args.cachedAudio)
                 .putExtra("upgradeUrl", args.upgradeUrl?.takeIf { it.matches(Regex("^http://127\\.0\\.0\\.1:[0-9]+/.*")) })
                 .putExtra("title", args.title)
                 .putExtra("artist", args.artist)

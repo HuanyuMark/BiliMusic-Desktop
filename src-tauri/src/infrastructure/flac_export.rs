@@ -5,6 +5,14 @@ use std::{
     io::{self, Read, Seek, SeekFrom, Write},
     path::Path,
 };
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AudioFormat {
+    pub codec: String,
+    pub sample_rate: u32,
+    pub bits_per_sample: u8,
+    pub channels: u8,
+}
 #[derive(Clone, Copy)]
 struct Atom<'a> {
     kind: [u8; 4],
@@ -423,6 +431,120 @@ pub fn export(source: &Path, target: &Path) -> io::Result<u64> {
     output.sync_all()?;
     Ok(written)
 }
+/// Read the STREAMINFO of a native FLAC produced by [`export`].
+pub(crate) fn probe_format(path: &Path) -> io::Result<AudioFormat> {
+    let mut file = File::open(path)?;
+    let mut head = [0_u8; 42];
+    file.read_exact(&mut head)?;
+    if &head[..4] != b"fLaC"
+        || head[4] & 0x7f != 0
+        || u32::from_be_bytes([0, head[5], head[6], head[7]]) != 34
+    {
+        return Err(invalid());
+    }
+    let info = &head[8..42];
+    let packed = u64::from_be_bytes(info[10..18].try_into().map_err(|_| invalid())?);
+    let sample_rate = (packed >> 44) as u32;
+    let channels = (((packed >> 41) & 0x7) + 1) as u8;
+    let bits_per_sample = (((packed >> 36) & 0x1f) + 1) as u8;
+    if sample_rate == 0 || !(1..=8).contains(&channels) || !(4..=32).contains(&bits_per_sample) {
+        return Err(invalid());
+    }
+    Ok(AudioFormat {
+        codec: "flac".into(),
+        sample_rate,
+        bits_per_sample,
+        channels,
+    })
+}
+/// Build a minimal progressive ISO BMFF file carrying the supplied FLAC frames.
+/// The fixture uses one chunk and one audio track, like Bilibili's Hi-Res track.
+#[cfg(test)]
+pub(crate) fn synthetic_flac_mp4(frames: &[&[u8]]) -> Vec<u8> {
+    fn atom(kind: &[u8; 4], payload: &[u8]) -> Vec<u8> {
+        let mut out = Vec::with_capacity(8 + payload.len());
+        out.extend_from_slice(&((8 + payload.len()) as u32).to_be_bytes());
+        out.extend_from_slice(kind);
+        out.extend_from_slice(payload);
+        out
+    }
+    fn full(kind: &[u8; 4], payload: &[u8]) -> Vec<u8> {
+        let mut body = vec![0_u8; 4];
+        body.extend_from_slice(payload);
+        atom(kind, &body)
+    }
+    let streaminfo = {
+        // 96 kHz, stereo, 24 bit, matching a Bilibili Hi-Res track. The frame
+        // data itself is opaque to the remuxer.
+        let mut info = Vec::with_capacity(34);
+        info.extend_from_slice(&4096_u16.to_be_bytes());
+        info.extend_from_slice(&4096_u16.to_be_bytes());
+        info.extend_from_slice(&[0; 6]);
+        let packed = (96_000_u64 << 44) | (1 << 41) | (23 << 36) | 4096;
+        info.extend_from_slice(&packed.to_be_bytes());
+        info.extend_from_slice(&[0; 16]);
+        let mut block = vec![0_u8, 0, 0, 0x22];
+        block.extend_from_slice(&info);
+        block
+    };
+    let mut entry = vec![0_u8; 28];
+    entry[6..8].copy_from_slice(&1_u16.to_be_bytes());
+    entry[16..18].copy_from_slice(&2_u16.to_be_bytes());
+    entry[18..20].copy_from_slice(&24_u16.to_be_bytes());
+    // 16.16 fixed point cannot represent 96 kHz; the FLAC-in-ISOBMFF spec keeps
+    // a regular division here and the true rate in STREAMINFO.
+    entry[24..28].copy_from_slice(&(48_000_u32 << 16).to_be_bytes());
+    let dfla_payload: Vec<u8> = [&[0_u8; 4][..], &streaminfo].concat();
+    entry.extend_from_slice(&atom(b"dfLa", &dfla_payload));
+    let mut ftyp_payload = b"isom".to_vec();
+    ftyp_payload.extend_from_slice(&[0; 4]);
+    ftyp_payload.extend_from_slice(b"isom");
+    let ftyp = atom(b"ftyp", &ftyp_payload);
+    let mut stsd_payload = 1_u32.to_be_bytes().to_vec();
+    stsd_payload.extend_from_slice(&atom(b"fLaC", &entry));
+    let stsd = full(b"stsd", &stsd_payload);
+    let mut stsz_payload = 0_u32.to_be_bytes().to_vec();
+    stsz_payload.extend_from_slice(&(frames.len() as u32).to_be_bytes());
+    for frame in frames {
+        stsz_payload.extend_from_slice(&(frame.len() as u32).to_be_bytes());
+    }
+    let stsz = full(b"stsz", &stsz_payload);
+    let mut stsc_payload = 1_u32.to_be_bytes().to_vec();
+    stsc_payload.extend_from_slice(&1_u32.to_be_bytes());
+    stsc_payload.extend_from_slice(&(frames.len() as u32).to_be_bytes());
+    stsc_payload.extend_from_slice(&1_u32.to_be_bytes());
+    let stsc = full(b"stsc", &stsc_payload);
+    let media_payload: Vec<u8> = frames.concat();
+    let build_moov = |offset: u32| {
+        let mut stco_payload = 1_u32.to_be_bytes().to_vec();
+        stco_payload.extend_from_slice(&offset.to_be_bytes());
+        let stbl = atom(
+            b"stbl",
+            &[
+                stsd.clone(),
+                stsz.clone(),
+                stsc.clone(),
+                full(b"stco", &stco_payload),
+            ]
+            .concat(),
+        );
+        let minf = atom(b"minf", &stbl);
+        let mut hdlr_payload = vec![0_u8; 4];
+        hdlr_payload.extend_from_slice(b"soun");
+        hdlr_payload.extend_from_slice(&[0; 13]);
+        let mdia = atom(b"mdia", &[full(b"hdlr", &hdlr_payload), minf].concat());
+        let mut tkhd_payload = vec![0_u8; 8];
+        tkhd_payload.extend_from_slice(&1_u32.to_be_bytes());
+        tkhd_payload.extend_from_slice(&[0; 72]);
+        atom(
+            b"moov",
+            &atom(b"trak", &[full(b"tkhd", &tkhd_payload), mdia].concat()),
+        )
+    };
+    let moov = build_moov(0);
+    let offset = (ftyp.len() + moov.len() + 8) as u32;
+    [ftyp, build_moov(offset), atom(b"mdat", &media_payload)].concat()
+}
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -430,6 +552,34 @@ mod tests {
     fn damaged_atom_sizes_are_rejected() {
         assert!(atoms(&[0, 0, 0, 7, b'f', b'r', b'e', b'e']).is_err());
         assert!(atoms(&[0, 0, 0, 20, b'm', b'o', b'o', b'v']).is_err())
+    }
+    #[test]
+    fn synthetic_flac_mp4_exports_frames_byte_for_byte() {
+        let first = [0xFF, 0xF8, 0x69, 0x08, 0x00, 0x01, 0x02];
+        let second = [0xFF, 0xF9, 0x6A, 0x08, 0x03, 0x04, 0x05, 0x06];
+        let source = synthetic_flac_mp4(&[&first, &second]);
+        let dir = std::env::temp_dir().join(format!("bili-flac-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir(&dir).unwrap();
+        let input = dir.join("input.mp4");
+        let output = dir.join("output.flac");
+        std::fs::write(&input, &source).unwrap();
+        let size = export(&input, &output).unwrap();
+        let flac = std::fs::read(&output).unwrap();
+        assert_eq!(&flac[..4], b"fLaC");
+        assert_eq!(flac[4], 0x80);
+        assert_eq!(&flac[5..8], &[0, 0, 0x22]);
+        assert_eq!(&flac[42..], &[&first[..], &second[..]].concat());
+        assert_eq!(size, flac.len() as u64);
+        assert_eq!(
+            probe_format(&output).unwrap(),
+            AudioFormat {
+                codec: "flac".into(),
+                sample_rate: 96_000,
+                bits_per_sample: 24,
+                channels: 2,
+            }
+        );
+        std::fs::remove_dir_all(dir).unwrap();
     }
     #[test]
     #[ignore = "requires BILIMUSIC_FFMPEG test executable"]
@@ -509,6 +659,10 @@ mod tests {
             export(&dir.join(name), &result).unwrap();
             assert_eq!(&std::fs::read(&result).unwrap()[..4], b"fLaC");
             assert_eq!(hash(result.to_str().unwrap().into()), expected);
+            let format = probe_format(&result).unwrap();
+            assert_eq!(format.sample_rate, 96_000);
+            assert_eq!(format.channels, 2);
+            assert!((24..=32).contains(&format.bits_per_sample));
         }
         std::fs::remove_dir_all(dir).unwrap();
     }

@@ -48,6 +48,10 @@ Mac 解锁按钮的就绪通知不等待隐藏 WKWebView 的动画帧。原生�
 
 主动切换音质时，原播放器继续播放，新播放器静音准备、缓冲并对齐位置后接替；失败保留原音源。暂停、换曲、拖动进度优先于准备中的音质切换。此次重新取网络音轨，避免已有低音质下载文件遮蔽切换。平时仍优先使用本地下载。公共 B 站音源的解析与代理下载检查已通过；会员 Hi-Res 的选择、缺权回退和容器扩展名由合成响应回归测试覆盖，实际会员音源与各端解码效果仍需账号及设备验收。
 
+Android 的 MediaPlayer 不能稳定解码 B 站的 FLAC-in-MP4（`dash.flac.audio`，容器 MIME 为 `audio/mp4`）：Android 10–13 的 `MPEG4Extractor` 对 `dfLa` 的固定长度校验会在合法的多 metadata block 或额外子 box 上直接终止媒体服务，实际设备（华为 Android 12）表现为 `MEDIA_ERROR_SERVER_DIED`；96 kHz / 24 bit 也超出 Android 文档的 48 kHz / 16 bit 建议范围。Android 播放 30251 时不再把该封装直接交给系统播放器，媒体代理按同一音轨样本逐帧提取原生 FLAC（复用下载使用的 `flac_export`），通过本机 `/lossless` 端点提供支持 Range 的文件（提取结果放在可再生的缓存目录，按最近使用清理并限制约 1 GB）。完整缓存命中时在起播前完成提取；在线音轨用 AAC 起播，提取完成后静音准备并无缝切到 Hi-Res，准备期间原音源继续播放。提取失败时保留原音源，Android 仍可把缓存来源的媒体服务中断回退到在线 AAC；WebView 发起的播放也会把计划来源告知原生服务，避免缓存播放缺少这条回退。该路径只在 Android 生效，iOS、桌面和鸿蒙继续使用原音轨；下载“保留源容器”得到的无损 MP4 仍按原封装播放。
+
+为了能断言“最终播放的是 Hi-Res”，提取后会解析 FLAC STREAMINFO，并把实际格式写进播放计划的 `audioFormat` 和 `/lossless` 响应头（`X-Audio-Codec`、`X-Audio-Sample-Rate`、`X-Audio-Bits-Per-Sample`、`X-Audio-Channels`）；Android 系统播放器在 `onPrepared` 记录它实际接受的 mime、采样率和声道。MediaPlayer 不暴露解码后的位深，因此位深以代理/STREAMINFO 为准，播放器日志用来确认系统侧接受的是 FLAC 及其采样率。
+
 ## B 站关联收藏夹清单同步
 
 坚果云同步当前 B 站账号已导入的收藏夹 ID 和名称。接收端建立关联入口，再从 B 站补全内容；原有视频缓存与本机导入顺序保留。取消关联通过因果删除同步到其他新版客户端，不删除 B 站收藏夹。

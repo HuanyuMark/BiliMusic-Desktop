@@ -75,7 +75,7 @@ export const restartIOSAudioObservation = bindIOSAudio
 export const iosListenerAge = () => performance.now() - lastEventAt
 export const setIOSCollection = (id: string, collectionRef?: string) => invoke('plugin:ios-player|control', {action: 'collection', id, collectionRef})
 export const syncIOSQueue = (tracks: Track[], repeatMode: RepeatMode, shuffled: boolean, resumeThresholdSeconds: ResumeThreshold = 0, source?: QueueSource) => writeNativeQueue('ios-player', tracks, repeatMode, shuffled, resumeThresholdSeconds, source)
-export async function playIOSAudio(track: Track, url: string, position: number, volume: number, playing = true, collectionRef?: string, rate = 1, seamless = false, upgradeUrl?: string, automaticResume?: AutomaticResumePolicy, loudnessGainDb = 0, diagnosticId?: string, accountSession?: string) {
+export async function playIOSAudio(track: Track, url: string, position: number, volume: number, playing = true, collectionRef?: string, rate = 1, seamless = false, upgradeUrl?: string, automaticResume?: AutomaticResumePolicy, loudnessGainDb = 0, diagnosticId?: string, accountSession?: string, _cachedAudio = false) {
   await ready
   await invoke('plugin:ios-player|play', {
     ...(accountSession ? {accountSession} : {}),

@@ -2,7 +2,8 @@
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 use std::{
-    path::PathBuf,
+    io::Write,
+    path::{Path, PathBuf},
     sync::{
         Mutex,
         atomic::{AtomicU64, Ordering},
@@ -53,6 +54,14 @@ impl Variant {
             total: 0,
         }
     }
+}
+/// The fingerprint is `{url path}|{mime}|{codecs}|{bandwidth}`.
+pub(crate) fn fingerprint_codec(fingerprint: &str) -> Option<String> {
+    fingerprint
+        .rsplit('|')
+        .nth(1)
+        .filter(|codecs| !codecs.is_empty())
+        .map(str::to_owned)
 }
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -174,6 +183,65 @@ impl PlaybackCache {
                         .is_ok_and(|m| m.is_file() && m.len() == bytes)
                 })
             })
+    }
+    /// Derived native-FLAC files live beside the chunk cache but outside its
+    /// limit; they are disposable and can always be rebuilt from the chunks.
+    pub fn raw_dir(&self) -> PathBuf {
+        self.root.join("raw")
+    }
+    /// Concatenate a complete variant into one file without releasing the index
+    /// lock, so eviction cannot remove a block mid-assembly.
+    pub fn assemble(&self, key: &str, target: &Path) -> std::io::Result<u64> {
+        let connection = self
+            .connection
+            .lock()
+            .map_err(|_| std::io::Error::other("缓存正忙"))?;
+        let total: u64 = connection
+            .query_row("SELECT total FROM variants WHERE key=?1", [key], |row| {
+                row.get(0)
+            })
+            .optional()
+            .map_err(std::io::Error::other)?
+            .ok_or_else(|| std::io::Error::other("缓存音源已变化"))?;
+        if total == 0 {
+            return Err(std::io::Error::other("缓存音源尚未就绪"));
+        }
+        let mut output = std::fs::File::create(target)?;
+        for index in 0..total.div_ceil(CHUNK_SIZE) {
+            let expected = CHUNK_SIZE.min(total - index * CHUNK_SIZE);
+            let bytes = std::fs::read(self.path(key, index))
+                .map_err(|_| std::io::Error::other("缓存片段不完整"))?;
+            if bytes.len() as u64 != expected {
+                return Err(std::io::Error::other("缓存片段不完整"));
+            }
+            output.write_all(&bytes)?;
+        }
+        output.sync_all()?;
+        Ok(total)
+    }
+    /// Like [`Self::complete`], but reads the recorded total from the index so
+    /// a variant registered before its first chunk can still be recognized.
+    pub fn complete_key(&self, key: &str) -> bool {
+        let Ok(connection) = self.connection.lock() else {
+            return false;
+        };
+        let total: Option<u64> = connection
+            .query_row("SELECT total FROM variants WHERE key=?1", [key], |row| {
+                row.get(0)
+            })
+            .optional()
+            .ok()
+            .flatten();
+        let Some(total) = total.filter(|total| *total > 0) else {
+            return false;
+        };
+        connection
+            .query_row(
+                "SELECT COALESCE(SUM(bytes),0)=?2 AND COUNT(*)=?3 FROM chunks WHERE variant=?1",
+                params![key, total, total.div_ceil(CHUNK_SIZE)],
+                |row| row.get::<_, bool>(0),
+            )
+            .unwrap_or(false)
     }
     pub fn complete_track_ids(&self, quality: u32) -> Vec<String> {
         if !self.enabled() {
@@ -367,6 +435,15 @@ impl PlaybackCache {
                     })
                     .map_err(|_| "无法清理缓存文件")?;
             }
+            std::fs::remove_dir_all(self.raw_dir())
+                .or_else(|e| {
+                    if e.kind() == std::io::ErrorKind::NotFound {
+                        Ok(())
+                    } else {
+                        Err(e)
+                    }
+                })
+                .map_err(|_| "无法清理缓存文件")?;
             c.execute_batch("DELETE FROM variants; PRAGMA wal_checkpoint(TRUNCATE);")
                 .map_err(|_| "无法清理缓存索引")?;
         }
@@ -551,6 +628,52 @@ mod tests {
             .key,
             variant.key
         );
+        drop(cache);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+    #[test]
+    fn assemble_reproduces_each_chunk_and_refuses_an_incomplete_variant() {
+        let (root, cache, variant) = fixture();
+        let first = vec![1_u8; CHUNK_SIZE as usize];
+        let last = vec![2_u8; 5];
+        let total = CHUNK_SIZE + 5;
+        cache.write(&variant, total, 0, &first, 0).unwrap();
+        cache.write(&variant, total, 1, &last, 0).unwrap();
+        let target = cache.raw_dir().join("assembled.mp4");
+        std::fs::create_dir_all(cache.raw_dir()).unwrap();
+        assert_eq!(cache.assemble(&variant.key, &target).unwrap(), total);
+        let bytes = std::fs::read(&target).unwrap();
+        assert_eq!(&bytes[..CHUNK_SIZE as usize], &first[..]);
+        assert_eq!(&bytes[CHUNK_SIZE as usize..], &last[..]);
+        std::fs::remove_file(cache.path(&variant.key, 1)).unwrap();
+        assert!(cache.assemble(&variant.key, &target).is_err());
+        drop(cache);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+    #[test]
+    fn fingerprint_codecs_are_read_from_the_cached_track() {
+        assert_eq!(
+            fingerprint_codec("/upgcxcode/a/audio.m4s|audio/mp4|fLaC|1500234").as_deref(),
+            Some("fLaC")
+        );
+        assert_eq!(
+            fingerprint_codec("/upgcxcode/a/audio.m4s|audio/mp4|mp4a.40.2|192000").as_deref(),
+            Some("mp4a.40.2")
+        );
+        assert_eq!(
+            fingerprint_codec("/upgcxcode/a/audio.m4s|audio/mp4||192000"),
+            None
+        );
+        assert_eq!(fingerprint_codec("invalid"), None);
+    }
+    #[test]
+    fn clearing_the_cache_also_removes_derived_lossless_files() {
+        let (root, cache, _) = fixture();
+        let raw = cache.raw_dir();
+        std::fs::create_dir_all(&raw).unwrap();
+        std::fs::write(raw.join("track.flac"), b"fLaC").unwrap();
+        cache.clear().unwrap();
+        assert!(!raw.exists());
         drop(cache);
         std::fs::remove_dir_all(root).unwrap();
     }

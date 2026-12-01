@@ -643,6 +643,28 @@ class BackgroundPlaybackTest {
         assertTrue(requests.isEmpty())
     }
 
+    @Test fun losslessPreparationKeepsTheOriginalAudioWhileItIsRemuxed() {
+        val lossless = "$url/lossless"
+        ShadowMediaPlayer.addMediaInfo(
+            DataSource.toDataSource(lossless),
+            ShadowMediaPlayer.MediaInfo(120_000, 60_000),
+        )
+        load()
+        val original = player()
+        val replies = mutableListOf<String?>()
+        service.switchSource(lossless, "1", reply = { replies.add(it) })
+        val looper = shadowOf(android.os.Looper.getMainLooper())
+        // An ordinary source would have been abandoned after 12 seconds.
+        looper.idleFor(java.time.Duration.ofMillis(13_000))
+        assertTrue(replies.isEmpty())
+        assertSame(original, player())
+        assertEquals("playing", service.snapshot().getString("status"))
+        looper.idleFor(java.time.Duration.ofMillis(12_000))
+        assertEquals(listOf("Hi-Res 音源仍在准备，请稍后重试"), replies)
+        assertSame(original, player())
+        assertEquals("playing", service.snapshot().getString("status"))
+    }
+
     @Test fun backgroundQueueKeepsOfflinePolicyAndAppliesResolvedResumePosition() {
         load()
         service.updateQueue(
