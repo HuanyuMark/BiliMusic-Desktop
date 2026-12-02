@@ -161,6 +161,15 @@ export function App() {
     cancelCollectionScroll.current = top > 0 ? restoreScroll(scroller, top) : undefined
   })
   useEffect(() => () => cancelCollectionScroll.current?.(), [])
+  const [activeNav, setBaseNav] = useState('此刻')
+  const setActiveNav = useCallback((nav: string) => {
+    dismissEmbeddedView(false)
+    setBaseNav(nav)
+  }, [])
+  const [lyricsOpen, setLyricsOpen] = useState(false)
+  const [searchFocused, setSearchFocused] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
+  const [rematchPlaylist, setRematchPlaylist] = useState<Playlist>()
   const resetCollection = () => {
     collectionHistory.current = []
     setSelectedCollection(null)
@@ -202,11 +211,6 @@ export function App() {
     window.addEventListener('bilimusic-account-changing', clear)
     return () => window.removeEventListener('bilimusic-account-changing', clear)
   }, [])
-  const [activeNav, setBaseNav] = useState('此刻')
-  const setActiveNav = useCallback((nav: string) => {
-    dismissEmbeddedView(false)
-    setBaseNav(nav)
-  }, [])
   const embeddedView = useEmbeddedExtensionView(state => state.current)
   const embeddedOrigin = useRef<{view: string; collection: Collection | null} | undefined>(undefined)
   const embeddedActive = Boolean(embeddedView && (embeddedOrigin.current?.view !== embeddedView.view || selectedCollection === embeddedOrigin.current.collection || !selectedCollection))
@@ -223,6 +227,7 @@ export function App() {
     }
     embeddedOrigin.current = {view: embeddedView.view, collection: selectedCollection}
     searchInput.current?.blur()
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the embedded view must clear the search focus in the same layout pass; deferring it would flash the focused field.
     setSearchFocused(false)
   }, [embeddedView])
   const [feedbackLoginRequested, requestFeedbackLogin] = useState(false)
@@ -233,7 +238,6 @@ export function App() {
   useEffect(() => {
     if (searchScroll.current) searchScroll.current.scrollTop = 0
   }, [submittedQuery])
-  const [lyricsOpen, setLyricsOpen] = useState(false)
   const [duplicatePreview, setDuplicatePreview] = useState(false)
   const [miniMode, setMiniMode] = useState(false)
   const chapters = usePlaybackChapters(lyricsOpen && !miniMode)
@@ -276,17 +280,14 @@ export function App() {
   const [windowReady, setWindowReady] = useState(!miniPlayerSupported)
   const miniRestoreLyrics = useRef(false)
   const miniChanging = useRef(false)
-  const [searchFocused, setSearchFocused] = useState(false)
   const [creatingPlaylist, setCreatingPlaylist] = useState(false)
   const createDialog = useRef<HTMLDivElement>(null)
   useOverlayDismiss(createDialog, creatingPlaylist, () => setCreatingPlaylist(false))
   const [playlistName, setPlaylistName] = useState('')
   const [createLinked, setCreateLinked] = useState(false)
   const [actionError, setActionError] = useState('')
-  const [importOpen, setImportOpen] = useState(false)
   const importJobState = usePlaylistImport(value => value.job?.state)
   const importRunning = importJobState === 'matching' || importJobState === 'waiting' || importJobState === 'saving'
-  const [rematchPlaylist, setRematchPlaylist] = useState<Playlist>()
   const [favoritePending, setFavoritePending] = useState(false)
   const favoriteDesired = useRef<boolean | undefined>(undefined)
   const favoriteRunning = useRef(false)
@@ -693,7 +694,7 @@ export function App() {
     }
     if (gesture.axis === 'horizontal') gesture.group.style.setProperty('--dock-drag-x', `${Math.max(-96, Math.min(96, dx * 0.82))}px`)
   }
-  const settleDockSwipe = (event: ReactPointerEvent<HTMLElement>, commit: boolean) => {
+  const settleDockSwipe = (event: ReactPointerEvent<HTMLElement>, commit: boolean, expires: number) => {
     const gesture = dockGesture.current
     if (gesture?.id !== event.pointerId) return
     dockGesture.current = null
@@ -705,7 +706,7 @@ export function App() {
     suppressDockClick.current = Boolean(axis)
     const direction = commit && axis === 'horizontal' ? trackSwipeDirection(dx, elapsed) : 0
     setDockSwipePhase('idle')
-    if (direction && current) dockSwitch.current = {from: current.id, direction, expires: performance.now() + 1200}
+    if (direction && current) dockSwitch.current = {from: current.id, direction, expires}
     if (direction < 0) void next()
     else if (direction > 0) void previous()
   }
@@ -847,9 +848,9 @@ export function App() {
           ? {
               onPointerDown: startDockSwipe,
               onPointerMove: moveDockSwipe,
-              onPointerUp: (event: ReactPointerEvent<HTMLElement>) => settleDockSwipe(event, true),
-              onPointerCancel: (event: ReactPointerEvent<HTMLElement>) => settleDockSwipe(event, false),
-              onLostPointerCapture: (event: ReactPointerEvent<HTMLElement>) => settleDockSwipe(event, false)
+              onPointerUp: (event: ReactPointerEvent<HTMLElement>) => settleDockSwipe(event, true, performance.now() + 1200),
+              onPointerCancel: (event: ReactPointerEvent<HTMLElement>) => settleDockSwipe(event, false, 0),
+              onLostPointerCapture: (event: ReactPointerEvent<HTMLElement>) => settleDockSwipe(event, false, 0)
             }
           : {})}
       >
@@ -1518,6 +1519,7 @@ export function App() {
                   <X size={18} />
                 </button>
               </header>
+              {/* eslint-disable-next-line jsx-a11y/no-autofocus -- the new-playlist dialog focuses its name field when it opens */}
               <input autoFocus aria-label="歌单名称" maxLength={createLinked ? 40 : 80} value={playlistName} onChange={e => setPlaylistName(e.target.value)} placeholder="歌单名称" />
               <label className="create-linked-option">
                 <input type="checkbox" checked={createLinked} disabled={createList.isPending} onChange={event => setCreateLinked(event.target.checked)} />
