@@ -24,6 +24,7 @@
     "security:secrets": "secretlint --secretlintignore .secretlintignore \"**/*\"",
     "security": "pnpm run security:audit && pnpm run security:secrets",
     "check:css-compat": "node scripts/css-compat.mjs",
+    "check:car-engine": "node scripts/car-css-e2e.mjs",
     "android:lint": "node scripts/android-lint.mjs",
     "cpd": "jscpd src tests scripts website cloud-sync src-tauri/src native",
     "check:rust:deps": "cargo deny --manifest-path src-tauri/Cargo.toml check",
