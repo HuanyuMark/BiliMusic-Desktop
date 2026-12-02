@@ -3,6 +3,19 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import vm from 'node:vm'
 import {build} from 'esbuild'
+import {parse} from 'parse5'
+
+function inlineScript(html) {
+  const queue = [parse(html)]
+  while (queue.length) {
+    const node = queue.shift()
+    if (node.tagName === 'script' && !node.attrs?.some(attr => attr.name === 'src')) {
+      return node.childNodes?.find(child => child.nodeName === '#text')?.value
+    }
+    if (node.childNodes) queue.push(...node.childNodes)
+  }
+  return undefined
+}
 
 const code = (await build({entryPoints: ['src/domain/textScale.ts'], bundle: true, write: false, format: 'esm'})).outputFiles[0].text
 const {clampTextScale, parseTextScale, TEXT_SCALE_DEFAULT, TEXT_SCALE_SAFETY_MAX, TEXT_SCALE_SLIDER_MAX, textScaleCssValue, textScaleFromInput, textScaleHint, textScaleShowsInput, textScaleSliderValue} = await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)
@@ -67,7 +80,7 @@ test('boot.js applies the same scale as the domain parser', () => {
 
 test('the car entry pre-paint script applies the same scale', () => {
   const html = readFileSync(new URL('../large-screen.html', import.meta.url), 'utf8')
-  const source = /<script[^>]*>([\s\S]*?)<\/script\s*>/i.exec(html)?.[1]
+  const source = inlineScript(html)
   assert.ok(source, 'large-screen.html must pre-set --text-scale')
   for (const stored of [null, '', 'abc', '120', '30', '5000']) {
     const applied = []
