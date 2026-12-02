@@ -49,6 +49,9 @@
 
 * { box-sizing: border-box; }
 html, body, #root { width: 100%; min-width: 960px; height: 100%; margin: 0; overflow: hidden; }
+/* Inherited UI text follows the text scale too. rem keeps the car edition's
+   root-size steps (large-scale and the 1800px rule) intact. */
+body { font-size: calc(1rem * var(--text-scale, 1)); }
 button, input { font: inherit; }
 button { color: inherit; }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }

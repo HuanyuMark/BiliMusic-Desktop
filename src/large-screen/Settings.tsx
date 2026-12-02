@@ -13,6 +13,7 @@ import {DiagnosticsSettings} from '../features/settings/DiagnosticsSettings'
 import {FeedbackSettings} from '../features/settings/FeedbackSettings'
 import {UpdateSettings} from '../features/settings/UpdateSettings'
 import {ResumeSettings} from '../features/settings/ResumeSettings'
+import {TextSizeControl} from '../features/settings/TextSizeSettings'
 import {PlaybackCacheSettings} from '../features/settings/PlaybackCacheSettings'
 import {SyncSettings} from '../features/sync/SyncSettings'
 import {systemThemeSupported, useThemeStore} from '../services/theme'
@@ -100,6 +101,12 @@ export function LargeSettings({onOpenExtensions, loginRequested}: {readonly onOp
                 {['紧凑', '标准', '较大'][i]}
               </button>
             ))}
+          </div>
+        </div>
+        <div className="large-setting-row large-text-size-row">
+          <span>文字大小</span>
+          <div className="large-text-size">
+            <TextSizeControl />
           </div>
         </div>
         <div className="large-setting-row">
