@@ -212,16 +212,30 @@
     },
     "src/features/settings/extensions-settings.css": {
       "chrome66": {
+        "css-color-mix": {
+          "count": 2
+        },
         "css-math-functions": {
-          "count": 8
+          "count": 11
+        },
+        "css-text-decoration-thickness": {
+          "count": 1
         },
         "flexbox-gap": {
-          "count": 5
+          "count": 6
+        }
+      },
+      "chrome91": {
+        "css-color-mix": {
+          "count": 2
         }
       },
       "safari13": {
+        "css-color-mix": {
+          "count": 2
+        },
         "flexbox-gap": {
-          "count": 5
+          "count": 6
         }
       }
     },
@@ -242,6 +256,38 @@
       "safari13": {
         "viewport-unit-variants": {
           "count": 1
+        }
+      }
+    },
+    "src/features/settings/local-data.css": {
+      "chrome66": {
+        "css-accent-color": {
+          "count": 1
+        },
+        "css-matches-pseudo": {
+          "count": 1
+        },
+        "css-math-functions": {
+          "count": 3
+        },
+        "flexbox-gap": {
+          "count": 5
+        }
+      },
+      "chrome91": {
+        "css-accent-color": {
+          "count": 1
+        }
+      },
+      "safari13": {
+        "css-accent-color": {
+          "count": 1
+        },
+        "css-matches-pseudo": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 5
         }
       }
     },
@@ -1226,7 +1272,7 @@
           "count": 2
         },
         "css-logical-props": {
-          "count": 1
+          "count": 2
         },
         "css-matches-pseudo": {
           "count": 1
@@ -1250,16 +1296,22 @@
     },
     "src/styles/extension-theme.css": {
       "chrome66": {
+        "css-color-mix": {
+          "count": 9
+        },
         "css-matches-pseudo": {
-          "count": 7
+          "count": 8
         },
         "css-unprefixed-mask": {
           "count": 1
         }
       },
       "safari13": {
+        "css-color-mix": {
+          "count": 9
+        },
         "css-matches-pseudo": {
-          "count": 7
+          "count": 8
         },
         "css-unprefixed-mask": {
           "count": 1
