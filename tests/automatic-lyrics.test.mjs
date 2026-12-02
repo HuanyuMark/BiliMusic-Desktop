@@ -9,6 +9,8 @@ const compiled = await build({
   write: false,
   format: 'cjs',
   platform: 'node',
+  // The CJS bundle has no import.meta; platform.ts only needs the env absent.
+  define: {'import.meta.env': '{}'},
   plugins: [
     {
       name: 'lyrics-boundary',

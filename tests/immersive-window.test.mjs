@@ -10,6 +10,8 @@ const output = await build({
   write: false,
   format: 'cjs',
   platform: 'node',
+  // The CJS bundle has no import.meta; immersiveWindow only checks DEV.
+  define: {'import.meta.env': '{}'},
   plugins: [
     {
       name: 'platform',

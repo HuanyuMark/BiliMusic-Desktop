@@ -29,6 +29,8 @@ const output = await build({
   bundle: true,
   write: false,
   platform: 'node',
+  // The CJS bundle has no import.meta; platform.ts only needs the env absent.
+  define: {'import.meta.env': '{}'},
   format: 'cjs',
   plugins: [
     {
