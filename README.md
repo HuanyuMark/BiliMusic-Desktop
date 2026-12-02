@@ -97,7 +97,7 @@ BiliMusic 是独立开源项目，与哔哩哔哩及其他内容平台无隶属�
 
 ## 开发与贡献
 
-BiliMusic 使用 **React、TypeScript、Rust、Tauri 与 SQLite**。本地开发需要 Node.js 22.13+、pnpm 12、Rust stable，以及目标平台的 Tauri 构建环境。
+BiliMusic 使用 **React、TypeScript、Rust、Tauri 与 SQLite**。本地开发需要 Node.js 22.13+、pnpm 12、Rust nightly（由仓库根目录的 `rust-toolchain.toml` 指定，rustup 会自动安装），以及目标平台的 Tauri 构建环境。
 
 ```sh
 pnpm install --frozen-lockfile

@@ -8,10 +8,10 @@ on:
         default: 1
   push:
     branches: [main, codex/release-0.3.0]
-    paths: ['src/**', 'src-tauri/**', 'native/ios-player/**', 'scripts/ios-*', 'package*', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'tests/**', '.github/workflows/ios.yml']
+    paths: ['src/**', 'src-tauri/**', 'rust-toolchain.toml', '.cargo/**', 'native/ios-player/**', 'scripts/ios-*', 'package*', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'tests/**', '.github/workflows/ios.yml']
   # Compile the plugin and its toolchain changes in the unsigned archive job.
   pull_request:
-    paths: ['native/ios-player/**', 'src-tauri/Cargo.toml', 'src-tauri/Cargo.lock', 'src-tauri/tauri.ios.conf.json', 'src-tauri/LaunchScreen.ios.storyboard', 'scripts/ios-*', 'scripts/mobile-version.mjs', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.github/workflows/ios.yml']
+    paths: ['native/ios-player/**', 'src-tauri/Cargo.toml', 'src-tauri/Cargo.lock', 'rust-toolchain.toml', '.cargo/**', 'src-tauri/tauri.ios.conf.json', 'src-tauri/LaunchScreen.ios.storyboard', 'scripts/ios-*', 'scripts/mobile-version.mjs', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.github/workflows/ios.yml']
 permissions:
   contents: read
 concurrency:
@@ -37,7 +37,7 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@nightly
         with:
           targets: aarch64-apple-ios
       - uses: Swatinem/rust-cache@v2

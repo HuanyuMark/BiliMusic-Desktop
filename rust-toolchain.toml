@@ -1,0 +1,6 @@
+[toolchain]
+# Cargo's unstable options in .cargo/config.toml require nightly. rustup
+# installs this toolchain automatically for commands run inside the checkout.
+channel = "nightly"
+profile = "minimal"
+components = ["rustfmt", "clippy"]
