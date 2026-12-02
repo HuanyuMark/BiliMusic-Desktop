@@ -202,6 +202,9 @@ try {
   const profile = mkdtempSync(join(tmpdir(), 'bilimusic-chromium66-'))
   const flags = ['--headless', `--remote-debugging-port=${debugPort}`, `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--disable-gpu', '--disable-dev-shm-usage', '--hide-scrollbars', `--window-size=${width},${height}`, 'about:blank']
   if (process.platform === 'linux' && process.getuid?.() === 0) flags.unshift('--no-sandbox')
+  if (await exists(`http://127.0.0.1:${debugPort}/json/version`)) {
+    throw new Error(`DevTools port ${debugPort} is already in use; close the stale browser first`)
+  }
   browser = spawn(executable, flags, {stdio: 'ignore'})
 
   page = await connect(debugPort)
@@ -247,6 +250,11 @@ try {
   console.error(`ERROR  ${error.message}`)
   failures.push(error.message)
 } finally {
+  try {
+    await page?.call('Browser.close')
+  } catch {
+    // the browser may already be gone after a failed launch
+  }
   try {
     page?.close()
   } catch {
