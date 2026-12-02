@@ -3,7 +3,7 @@
   justify-self: end;
   padding: 5px 9px;
   border-radius: 7px;
-  background: color-mix(in srgb, var(--cyan) 10%, transparent);
+  background: rgba(81, 219, 234, 0.1);
   color: var(--cyan);
   font-size: var(--text-11);
   font-weight: 600;
@@ -18,7 +18,7 @@
 }
 .text-size-slider {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: 1fr auto;
   align-items: center;
   gap: 12px;
   min-width: 0;
@@ -26,6 +26,7 @@
 .text-size-slider > input[type='range'] {
   display: block;
   width: 100%;
+  min-width: 0;
   height: 24px;
   margin: 0;
 }
