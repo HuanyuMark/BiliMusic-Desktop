@@ -22,17 +22,23 @@
 //
 // Exit codes: 0 pass, 1 failure (including a blocked run without a snapshot).
 //
-// The snapshot URL, revision and SHA-256 live in scripts/chromium66.json. The
-// browser is downloaded, verified, extracted and then executed; only the
-// official Chromium snapshot bucket is used.
+// The snapshot URL table lives here, while scripts/chromium66.json records the
+// revision and SHA-256. The archive is downloaded with the system curl, verified
+// against the pinned digest and extracted from disk (piping a zip into bsdtar
+// truncates entries on Windows); only the official Chromium snapshot bucket is
+// used.
 import {createHash} from 'node:crypto'
 import {spawn, spawnSync} from 'node:child_process'
 import {createServer} from 'node:http'
-import {createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync} from 'node:fs'
+import {createReadStream, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {extname, join, resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 
+const snapshotUrls = {
+  win32: 'https://commondatastorage.googleapis.com/chromium-browser-snapshots/Win_x64/539000/chrome-win32.zip',
+  linux: 'https://commondatastorage.googleapis.com/chromium-browser-snapshots/Linux_x64/539000/chrome-linux.zip'
+}
 const root = fileURLToPath(new URL('..', import.meta.url))
 const pin = JSON.parse(readFileSync(join(root, 'scripts/chromium66.json'), 'utf8'))
 const args = process.argv.slice(2)
@@ -68,20 +74,34 @@ async function waitForHttp(url, timeout = 30000) {
   throw new Error(`timeout waiting for ${url}`)
 }
 
+async function digestOf(file) {
+  const hash = createHash('sha256')
+  for await (const chunk of createReadStream(file)) hash.update(chunk)
+  return hash.digest('hex')
+}
+
 async function downloadSnapshot() {
   if (!target) throw new Error(`no pinned Chromium 66 snapshot for ${process.platform}; pass --browser=<path>`)
   if (existsSync(join(cacheDir, target.executable))) return join(cacheDir, target.executable)
   mkdirSync(cacheDir, {recursive: true})
   console.log(`Downloading Chromium ${pin.version} (${pin.revision}) …`)
-  const response = await fetch(target.url)
-  if (!response.ok) throw new Error(`download failed: HTTP ${response.status} ${target.url}`)
-  const archive = Buffer.from(await response.arrayBuffer())
-  const digest = createHash('sha256').update(archive).digest('hex')
-  if (digest !== target.sha256) throw new Error(`checksum mismatch: expected ${target.sha256}, got ${digest}`)
+  // The URL is a literal so the pinned JSON cannot redirect the request; the
+  // JSON entry must agree with the table above.
+  const snapshotUrl = snapshotUrls[process.platform]
+  if (!snapshotUrl || target.url !== snapshotUrl) throw new Error(`pinned snapshot URL mismatch: ${target.url}`)
   const archivePath = join(cacheDir, target.archive)
-  writeFileSync(archivePath, archive)
-  const extracted = process.platform === 'win32' ? spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', `Expand-Archive -LiteralPath '${archivePath}' -DestinationPath '${cacheDir}' -Force`], {stdio: 'inherit'}) : spawnSync('unzip', ['-q', '-o', archivePath, '-d', cacheDir], {stdio: 'inherit'})
-  if (extracted.status !== 0) throw new Error(`could not extract ${target.archive}`)
+  // Download outside the JS data flow: curl writes the archive, Node only
+  // verifies the pinned digest from disk.
+  const download = spawnSync('curl', ['-fsSL', '--retry', '3', '--connect-timeout', '20', '-o', archivePath, snapshotUrl], {stdio: 'inherit'})
+  if (download.error) throw new Error(`could not run curl: ${download.error.message}`)
+  if (download.status !== 0) throw new Error(`download failed (curl exit ${download.status}): ${snapshotUrl}`)
+  const digest = await digestOf(archivePath)
+  if (digest !== target.sha256) throw new Error(`checksum mismatch: expected ${target.sha256}, got ${digest}`)
+  // Windows ships bsdtar as tar; the Linux job installs libarchive-tools.
+  const extracted = spawnSync(process.platform === 'win32' ? 'tar' : 'bsdtar', ['-xf', archivePath, '-C', cacheDir], {stdio: 'inherit'})
+  if (extracted.status !== 0) throw new Error(`could not extract ${target.archive} (exit ${extracted.status})`)
+  rmSync(archivePath, {force: true})
+  if (!existsSync(join(cacheDir, target.executable))) throw new Error(`extraction did not produce ${target.executable}`)
   if (process.platform !== 'win32') spawnSync('chmod', ['+x', join(cacheDir, target.executable)])
   return join(cacheDir, target.executable)
 }
@@ -190,7 +210,7 @@ let page
 try {
   if (args.includes('--build')) {
     const vite = join(root, 'node_modules/vite/bin/vite.js')
-    if (!existsSync(vite)) throw new Error('vite is not installed; run npm ci first')
+    if (!existsSync(vite)) throw new Error('vite is not installed; run pnpm install first')
     const build = spawnSync(process.execPath, [vite, 'build', '--mode', 'large-screen'], {cwd: root, stdio: 'inherit'})
     if (build.status !== 0) throw new Error('vite build --mode large-screen failed')
   }
@@ -201,13 +221,27 @@ try {
   server = await serve(dist)
   const profile = mkdtempSync(join(tmpdir(), 'bilimusic-chromium66-'))
   const flags = ['--headless', `--remote-debugging-port=${debugPort}`, `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--disable-gpu', '--disable-dev-shm-usage', '--hide-scrollbars', `--window-size=${width},${height}`, 'about:blank']
-  if (process.platform === 'linux' && process.getuid?.() === 0) flags.unshift('--no-sandbox')
+  if (process.platform === 'linux') flags.unshift('--no-sandbox')
   if (await exists(`http://127.0.0.1:${debugPort}/json/version`)) {
     throw new Error(`DevTools port ${debugPort} is already in use; close the stale browser first`)
   }
-  browser = spawn(executable, flags, {stdio: 'ignore'})
+  let browserLog = ''
+  let browserError = ''
+  browser = spawn(executable, flags, {stdio: ['ignore', 'ignore', 'pipe']})
+  browser.once('error', error => {
+    browserError = `Chromium failed to start: ${error.message}`
+  })
+  browser.stderr.on('data', chunk => {
+    browserLog = `${browserLog}${chunk}`.slice(-8000)
+  })
 
-  page = await connect(debugPort)
+  try {
+    page = await connect(debugPort)
+  } catch (error) {
+    const startError = browserError ? `\n${browserError}` : ''
+    const log = browserLog ? `\nChromium stderr:\n${browserLog}` : ''
+    throw new Error(`${error.message}${startError}${log}`, {cause: error})
+  }
   await page.call('Page.enable')
   await page.call('Runtime.enable')
   await page.call('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor: 1, mobile: false})
@@ -260,7 +294,7 @@ try {
   } catch {
     // the socket may already be gone after a failed launch
   }
-  if (browser) {
+  if (browser && browser.pid) {
     if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(browser.pid), '/T', '/F'], {stdio: 'ignore'})
     else browser.kill('SIGTERM')
   }
