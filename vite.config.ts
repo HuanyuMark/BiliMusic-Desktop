@@ -98,6 +98,10 @@ export default defineConfig(({mode}) => {
           : [])
     ],
     define: {
+      // The pinned car WebView predates globalThis (Chromium 66). Map it to the
+      // window so dependencies that probe `"Deno" in globalThis` do not throw;
+      // every other target already has it.
+      ...(mode === 'large-screen' ? {globalThis: 'window'} : {}),
       'import.meta.env.VITE_BILIMUSIC_EDITION': JSON.stringify(mode === 'large-screen' ? 'large-screen' : 'standard'),
       'import.meta.env.VITE_BILIMUSIC_EXTERNAL_PLUGINS': JSON.stringify(externalPlugins ? '1' : '0'),
       __BILIMUSIC_BUILD_NUMBER__: Number(process.env.BILIMUSIC_BUILD_NUMBER ?? '1')
