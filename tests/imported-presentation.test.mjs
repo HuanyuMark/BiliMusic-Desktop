@@ -11,6 +11,7 @@ const compiled = await build({
   write: false,
   format: 'cjs',
   platform: 'node',
+  define: {'import.meta.env': '{}'},
   plugins: [
     {
       name: 'presentation-boundaries',

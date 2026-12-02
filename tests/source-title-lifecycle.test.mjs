@@ -7,6 +7,7 @@ const compiled = await build({
   bundle: true,
   write: false,
   platform: 'node',
+  define: {'import.meta.env': '{}'},
   format: 'cjs',
   plugins: [
     {

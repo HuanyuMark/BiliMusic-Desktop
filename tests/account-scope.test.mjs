@@ -26,7 +26,7 @@ test('late lyric download cannot write into a newly selected account library', a
     }
   })
   try {
-    const compiled = await build({stdin: {contents: "export { getStoredLyrics } from './src/services/desktopApi'; export { advanceAccountEpoch } from './src/services/accountScope'", resolveDir: process.cwd(), loader: 'ts'}, bundle: true, format: 'cjs', platform: 'node', write: false})
+    const compiled = await build({stdin: {contents: "export { getStoredLyrics } from './src/services/desktopApi'; export { advanceAccountEpoch } from './src/services/accountScope'", resolveDir: process.cwd(), loader: 'ts'}, bundle: true, format: 'cjs', platform: 'node', define: {'import.meta.env': '{}'}, write: false})
     const module = {exports: {}}
     new Function('require', 'module', 'exports', compiled.outputFiles[0].text)(createRequire(import.meta.url), module, module.exports)
     const pending = module.exports.getStoredLyrics(stored.trackId)
@@ -63,6 +63,7 @@ test('lyric bias conflicts return the synchronized selection without announcing 
       bundle: true,
       format: 'cjs',
       platform: 'node',
+      define: {'import.meta.env': '{}'},
       write: false
     })
     const module = {exports: {}}
@@ -105,6 +106,7 @@ test('late sync metadata refresh cannot overwrite the next account player', asyn
       bundle: true,
       format: 'cjs',
       platform: 'node',
+      define: {'import.meta.env': '{}'},
       write: false,
       plugins: [
         {

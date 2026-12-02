@@ -5,7 +5,14 @@ import {createRequire} from 'node:module'
 import {mockIPC, clearMocks} from '@tauri-apps/api/mocks'
 
 async function moduleUnderTest() {
-  const result = await build({stdin: {contents: "export {loadCollectionMetadata} from './src/large-screen/collectionMetadata'; export {advanceAccountEpoch} from './src/services/accountScope'", resolveDir: process.cwd(), loader: 'ts'}, bundle: true, write: false, format: 'cjs', platform: 'node'})
+  const result = await build({
+    stdin: {contents: "export {loadCollectionMetadata} from './src/large-screen/collectionMetadata'; export {advanceAccountEpoch} from './src/services/accountScope'", resolveDir: process.cwd(), loader: 'ts'},
+    bundle: true,
+    write: false,
+    format: 'cjs',
+    platform: 'node',
+    define: {'import.meta.env': '{}'}
+  })
   const module = {exports: {}}
   new Function('require', 'module', 'exports', result.outputFiles[0].text)(createRequire(import.meta.url), module, module.exports)
   return module.exports

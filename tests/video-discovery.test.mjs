@@ -16,6 +16,7 @@ const {outputFiles} = await build({
   jsx: 'automatic',
   format: 'cjs',
   platform: 'node',
+  define: {'import.meta.env': '{}'},
   loader: {'.css': 'empty'},
   external: ['react', 'react/jsx-runtime', '@tanstack/react-query'],
   plugins: [
