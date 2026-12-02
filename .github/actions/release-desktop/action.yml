@@ -31,7 +31,7 @@ runs:
         node-version: 22
         architecture: ${{ inputs.arch }}
         cache: npm
-    - uses: dtolnay/rust-toolchain@stable
+    - uses: dtolnay/rust-toolchain@nightly
       with:
         targets: ${{ inputs.target }}
     - uses: Swatinem/rust-cache@v2

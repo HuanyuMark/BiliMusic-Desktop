@@ -1,0 +1,5 @@
+# Nightly-only Cargo options shared by the app and the native players.
+[unstable]
+# Keep absolute checkout paths out of library metadata so artifacts stay
+# reusable across worktrees and CI cache entries.
+embed-metadata = false

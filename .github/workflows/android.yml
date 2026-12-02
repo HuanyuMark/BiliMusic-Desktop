@@ -8,9 +8,9 @@ on:
         default: 1
   push:
     branches: [main]
-    paths: ['src/**', 'src-tauri/**', 'native/**', 'scripts/android-*', 'scripts/mobile-version.mjs', 'package*', 'vite.config.ts', '.editorconfig', '.github/workflows/android.yml']
+    paths: ['src/**', 'src-tauri/**', 'rust-toolchain.toml', '.cargo/**', 'native/**', 'scripts/android-*', 'scripts/mobile-version.mjs', 'package*', 'vite.config.ts', '.editorconfig', '.github/workflows/android.yml']
   pull_request:
-    paths: ['src/**', 'src-tauri/**', 'native/**', 'scripts/android-*', 'scripts/mobile-version.mjs', 'package*', 'vite.config.ts', '.editorconfig', '.github/workflows/android.yml']
+    paths: ['src/**', 'src-tauri/**', 'rust-toolchain.toml', '.cargo/**', 'native/**', 'scripts/android-*', 'scripts/mobile-version.mjs', 'package*', 'vite.config.ts', '.editorconfig', '.github/workflows/android.yml']
 concurrency:
   group: android-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
@@ -42,7 +42,7 @@ jobs:
         run: |
           sdkmanager 'platforms;android-36' 'platforms;android-37.0' 'build-tools;36.0.0' 'ndk;27.2.12479018'
           echo "NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@nightly
         with:
           targets: aarch64-linux-android
       - uses: Swatinem/rust-cache@v2

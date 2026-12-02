@@ -10,7 +10,10 @@ cd BiliMusic-Desktop
 ## 本地开发与验证
 
 
-需要 Node.js 22+、Rust stable，以及对应平台的 Tauri 原生构建环境。
+需要 Node.js 22+、Rust nightly，以及对应平台的 Tauri 原生构建环境。仓库根目录的
+`rust-toolchain.toml` 指定 nightly（含 rustfmt 与 clippy 组件），在仓库内运行 `cargo`/`rustup`
+时 rustup 会自动安装并切换。使用 nightly 是为了开启 `.cargo/config.toml` 中的 Cargo 实验选项
+（`embed-metadata`）；业务代码不依赖 nightly 语言特性。
 
 ```bash
 npm ci
