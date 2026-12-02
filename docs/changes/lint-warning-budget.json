@@ -1,7 +1,0 @@
-{
-  "kind": "internal",
-  "platforms": ["all"],
-  "summary": "ESLint 增加 warning 预算，新增告警会让 lint 失败。",
-  "detail": "仓库仍有历史 lint 告警，先把上限固定在当前数量；新增或扩散的告警直接失败，清理后同步下调预算，最终目标是把规则提升为 error。",
-  "pr": 71
-}
