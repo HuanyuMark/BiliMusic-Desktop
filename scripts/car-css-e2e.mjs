@@ -39,6 +39,11 @@ const snapshotUrls = {
   win32: 'https://commondatastorage.googleapis.com/chromium-browser-snapshots/Win_x64/539000/chrome-win32.zip',
   linux: 'https://commondatastorage.googleapis.com/chromium-browser-snapshots/Linux_x64/539000/chrome-linux.zip'
 }
+// Paths used for the download and launch stay literal; scripts/chromium66.json
+// is only consulted to verify that the pin still matches them.
+const revision = '539000'
+const snapshotArchives = {win32: 'chrome-win32.zip', linux: 'chrome-linux.zip'}
+const executablePaths = {win32: 'chrome-win32/chrome.exe', linux: 'chrome-linux/chrome'}
 const root = fileURLToPath(new URL('..', import.meta.url))
 const pin = JSON.parse(readFileSync(join(root, 'scripts/chromium66.json'), 'utf8'))
 const args = process.argv.slice(2)
@@ -49,7 +54,8 @@ const debugPort = Number(value('debug-port')) || 9333
 const width = Number(value('width')) || 1280
 const height = Number(value('height')) || 800
 const target = pin.targets[process.platform] ?? null
-const cacheDir = join(root, 'node_modules/.cache/chromium66', pin.revision)
+const cacheDir = join(root, 'node_modules/.cache/chromium66', revision)
+const executablePath = executablePaths[process.platform] ?? null
 const failures = []
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
 
@@ -81,15 +87,19 @@ async function digestOf(file) {
 }
 
 async function downloadSnapshot() {
-  if (!target) throw new Error(`no pinned Chromium 66 snapshot for ${process.platform}; pass --browser=<path>`)
-  if (existsSync(join(cacheDir, target.executable))) return join(cacheDir, target.executable)
+  if (!target || !executablePath) throw new Error(`no pinned Chromium 66 snapshot for ${process.platform}; pass --browser=<path>`)
+  if (existsSync(join(cacheDir, executablePath))) return join(cacheDir, executablePath)
   mkdirSync(cacheDir, {recursive: true})
-  console.log(`Downloading Chromium ${pin.version} (${pin.revision}) …`)
+  console.log(`Downloading Chromium ${pin.version} (${revision}) …`)
   // The URL is a literal so the pinned JSON cannot redirect the request; the
   // JSON entry must agree with the table above.
   const snapshotUrl = snapshotUrls[process.platform]
-  if (!snapshotUrl || target.url !== snapshotUrl) throw new Error(`pinned snapshot URL mismatch: ${target.url}`)
-  const archivePath = join(cacheDir, target.archive)
+  const archiveName = snapshotArchives[process.platform]
+  if (!snapshotUrl || !archiveName || target.url !== snapshotUrl || target.archive !== archiveName || target.executable !== executablePath) {
+    throw new Error(`pinned snapshot entry mismatch: ${target.url}`)
+  }
+  if (pin.revision !== revision) throw new Error(`pinned revision mismatch: ${pin.revision}`)
+  const archivePath = join(cacheDir, archiveName)
   // Download outside the JS data flow: curl writes the archive, Node only
   // verifies the pinned digest from disk.
   const download = spawnSync('curl', ['-fsSL', '--retry', '3', '--connect-timeout', '20', '-o', archivePath, snapshotUrl], {stdio: 'inherit'})
@@ -99,11 +109,11 @@ async function downloadSnapshot() {
   if (digest !== target.sha256) throw new Error(`checksum mismatch: expected ${target.sha256}, got ${digest}`)
   // Windows ships bsdtar as tar; the Linux job installs libarchive-tools.
   const extracted = spawnSync(process.platform === 'win32' ? 'tar' : 'bsdtar', ['-xf', archivePath, '-C', cacheDir], {stdio: 'inherit'})
-  if (extracted.status !== 0) throw new Error(`could not extract ${target.archive} (exit ${extracted.status})`)
+  if (extracted.status !== 0) throw new Error(`could not extract ${archiveName} (exit ${extracted.status})`)
   rmSync(archivePath, {force: true})
-  if (!existsSync(join(cacheDir, target.executable))) throw new Error(`extraction did not produce ${target.executable}`)
-  if (process.platform !== 'win32') spawnSync('chmod', ['+x', join(cacheDir, target.executable)])
-  return join(cacheDir, target.executable)
+  if (!existsSync(join(cacheDir, executablePath))) throw new Error(`extraction did not produce ${executablePath}`)
+  if (process.platform !== 'win32') spawnSync('chmod', ['+x', join(cacheDir, executablePath)])
+  return join(cacheDir, executablePath)
 }
 
 async function resolveBrowser() {
@@ -112,7 +122,7 @@ async function resolveBrowser() {
     if (!existsSync(explicit)) throw new Error(`browser not found: ${explicit}`)
     return explicit
   }
-  if (target && existsSync(join(cacheDir, target.executable))) return join(cacheDir, target.executable)
+  if (executablePath && existsSync(join(cacheDir, executablePath))) return join(cacheDir, executablePath)
   if (args.includes('--download')) return downloadSnapshot()
   throw new Error('no pinned Chromium 66; pass --download (win32/linux) or --browser=<path>')
 }
