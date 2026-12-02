@@ -44,9 +44,20 @@ test('legacy targets reject syntax the Oxc minifier leaves in place', async t =>
     manifest.files[file] = createHash('sha256').update(file).digest('hex')
   }
   await setBundle('const low = 0n')
-  await assert.rejects(verifyFrontendBuild(directory, 'standard', 'safari13'), /assets\/app\.js is not valid ECMAScript 2019/)
+  await assert.rejects(verifyFrontendBuild(directory, 'standard', 'safari13'), /cannot parse: uses BigInt literal/)
+
+  const unsupported = [
+    ['const value = window?.foo', /cannot parse: uses optional chaining/],
+    ['const value = window ?? {}', /cannot parse: uses nullish coalescing/]
+  ]
+  for (const [source, syntax] of unsupported) {
+    await setBundle(source)
+    await assert.rejects(verifyFrontendBuild(directory, 'standard', 'safari13'), syntax)
+  }
 
   await setBundle('const low = BigInt(0)')
+  await verifyFrontendBuild(directory, 'standard', 'safari13')
+  await setBundle('const url = new URL("x", import.meta.url)')
   await verifyFrontendBuild(directory, 'standard', 'safari13')
 
   manifest.target = 'chrome91'

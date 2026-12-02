@@ -6,10 +6,26 @@ import {fileURLToPath} from 'node:url'
 import {parse} from 'acorn'
 
 // Chromium 66 (car WebView) and Safari 13 parse ES2019 but not the ES2020
-// BigInt literals that Vite's former esbuild pipeline used to downlevel. Oxc,
-// the Vite 8 minifier, leaves those literals in place, so validate the shipped
-// bytes at the syntax level the configured target actually supports.
-const LEGACY_TARGET_SYNTAX = {chrome66: 2019, safari13: 2019}
+// syntax that matters here. `import.meta` is also ES2020 syntax, but both
+// engines already support it in modules, so parse at 2020 and reject the
+// constructs they actually lack. Vite's former esbuild pipeline downlevelled
+// these; the Oxc minifier leaves them in place.
+const LEGACY_TARGET_SYNTAX = {chrome66: 2020, safari13: 2020}
+
+function unsupportedSyntax(node, found = []) {
+  if (!node || typeof node !== 'object') return found
+  if (Array.isArray(node)) {
+    for (const child of node) unsupportedSyntax(child, found)
+    return found
+  }
+  if (node.type === 'ChainExpression') found.push('optional chaining')
+  if (node.type === 'LogicalExpression' && node.operator === '??') found.push('nullish coalescing')
+  if (node.type === 'Literal' && typeof node.bigint === 'string') found.push('BigInt literal')
+  for (const [key, value] of Object.entries(node)) {
+    if (key !== 'loc') unsupportedSyntax(value, found)
+  }
+  return found
+}
 
 export async function verifyFrontendBuild(directory, edition, target, platform) {
   assert.ok(directory && edition && target, 'Expected output directory, edition and frontend target')
@@ -37,9 +53,11 @@ export async function verifyFrontendBuild(directory, edition, target, platform) 
       const syntaxVersion = LEGACY_TARGET_SYNTAX[target]
       if (syntaxVersion && name.endsWith('.js')) {
         try {
-          parse(await readFile(path, 'utf8'), {ecmaVersion: syntaxVersion, sourceType: 'module'})
+          const ast = parse(await readFile(path, 'utf8'), {ecmaVersion: syntaxVersion, sourceType: 'module'})
+          const unsupported = [...new Set(unsupportedSyntax(ast))]
+          if (unsupported.length) throw new Error(`uses ${unsupported.join(', ')}`)
         } catch (error) {
-          throw new Error(`${name} is not valid ECMAScript ${syntaxVersion}, which ${target} requires: ${error.message}. ` + 'Check for syntax the Oxc minifier leaves in place, such as BigInt literals (use BigInt(0), not 0n).', {cause: error})
+          throw new Error(`${name} contains syntax the ${target} WebView cannot parse: ${error.message}. ` + 'Check for syntax the Oxc minifier leaves in place, such as BigInt literals (use BigInt(0), not 0n), optional chaining or nullish coalescing.', {cause: error})
         }
       }
     })

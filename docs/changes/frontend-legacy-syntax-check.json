@@ -1,0 +1,7 @@
+{
+  "kind": "internal",
+  "platforms": ["all"],
+  "summary": "修复旧版 WebView 前端语法校验对 import.meta 的误报。",
+  "detail": "safari13 与 chrome66 都以 ES2020 解析模块后单独拒绝 BigInt 字面量、可选链和空值合并；import.meta 在这两个引擎的模块中本来就支持。",
+  "pr": 71
+}
