@@ -1,3 +1,5 @@
+#![allow(clippy::items_after_test_module)] // Tests stay next to the code they cover.
+
 use super::library::{LibraryRepository, TrackRecord};
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::Serialize;

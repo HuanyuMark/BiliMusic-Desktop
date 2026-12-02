@@ -374,7 +374,7 @@ fn qq_song(song: &Value) -> Option<ExternalSong> {
 fn qq_page_url(id: &str, begin: usize) -> Url {
     Url::parse_with_params(
         "https://i.y.qq.com/qzone-music/fcg-bin/fcg_ucc_getcdinfo_byids_cp.fcg",
-        &[
+        [
             ("type", "1"),
             ("json", "1"),
             ("utf8", "1"),
@@ -441,7 +441,7 @@ async fn read_playlist(input: &str) -> Result<ExternalPlaylist, CommandError> {
             &client,
             Url::parse_with_params(
                 "https://music.163.com/api/v6/playlist/detail",
-                &[("id", id.as_str())],
+                [("id", id.as_str())],
             )
             .unwrap(),
             "https://music.163.com/",
@@ -479,7 +479,7 @@ async fn read_playlist(input: &str) -> Result<ExternalPlaylist, CommandError> {
                 &client,
                 Url::parse_with_params(
                     "https://music.163.com/api/v3/song/detail",
-                    &[("c", refs.as_str())],
+                    [("c", refs.as_str())],
                 )
                 .unwrap(),
                 "https://music.163.com/",

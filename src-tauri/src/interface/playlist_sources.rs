@@ -243,7 +243,7 @@ pub(super) async fn read(
     } else if source == "migu" {
         let url = Url::parse_with_params(
             "https://c.musicapp.migu.cn/MIGUM3.0/resource/playlist/v2.0",
-            &[("playlistId", id.as_str())],
+            [("playlistId", id.as_str())],
         )
         .unwrap();
         let r = json(client, url, "https://m.music.migu.cn/").await?;
@@ -270,7 +270,7 @@ pub(super) async fn read(
             "kuwo" => {
                 let url = Url::parse_with_params(
                     "https://nplserver.kuwo.cn/pl.svc",
-                    &[
+                    [
                         ("op", "getlistinfo"),
                         ("pid", id.as_str()),
                         ("pn", &(page - 1).to_string()),
@@ -288,7 +288,7 @@ pub(super) async fn read(
             _ => {
                 let url = Url::parse_with_params(
                     "https://app.c.nf.migu.cn/MIGUM3.0/resource/playlist/song/v2.0",
-                    &[
+                    [
                         ("playlistId", id.as_str()),
                         ("pageNo", &page.to_string()),
                         ("pageSize", "50"),

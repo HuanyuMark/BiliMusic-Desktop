@@ -1,3 +1,5 @@
+#![allow(clippy::items_after_test_module)] // Tests stay next to the code they cover.
+
 //! Bounded WebDAV objects for V2. No conditional-write locks.
 use super::{
     Config, traffic,
