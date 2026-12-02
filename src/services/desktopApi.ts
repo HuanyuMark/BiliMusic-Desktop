@@ -17,6 +17,7 @@ import type {BiliSearchPage, BiliVideoDescription, CreatorVideoOrder, PlaybackSo
 export type {BiliSearchItem, BiliSearchPage, BiliVideoPart, BiliVideoParts, PlaybackSource, VideoSource, DanmakuItem, FavoriteFolder, FavoriteVideo, FavoritePage, LinkedFolder} from '../domain/bilibili'
 import {accountEpoch} from './accountScope'
 import {Channel, invoke, isTauri} from '@tauri-apps/api/core'
+import {isAndroid, isIOS, isOHOS} from './platform'
 import {getVideoParts} from './videoPages'
 export {getVideoParts} from './videoPages'
 import {toTrack} from './collectionTrack'
@@ -466,8 +467,7 @@ function assertLocalBackupAccount(epoch: number) {
   if (epoch !== accountEpoch()) throw new Error('账号已切换，请重新选择文件夹')
 }
 
-async function localBackupPlatform() {
-  const {isAndroid, isIOS, isOHOS} = await import('./platform')
+function localBackupPlatform() {
   return isAndroid ? 'android-player' : isIOS ? 'ios-player' : isOHOS ? 'ohos-player' : undefined
 }
 
@@ -479,7 +479,7 @@ async function pickBackupDirectory(title: string) {
 export async function exportLocalBackup(): Promise<string | null> {
   const epoch = accountEpoch()
   const expectedEpoch = await invoke<string>('account_session')
-  const platform = await localBackupPlatform()
+  const platform = localBackupPlatform()
   assertLocalBackupAccount(epoch)
   if (platform) {
     const {folderName, manifestJson, backupJson} = await invoke<LocalBackupBundle>('local_data_build_bundle', {expectedEpoch})
@@ -499,7 +499,7 @@ export async function exportLocalBackup(): Promise<string | null> {
 export async function selectLocalBackup(): Promise<LocalBackupSelection | null> {
   const epoch = accountEpoch()
   const expectedEpoch = await invoke<string>('account_session')
-  const platform = await localBackupPlatform()
+  const platform = localBackupPlatform()
   assertLocalBackupAccount(epoch)
   let source: LocalBackupSource
   if (platform) {

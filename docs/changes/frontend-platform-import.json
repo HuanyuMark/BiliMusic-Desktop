@@ -1,0 +1,7 @@
+{
+  "kind": "internal",
+  "platforms": ["all"],
+  "summary": "前端构建消除有效的动态导入告警。",
+  "detail": "platform 在多个模块中被静态导入，desktopApi 里的动态导入不会产生独立分包；改为静态导入后 standard 与 large-screen 构建都不再输出 INEFFECTIVE_DYNAMIC_IMPORT。",
+  "pr": 71
+}

@@ -25,7 +25,7 @@ const output = await build({
           useVisibleVideoPages: 'export const useVisibleVideoPages=()=>({ref:{current:null},pages:[]})',
           TrackMenuButton: 'export const TrackMenuButton=()=>null',
           useTrackSelection: 'export const useTrackSelection=()=>({selecting:globalThis.inlinePartsSelecting,ids:new Set(),enter(){},toggle(){}});export const BatchTrackActions=()=>null',
-          platform: 'export const isMobile=false;export const isOHOS=false;export const externalDesktopPlugins=false'
+          platform: 'export const isAndroid=false;export const isIOS=false;export const isOHOS=false;export const isMobile=false;export const externalDesktopPlugins=false'
         }
         b.onResolve({filter: /\/(playerStore|useLocateCurrentRow|useVisibleVideoPages|TrackMenuButton|useTrackSelection|platform)$/}, args => ({path: args.path.split('/').at(-1), namespace: 'fixture'}))
         b.onResolve({filter: /services\/contentVisibility$/}, () => ({path: 'visibility', namespace: 'fixture'}))
