@@ -36,6 +36,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run lint
       - run: pnpm run format:check
+      - run: pnpm run check:css-compat
       - run: pnpm run security
       - run: pnpm run audit:deps
       - run: pnpm run cpd

@@ -1,0 +1,2031 @@
+{
+  "version": 1,
+  "files": {
+    "src/features/chapters/chapters.css": {
+      "chrome66": {
+        "css-env-function": {
+          "count": 1
+        },
+        "css-logical-props": {
+          "count": 1
+        },
+        "css-matches-pseudo": {
+          "count": 1
+        },
+        "css-math-functions": {
+          "count": 8
+        },
+        "flexbox-gap": {
+          "count": 6
+        }
+      },
+      "safari13": {
+        "css-containment": {
+          "count": 1
+        },
+        "css-logical-props": {
+          "count": 1
+        },
+        "css-matches-pseudo": {
+          "count": 1
+        },
+        "css-overscroll-behavior": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 6
+        }
+      }
+    },
+    "src/features/collections/creator-folder-artwork.css": {
+      "chrome66": {
+        "css-math-functions": {
+          "count": 3
+        },
+        "flexbox-gap": {
+          "count": 1
+        }
+      },
+      "safari13": {
+        "flexbox-gap": {
+          "count": 1
+        }
+      }
+    },
+    "src/features/comments/chapterEditor.css": {
+      "chrome91": {
+        "viewport-unit-variants": {
+          "count": 1
+        }
+      },
+      "safari13": {
+        "css-logical-props": {
+          "count": 9
+        },
+        "css-matches-pseudo": {
+          "count": 2
+        },
+        "css-overscroll-behavior": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 4
+        },
+        "viewport-unit-variants": {
+          "count": 1
+        }
+      }
+    },
+    "src/features/lyrics/lyrics-backdrop.css": {
+      "safari13": {
+        "css-containment": {
+          "count": 1
+        }
+      }
+    },
+    "src/features/plugins/contributions.css": {
+      "chrome66": {
+        "css-has": {
+          "count": 1
+        },
+        "css-logical-props": {
+          "count": 8
+        },
+        "css-math-functions": {
+          "count": 4
+        },
+        "flexbox-gap": {
+          "count": 8
+        },
+        "viewport-unit-variants": {
+          "count": 1
+        }
+      },
+      "chrome91": {
+        "css-has": {
+          "count": 1
+        },
+        "viewport-unit-variants": {
+          "count": 1
+        }
+      },
+      "safari13": {
+        "css-has": {
+          "count": 1
+        },
+        "css-logical-props": {
+          "count": 8
+        },
+        "css-overscroll-behavior": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 8
+        },
+        "viewport-unit-variants": {
+          "count": 1
+        }
+      }
+    },
+    "src/features/search/explore.css": {
+      "chrome66": {
+        "css-color-mix": {
+          "count": 1
+        },
+        "css-logical-props": {
+          "count": 1
+        },
+        "css-math-functions": {
+          "count": 11
+        },
+        "flexbox-gap": {
+          "count": 1
+        }
+      },
+      "chrome91": {
+        "css-color-mix": {
+          "count": 1
+        }
+      },
+      "safari13": {
+        "css-color-mix": {
+          "count": 1
+        },
+        "css-logical-props": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 1
+        }
+      }
+    },
+    "src/features/search/search-history.css": {
+      "chrome66": {
+        "css-env-function": {
+          "count": 1
+        },
+        "css-math-functions": {
+          "count": 2
+        },
+        "viewport-unit-variants": {
+          "count": 2
+        }
+      },
+      "chrome91": {
+        "viewport-unit-variants": {
+          "count": 2
+        }
+      },
+      "safari13": {
+        "css-overscroll-behavior": {
+          "count": 1
+        },
+        "viewport-unit-variants": {
+          "count": 2
+        }
+      }
+    },
+    "src/features/search/search-results.css": {
+      "chrome66": {
+        "css-aspect-ratio": {
+          "count": 1
+        },
+        "css-matches-pseudo": {
+          "count": 1
+        },
+        "css-math-functions": {
+          "count": 3
+        },
+        "flexbox-gap": {
+          "count": 4
+        }
+      },
+      "safari13": {
+        "css-aspect-ratio": {
+          "count": 1
+        },
+        "css-matches-pseudo": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 4
+        }
+      }
+    },
+    "src/features/settings/diagnostics.css": {
+      "chrome66": {
+        "css-logical-props": {
+          "count": 3
+        },
+        "css-math-functions": {
+          "count": 3
+        },
+        "flexbox-gap": {
+          "count": 3
+        }
+      },
+      "safari13": {
+        "css-logical-props": {
+          "count": 3
+        },
+        "flexbox-gap": {
+          "count": 3
+        }
+      }
+    },
+    "src/features/settings/extensions-settings.css": {
+      "chrome66": {
+        "css-math-functions": {
+          "count": 9
+        },
+        "flexbox-gap": {
+          "count": 5
+        }
+      },
+      "safari13": {
+        "flexbox-gap": {
+          "count": 5
+        }
+      }
+    },
+    "src/features/settings/feedback-settings.css": {
+      "chrome66": {
+        "css-math-functions": {
+          "count": 13
+        },
+        "viewport-unit-variants": {
+          "count": 1
+        }
+      },
+      "chrome91": {
+        "viewport-unit-variants": {
+          "count": 1
+        }
+      },
+      "safari13": {
+        "viewport-unit-variants": {
+          "count": 1
+        }
+      }
+    },
+    "src/features/settings/safe-area-settings.css": {
+      "chrome66": {
+        "css-color-mix": {
+          "count": 4
+        },
+        "css-logical-props": {
+          "count": 3
+        },
+        "css-math-functions": {
+          "count": 3
+        },
+        "flexbox-gap": {
+          "count": 3
+        }
+      },
+      "chrome91": {
+        "css-color-mix": {
+          "count": 4
+        }
+      },
+      "safari13": {
+        "css-color-mix": {
+          "count": 4
+        },
+        "css-logical-props": {
+          "count": 3
+        },
+        "css-overscroll-behavior": {
+          "count": 1
+        },
+        "css-touch-action": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 3
+        }
+      }
+    },
+    "src/features/settings/update-settings.css": {
+      "chrome66": {
+        "css-marker-pseudo": {
+          "count": 1
+        },
+        "css-math-functions": {
+          "count": 1
+        }
+      }
+    },
+    "src/large-screen/large-screen.css": {
+      "chrome66": {
+        "css-accent-color": {
+          "count": 1
+        },
+        "css-aspect-ratio": {
+          "count": 20
+        },
+        "css-color-mix": {
+          "count": 11
+        },
+        "css-env-function": {
+          "count": 7
+        },
+        "css-has": {
+          "count": 9
+        },
+        "css-logical-props": {
+          "count": 16
+        },
+        "css-matches-pseudo": {
+          "count": 1
+        },
+        "css-math-functions": {
+          "count": 64
+        },
+        "css-not-sel-list": {
+          "count": 21
+        },
+        "css-scrollbar-width": {
+          "count": 2
+        },
+        "css-snappoints": {
+          "count": 2
+        },
+        "flexbox-gap": {
+          "count": 41
+        },
+        "viewport-unit-variants": {
+          "count": 1
+        }
+      }
+    },
+    "src/large-screen/library-import.css": {
+      "chrome66": {
+        "css-math-functions": {
+          "count": 2
+        }
+      }
+    },
+    "src/large-screen/selection.css": {
+      "chrome66": {
+        "css-logical-props": {
+          "count": 2
+        },
+        "css-math-functions": {
+          "count": 1
+        }
+      },
+      "safari13": {
+        "css-logical-props": {
+          "count": 2
+        }
+      }
+    },
+    "src/shared/highlight.css": {
+      "chrome66": {
+        "css-logical-props": {
+          "count": 1
+        }
+      },
+      "safari13": {
+        "css-logical-props": {
+          "count": 1
+        }
+      }
+    },
+    "src/shared/video-result.css": {
+      "chrome66": {
+        "css-aspect-ratio": {
+          "count": 2
+        },
+        "css-logical-props": {
+          "count": 3
+        },
+        "css-matches-pseudo": {
+          "count": 2
+        },
+        "css-math-functions": {
+          "count": 6
+        },
+        "flexbox-gap": {
+          "count": 3
+        }
+      },
+      "safari13": {
+        "css-aspect-ratio": {
+          "count": 2
+        },
+        "css-logical-props": {
+          "count": 3
+        },
+        "css-matches-pseudo": {
+          "count": 2
+        },
+        "flexbox-gap": {
+          "count": 3
+        }
+      }
+    },
+    "src/styles/collections.css": {
+      "chrome66": {
+        "css-accent-color": {
+          "count": 2
+        },
+        "css-aspect-ratio": {
+          "count": 2
+        },
+        "css-backdrop-filter": {
+          "count": 2
+        },
+        "css-color-mix": {
+          "count": 12
+        },
+        "css-env-function": {
+          "count": 2
+        },
+        "css-has": {
+          "count": 11
+        },
+        "css-logical-props": {
+          "count": 12
+        },
+        "css-matches-pseudo": {
+          "count": 15
+        },
+        "css-math-functions": {
+          "count": 18
+        },
+        "css-not-sel-list": {
+          "count": 1
+        },
+        "css-scrollbar-width": {
+          "count": 2
+        },
+        "css-where": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 39
+        },
+        "viewport-unit-variants": {
+          "count": 5
+        }
+      },
+      "safari13": {
+        "css-accent-color": {
+          "count": 2
+        },
+        "css-aspect-ratio": {
+          "count": 2
+        },
+        "css-color-mix": {
+          "count": 12
+        },
+        "css-has": {
+          "count": 11
+        },
+        "css-logical-props": {
+          "count": 12
+        },
+        "css-matches-pseudo": {
+          "count": 15
+        },
+        "css-overscroll-behavior": {
+          "count": 3
+        },
+        "css-scrollbar-width": {
+          "count": 2
+        },
+        "css-where": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 39
+        },
+        "viewport-unit-variants": {
+          "count": 5
+        }
+      }
+    },
+    "src/styles/comments.css": {
+      "chrome91": {
+        "viewport-unit-variants": {
+          "count": 2
+        }
+      },
+      "safari13": {
+        "css-containment": {
+          "count": 1
+        },
+        "css-logical-props": {
+          "count": 5
+        },
+        "css-matches-pseudo": {
+          "count": 2
+        },
+        "css-overflow-clip": {
+          "count": 1
+        },
+        "css-touch-action": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 1
+        },
+        "viewport-unit-variants": {
+          "count": 2
+        }
+      }
+    },
+    "src/styles/components/artwork.css": {
+      "chrome66": {
+        "css-color-mix": {
+          "count": 1
+        },
+        "css-has": {
+          "count": 5
+        },
+        "css-logical-props": {
+          "count": 2
+        },
+        "css-matches-pseudo": {
+          "count": 1
+        },
+        "css-not-sel-list": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 3
+        }
+      },
+      "safari13": {
+        "css-color-mix": {
+          "count": 1
+        },
+        "css-has": {
+          "count": 5
+        },
+        "css-logical-props": {
+          "count": 2
+        },
+        "css-matches-pseudo": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 3
+        }
+      }
+    },
+    "src/styles/components/comments.css": {
+      "chrome66": {
+        "css-color-mix": {
+          "count": 2
+        },
+        "css-env-function": {
+          "count": 2
+        },
+        "css-has": {
+          "count": 1
+        },
+        "css-logical-props": {
+          "count": 1
+        },
+        "css-matches-pseudo": {
+          "count": 4
+        },
+        "css-math-functions": {
+          "count": 6
+        },
+        "css-overflow-clip": {
+          "count": 1
+        },
+        "css-text-decoration-thickness": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 6
+        },
+        "viewport-unit-variants": {
+          "count": 3
+        }
+      },
+      "safari13": {
+        "css-color-mix": {
+          "count": 2
+        },
+        "css-has": {
+          "count": 1
+        },
+        "css-logical-props": {
+          "count": 1
+        },
+        "css-matches-pseudo": {
+          "count": 4
+        },
+        "css-overflow-anchor": {
+          "count": 1
+        },
+        "css-overflow-clip": {
+          "count": 1
+        },
+        "css-overscroll-behavior": {
+          "count": 3
+        },
+        "flexbox-gap": {
+          "count": 6
+        },
+        "viewport-unit-variants": {
+          "count": 3
+        }
+      }
+    },
+    "src/styles/components/content-visibility.css": {
+      "chrome66": {
+        "css-color-mix": {
+          "count": 3
+        },
+        "css-text-decoration-thickness": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 4
+        }
+      },
+      "safari13": {
+        "css-color-mix": {
+          "count": 3
+        },
+        "flexbox-gap": {
+          "count": 4
+        }
+      }
+    },
+    "src/styles/components/creators.css": {
+      "chrome66": {
+        "css-color-mix": {
+          "count": 1
+        },
+        "css-env-function": {
+          "count": 2
+        },
+        "css-math-functions": {
+          "count": 2
+        },
+        "flexbox-gap": {
+          "count": 4
+        },
+        "viewport-unit-variants": {
+          "count": 2
+        }
+      },
+      "safari13": {
+        "css-color-mix": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 4
+        },
+        "viewport-unit-variants": {
+          "count": 2
+        }
+      }
+    },
+    "src/styles/components/downloads.css": {
+      "chrome66": {
+        "css-accent-color": {
+          "count": 1
+        },
+        "css-color-mix": {
+          "count": 1
+        },
+        "css-math-functions": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 8
+        }
+      },
+      "safari13": {
+        "css-accent-color": {
+          "count": 1
+        },
+        "css-color-mix": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 8
+        }
+      }
+    },
+    "src/styles/components/floating.css": {
+      "chrome66": {
+        "css-accent-color": {
+          "count": 2
+        },
+        "css-backdrop-filter": {
+          "count": 1
+        },
+        "css-color-mix": {
+          "count": 5
+        },
+        "css-has": {
+          "count": 2
+        },
+        "css-logical-props": {
+          "count": 3
+        },
+        "css-matches-pseudo": {
+          "count": 6
+        },
+        "css-math-functions": {
+          "count": 7
+        },
+        "css-not-sel-list": {
+          "count": 1
+        },
+        "css-overflow-clip": {
+          "count": 4
+        },
+        "flexbox-gap": {
+          "count": 15
+        },
+        "viewport-unit-variants": {
+          "count": 1
+        }
+      },
+      "safari13": {
+        "css-accent-color": {
+          "count": 2
+        },
+        "css-color-mix": {
+          "count": 5
+        },
+        "css-has": {
+          "count": 2
+        },
+        "css-logical-props": {
+          "count": 3
+        },
+        "css-matches-pseudo": {
+          "count": 6
+        },
+        "css-overflow-clip": {
+          "count": 4
+        },
+        "flexbox-gap": {
+          "count": 15
+        },
+        "viewport-unit-variants": {
+          "count": 1
+        }
+      }
+    },
+    "src/styles/components/import-matching.css": {
+      "chrome66": {
+        "css-color-mix": {
+          "count": 6
+        },
+        "css-env-function": {
+          "count": 3
+        },
+        "css-has": {
+          "count": 1
+        },
+        "css-logical-props": {
+          "count": 4
+        },
+        "css-matches-pseudo": {
+          "count": 4
+        },
+        "css-math-functions": {
+          "count": 8
+        },
+        "css-scrollbar-width": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 14
+        },
+        "viewport-unit-variants": {
+          "count": 5
+        }
+      },
+      "chrome91": {
+        "css-color-mix": {
+          "count": 6
+        },
+        "css-has": {
+          "count": 1
+        },
+        "css-scrollbar-width": {
+          "count": 1
+        },
+        "viewport-unit-variants": {
+          "count": 5
+        }
+      },
+      "safari13": {
+        "css-color-mix": {
+          "count": 6
+        },
+        "css-has": {
+          "count": 1
+        },
+        "css-logical-props": {
+          "count": 4
+        },
+        "css-matches-pseudo": {
+          "count": 4
+        },
+        "css-overscroll-behavior": {
+          "count": 2
+        },
+        "css-scrollbar-width": {
+          "count": 1
+        },
+        "css-touch-action": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 14
+        },
+        "viewport-unit-variants": {
+          "count": 5
+        }
+      }
+    },
+    "src/styles/components/imports.css": {
+      "chrome66": {
+        "css-color-mix": {
+          "count": 4
+        },
+        "css-has": {
+          "count": 1
+        },
+        "css-logical-props": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 3
+        }
+      },
+      "safari13": {
+        "css-color-mix": {
+          "count": 4
+        },
+        "css-has": {
+          "count": 1
+        },
+        "css-logical-props": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 3
+        }
+      }
+    },
+    "src/styles/components/layout.css": {
+      "chrome66": {
+        "css-accent-color": {
+          "count": 1
+        },
+        "css-color-mix": {
+          "count": 1
+        },
+        "css-env-function": {
+          "count": 3
+        },
+        "css-logical-props": {
+          "count": 3
+        },
+        "css-matches-pseudo": {
+          "count": 14
+        },
+        "css-math-functions": {
+          "count": 5
+        },
+        "flexbox-gap": {
+          "count": 8
+        },
+        "viewport-unit-variants": {
+          "count": 2
+        }
+      },
+      "safari13": {
+        "css-accent-color": {
+          "count": 1
+        },
+        "css-color-mix": {
+          "count": 1
+        },
+        "css-logical-props": {
+          "count": 3
+        },
+        "css-matches-pseudo": {
+          "count": 14
+        },
+        "css-overscroll-behavior": {
+          "count": 3
+        },
+        "css-touch-action": {
+          "count": 2
+        },
+        "flexbox-gap": {
+          "count": 8
+        },
+        "viewport-unit-variants": {
+          "count": 2
+        }
+      }
+    },
+    "src/styles/components/library.css": {
+      "chrome66": {
+        "css-aspect-ratio": {
+          "count": 1
+        },
+        "css-color-mix": {
+          "count": 3
+        },
+        "css-has": {
+          "count": 4
+        },
+        "css-matches-pseudo": {
+          "count": 3
+        },
+        "css-math-functions": {
+          "count": 2
+        },
+        "flexbox-gap": {
+          "count": 8
+        }
+      },
+      "safari13": {
+        "css-aspect-ratio": {
+          "count": 1
+        },
+        "css-color-mix": {
+          "count": 3
+        },
+        "css-has": {
+          "count": 4
+        },
+        "css-matches-pseudo": {
+          "count": 3
+        },
+        "flexbox-gap": {
+          "count": 8
+        }
+      }
+    },
+    "src/styles/components/lyrics.css": {
+      "chrome66": {
+        "css-color-mix": {
+          "count": 15
+        },
+        "css-has": {
+          "count": 1
+        },
+        "css-logical-props": {
+          "count": 2
+        },
+        "css-matches-pseudo": {
+          "count": 16
+        },
+        "css-math-functions": {
+          "count": 9
+        },
+        "css-not-sel-list": {
+          "count": 4
+        },
+        "css-unprefixed-mask": {
+          "count": 2
+        },
+        "flexbox-gap": {
+          "count": 17
+        },
+        "viewport-unit-variants": {
+          "count": 2
+        }
+      },
+      "safari13": {
+        "css-color-mix": {
+          "count": 15
+        },
+        "css-has": {
+          "count": 1
+        },
+        "css-logical-props": {
+          "count": 2
+        },
+        "css-matches-pseudo": {
+          "count": 16
+        },
+        "css-overflow-anchor": {
+          "count": 1
+        },
+        "css-overscroll-behavior": {
+          "count": 2
+        },
+        "css-touch-action": {
+          "count": 2
+        },
+        "css-unprefixed-mask": {
+          "count": 2
+        },
+        "flexbox-gap": {
+          "count": 17
+        },
+        "viewport-unit-variants": {
+          "count": 2
+        }
+      }
+    },
+    "src/styles/components/metadata.css": {
+      "chrome66": {
+        "css-color-mix": {
+          "count": 2
+        },
+        "css-env-function": {
+          "count": 1
+        },
+        "css-has": {
+          "count": 1
+        },
+        "css-matches-pseudo": {
+          "count": 1
+        },
+        "css-math-functions": {
+          "count": 4
+        },
+        "flexbox-gap": {
+          "count": 10
+        },
+        "viewport-unit-variants": {
+          "count": 1
+        }
+      },
+      "safari13": {
+        "css-color-mix": {
+          "count": 2
+        },
+        "css-has": {
+          "count": 1
+        },
+        "css-matches-pseudo": {
+          "count": 1
+        },
+        "css-overscroll-behavior": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 10
+        },
+        "viewport-unit-variants": {
+          "count": 1
+        }
+      }
+    },
+    "src/styles/components/playlist-editing.css": {
+      "chrome66": {
+        "css-logical-props": {
+          "count": 3
+        },
+        "css-math-functions": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 4
+        }
+      },
+      "safari13": {
+        "css-logical-props": {
+          "count": 3
+        },
+        "flexbox-gap": {
+          "count": 4
+        }
+      }
+    },
+    "src/styles/components/season-sections.css": {
+      "chrome66": {
+        "css-color-mix": {
+          "count": 2
+        },
+        "css-logical-props": {
+          "count": 1
+        },
+        "css-math-functions": {
+          "count": 1
+        },
+        "css-scrollbar-width": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 1
+        }
+      },
+      "chrome91": {
+        "css-color-mix": {
+          "count": 2
+        },
+        "css-scrollbar-width": {
+          "count": 1
+        }
+      },
+      "safari13": {
+        "css-color-mix": {
+          "count": 2
+        },
+        "css-logical-props": {
+          "count": 1
+        },
+        "css-overscroll-behavior": {
+          "count": 1
+        },
+        "css-scroll-behavior": {
+          "count": 1
+        },
+        "css-scrollbar-width": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 1
+        }
+      }
+    },
+    "src/styles/components/select-menu.css": {
+      "chrome66": {
+        "flexbox-gap": {
+          "count": 1
+        }
+      },
+      "safari13": {
+        "flexbox-gap": {
+          "count": 1
+        }
+      }
+    },
+    "src/styles/components/settings.css": {
+      "chrome66": {
+        "css-accent-color": {
+          "count": 1
+        },
+        "css-color-mix": {
+          "count": 5
+        },
+        "css-math-functions": {
+          "count": 4
+        },
+        "flexbox-gap": {
+          "count": 9
+        }
+      },
+      "safari13": {
+        "css-accent-color": {
+          "count": 1
+        },
+        "css-color-mix": {
+          "count": 5
+        },
+        "flexbox-gap": {
+          "count": 9
+        }
+      }
+    },
+    "src/styles/controls.css": {
+      "chrome91": {
+        "css-color-mix": {
+          "count": 50
+        },
+        "css-has": {
+          "count": 5
+        },
+        "viewport-unit-variants": {
+          "count": 1
+        }
+      },
+      "safari13": {
+        "css-color-mix": {
+          "count": 50
+        },
+        "css-has": {
+          "count": 5
+        },
+        "css-logical-props": {
+          "count": 1
+        },
+        "css-matches-pseudo": {
+          "count": 1
+        },
+        "css-where": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 11
+        },
+        "viewport-unit-variants": {
+          "count": 1
+        }
+      }
+    },
+    "src/styles/desktop-titlebar.css": {
+      "chrome91": {
+        "css-color-mix": {
+          "count": 2
+        }
+      },
+      "safari13": {
+        "css-color-mix": {
+          "count": 2
+        },
+        "css-logical-props": {
+          "count": 1
+        },
+        "css-matches-pseudo": {
+          "count": 1
+        }
+      }
+    },
+    "src/styles/downloads.css": {
+      "chrome91": {
+        "css-accent-color": {
+          "count": 1
+        }
+      },
+      "safari13": {
+        "css-accent-color": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 2
+        }
+      }
+    },
+    "src/styles/extension-theme.css": {
+      "chrome66": {
+        "css-matches-pseudo": {
+          "count": 7
+        },
+        "css-unprefixed-mask": {
+          "count": 1
+        }
+      },
+      "safari13": {
+        "css-matches-pseudo": {
+          "count": 7
+        },
+        "css-unprefixed-mask": {
+          "count": 1
+        }
+      }
+    },
+    "src/styles/global.css": {
+      "chrome66": {
+        "css-accent-color": {
+          "count": 5
+        },
+        "css-aspect-ratio": {
+          "count": 4
+        },
+        "css-backdrop-filter": {
+          "count": 5
+        },
+        "css-color-mix": {
+          "count": 17
+        },
+        "css-logical-props": {
+          "count": 11
+        },
+        "css-matches-pseudo": {
+          "count": 2
+        },
+        "css-math-functions": {
+          "count": 42
+        },
+        "css-not-sel-list": {
+          "count": 2
+        },
+        "css-scrollbar-width": {
+          "count": 3
+        },
+        "css-unprefixed-mask": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 54
+        }
+      },
+      "safari13": {
+        "css-accent-color": {
+          "count": 5
+        },
+        "css-aspect-ratio": {
+          "count": 4
+        },
+        "css-color-mix": {
+          "count": 17
+        },
+        "css-containment": {
+          "count": 3
+        },
+        "css-logical-props": {
+          "count": 11
+        },
+        "css-matches-pseudo": {
+          "count": 2
+        },
+        "css-overscroll-behavior": {
+          "count": 4
+        },
+        "css-scroll-behavior": {
+          "count": 1
+        },
+        "css-scrollbar-width": {
+          "count": 3
+        },
+        "css-touch-action": {
+          "count": 1
+        },
+        "css-unprefixed-mask": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 54
+        }
+      }
+    },
+    "src/styles/immersive.css": {
+      "chrome91": {
+        "css-color-mix": {
+          "count": 7
+        },
+        "css-has": {
+          "count": 4
+        },
+        "viewport-unit-variants": {
+          "count": 3
+        }
+      },
+      "safari13": {
+        "css-aspect-ratio": {
+          "count": 7
+        },
+        "css-color-mix": {
+          "count": 7
+        },
+        "css-has": {
+          "count": 4
+        },
+        "css-logical-props": {
+          "count": 10
+        },
+        "css-matches-pseudo": {
+          "count": 54
+        },
+        "css-touch-action": {
+          "count": 3
+        },
+        "flexbox-gap": {
+          "count": 2
+        },
+        "viewport-unit-variants": {
+          "count": 3
+        }
+      }
+    },
+    "src/styles/interaction-motion.css": {
+      "chrome91": {
+        "css-color-mix": {
+          "count": 3
+        },
+        "css-scrollbar-width": {
+          "count": 2
+        }
+      },
+      "safari13": {
+        "css-aspect-ratio": {
+          "count": 1
+        },
+        "css-color-mix": {
+          "count": 3
+        },
+        "css-logical-props": {
+          "count": 11
+        },
+        "css-matches-pseudo": {
+          "count": 15
+        },
+        "css-overflow-clip": {
+          "count": 2
+        },
+        "css-overscroll-behavior": {
+          "count": 1
+        },
+        "css-scrollbar-width": {
+          "count": 2
+        },
+        "css-touch-action": {
+          "count": 6
+        },
+        "flexbox-gap": {
+          "count": 1
+        }
+      }
+    },
+    "src/styles/list-organizer.css": {
+      "chrome66": {
+        "flexbox-gap": {
+          "count": 1
+        }
+      },
+      "safari13": {
+        "css-touch-action": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 1
+        }
+      }
+    },
+    "src/styles/list-sorting.css": {
+      "chrome66": {
+        "css-color-mix": {
+          "count": 2
+        },
+        "css-env-function": {
+          "count": 1
+        },
+        "css-matches-pseudo": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 2
+        }
+      },
+      "chrome91": {
+        "css-color-mix": {
+          "count": 2
+        }
+      },
+      "safari13": {
+        "css-color-mix": {
+          "count": 2
+        },
+        "css-matches-pseudo": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 2
+        }
+      }
+    },
+    "src/styles/list-toolbar.css": {
+      "chrome91": {
+        "css-color-mix": {
+          "count": 2
+        },
+        "css-has": {
+          "count": 7
+        }
+      },
+      "safari13": {
+        "css-color-mix": {
+          "count": 2
+        },
+        "css-has": {
+          "count": 7
+        },
+        "css-logical-props": {
+          "count": 3
+        },
+        "css-matches-pseudo": {
+          "count": 3
+        },
+        "flexbox-gap": {
+          "count": 3
+        }
+      }
+    },
+    "src/styles/listening-statistics.css": {
+      "chrome66": {
+        "css-aspect-ratio": {
+          "count": 1
+        },
+        "css-color-mix": {
+          "count": 33
+        },
+        "css-logical-props": {
+          "count": 7
+        },
+        "css-math-functions": {
+          "count": 9
+        },
+        "css-scrollbar-width": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 19
+        }
+      },
+      "chrome91": {
+        "css-color-mix": {
+          "count": 33
+        },
+        "css-scrollbar-width": {
+          "count": 1
+        }
+      },
+      "safari13": {
+        "css-aspect-ratio": {
+          "count": 1
+        },
+        "css-color-mix": {
+          "count": 33
+        },
+        "css-logical-props": {
+          "count": 7
+        },
+        "css-scrollbar-width": {
+          "count": 1
+        },
+        "css-touch-action": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 19
+        }
+      }
+    },
+    "src/styles/media-features.css": {
+      "chrome66": {
+        "css-color-mix": {
+          "count": 3
+        },
+        "css-env-function": {
+          "count": 3
+        },
+        "css-has": {
+          "count": 2
+        },
+        "css-logical-props": {
+          "count": 15
+        },
+        "css-math-functions": {
+          "count": 8
+        },
+        "flexbox-gap": {
+          "count": 5
+        },
+        "viewport-unit-variants": {
+          "count": 1
+        }
+      },
+      "safari13": {
+        "css-color-mix": {
+          "count": 3
+        },
+        "css-has": {
+          "count": 2
+        },
+        "css-logical-props": {
+          "count": 15
+        },
+        "css-overscroll-behavior": {
+          "count": 1
+        },
+        "css-touch-action": {
+          "count": 4
+        },
+        "flexbox-gap": {
+          "count": 5
+        },
+        "viewport-unit-variants": {
+          "count": 1
+        }
+      }
+    },
+    "src/styles/mini-player.css": {
+      "chrome91": {
+        "css-color-mix": {
+          "count": 3
+        },
+        "css-scrollbar-width": {
+          "count": 2
+        }
+      },
+      "safari13": {
+        "css-color-mix": {
+          "count": 3
+        },
+        "css-logical-props": {
+          "count": 4
+        },
+        "css-overscroll-behavior": {
+          "count": 1
+        },
+        "css-scrollbar-width": {
+          "count": 2
+        },
+        "flexbox-gap": {
+          "count": 5
+        }
+      }
+    },
+    "src/styles/mobile-pages.css": {
+      "chrome91": {
+        "css-accent-color": {
+          "count": 1
+        },
+        "css-color-mix": {
+          "count": 3
+        },
+        "css-has": {
+          "count": 1
+        },
+        "css-scrollbar-width": {
+          "count": 1
+        },
+        "viewport-unit-variants": {
+          "count": 9
+        }
+      },
+      "safari13": {
+        "css-accent-color": {
+          "count": 1
+        },
+        "css-aspect-ratio": {
+          "count": 1
+        },
+        "css-color-mix": {
+          "count": 3
+        },
+        "css-containment": {
+          "count": 1
+        },
+        "css-has": {
+          "count": 1
+        },
+        "css-logical-props": {
+          "count": 23
+        },
+        "css-matches-pseudo": {
+          "count": 11
+        },
+        "css-overscroll-behavior": {
+          "count": 2
+        },
+        "css-scrollbar-width": {
+          "count": 1
+        },
+        "css-where": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 15
+        },
+        "viewport-unit-variants": {
+          "count": 9
+        }
+      }
+    },
+    "src/styles/mobile.css": {
+      "chrome91": {
+        "css-accent-color": {
+          "count": 1
+        },
+        "css-color-mix": {
+          "count": 1
+        },
+        "css-has": {
+          "count": 2
+        },
+        "viewport-unit-variants": {
+          "count": 5
+        }
+      },
+      "safari13": {
+        "css-accent-color": {
+          "count": 1
+        },
+        "css-aspect-ratio": {
+          "count": 1
+        },
+        "css-color-mix": {
+          "count": 1
+        },
+        "css-containment": {
+          "count": 1
+        },
+        "css-has": {
+          "count": 2
+        },
+        "css-logical-props": {
+          "count": 9
+        },
+        "css-matches-pseudo": {
+          "count": 3
+        },
+        "css-overscroll-behavior": {
+          "count": 2
+        },
+        "css-touch-action": {
+          "count": 2
+        },
+        "flexbox-gap": {
+          "count": 9
+        },
+        "text-size-adjust": {
+          "count": 1
+        },
+        "viewport-unit-variants": {
+          "count": 5
+        }
+      }
+    },
+    "src/styles/playback-cache.css": {
+      "chrome66": {
+        "css-color-mix": {
+          "count": 2
+        },
+        "css-math-functions": {
+          "count": 4
+        },
+        "flexbox-gap": {
+          "count": 4
+        }
+      },
+      "safari13": {
+        "css-color-mix": {
+          "count": 2
+        },
+        "flexbox-gap": {
+          "count": 4
+        }
+      }
+    },
+    "src/styles/playlist-import.css": {
+      "chrome66": {
+        "css-color-mix": {
+          "count": 21
+        },
+        "css-env-function": {
+          "count": 3
+        },
+        "css-has": {
+          "count": 1
+        },
+        "css-logical-props": {
+          "count": 4
+        },
+        "css-matches-pseudo": {
+          "count": 5
+        },
+        "css-math-functions": {
+          "count": 5
+        },
+        "css-scrollbar-width": {
+          "count": 2
+        },
+        "flexbox-gap": {
+          "count": 22
+        },
+        "viewport-unit-variants": {
+          "count": 4
+        }
+      },
+      "safari13": {
+        "css-color-mix": {
+          "count": 21
+        },
+        "css-has": {
+          "count": 1
+        },
+        "css-logical-props": {
+          "count": 4
+        },
+        "css-matches-pseudo": {
+          "count": 5
+        },
+        "css-overscroll-behavior": {
+          "count": 2
+        },
+        "css-scrollbar-width": {
+          "count": 2
+        },
+        "css-touch-action": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 22
+        },
+        "viewport-unit-variants": {
+          "count": 4
+        }
+      }
+    },
+    "src/styles/queue.css": {
+      "safari13": {
+        "css-aspect-ratio": {
+          "count": 1
+        },
+        "css-logical-props": {
+          "count": 4
+        },
+        "css-matches-pseudo": {
+          "count": 4
+        },
+        "css-touch-action": {
+          "count": 2
+        },
+        "flexbox-gap": {
+          "count": 4
+        }
+      }
+    },
+    "src/styles/recommendations.css": {
+      "chrome66": {
+        "css-accent-color": {
+          "count": 1
+        },
+        "css-color-mix": {
+          "count": 39
+        },
+        "css-logical-props": {
+          "count": 1
+        },
+        "css-math-functions": {
+          "count": 12
+        },
+        "css-scrollbar-width": {
+          "count": 1
+        },
+        "css-text-decoration-thickness": {
+          "count": 2
+        },
+        "flexbox-gap": {
+          "count": 23
+        },
+        "viewport-unit-variants": {
+          "count": 1
+        }
+      },
+      "safari13": {
+        "css-accent-color": {
+          "count": 1
+        },
+        "css-color-mix": {
+          "count": 39
+        },
+        "css-logical-props": {
+          "count": 1
+        },
+        "css-scrollbar-width": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 23
+        },
+        "viewport-unit-variants": {
+          "count": 1
+        }
+      }
+    },
+    "src/styles/search-suggestions.css": {
+      "chrome91": {
+        "viewport-unit-variants": {
+          "count": 1
+        }
+      },
+      "safari13": {
+        "viewport-unit-variants": {
+          "count": 1
+        }
+      }
+    },
+    "src/styles/tablet.css": {
+      "chrome91": {
+        "css-color-mix": {
+          "count": 4
+        },
+        "css-has": {
+          "count": 3
+        },
+        "viewport-unit-variants": {
+          "count": 2
+        }
+      },
+      "safari13": {
+        "css-color-mix": {
+          "count": 4
+        },
+        "css-has": {
+          "count": 3
+        },
+        "css-logical-props": {
+          "count": 13
+        },
+        "css-matches-pseudo": {
+          "count": 18
+        },
+        "flexbox-gap": {
+          "count": 3
+        },
+        "viewport-unit-variants": {
+          "count": 2
+        }
+      }
+    },
+    "src/styles/theme.css": {
+      "chrome66": {
+        "css-accent-color": {
+          "count": 1
+        },
+        "css-aspect-ratio": {
+          "count": 2
+        },
+        "css-backdrop-filter": {
+          "count": 1
+        },
+        "css-color-mix": {
+          "count": 9
+        },
+        "css-color-scheme": {
+          "count": 2
+        },
+        "css-has": {
+          "count": 3
+        },
+        "css-logical-props": {
+          "count": 5
+        },
+        "css-matches-pseudo": {
+          "count": 12
+        },
+        "css-math-functions": {
+          "count": 5
+        },
+        "css-not-sel-list": {
+          "count": 3
+        },
+        "css-unprefixed-mask": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 10
+        }
+      },
+      "safari13": {
+        "css-accent-color": {
+          "count": 1
+        },
+        "css-aspect-ratio": {
+          "count": 2
+        },
+        "css-color-mix": {
+          "count": 9
+        },
+        "css-has": {
+          "count": 3
+        },
+        "css-logical-props": {
+          "count": 5
+        },
+        "css-matches-pseudo": {
+          "count": 12
+        },
+        "css-unprefixed-mask": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 10
+        }
+      }
+    },
+    "src/styles/tray-player.css": {
+      "chrome66": {
+        "css-color-mix": {
+          "count": 1
+        },
+        "css-math-functions": {
+          "count": 3
+        },
+        "flexbox-gap": {
+          "count": 2
+        }
+      },
+      "chrome91": {
+        "css-color-mix": {
+          "count": 1
+        }
+      },
+      "safari13": {
+        "css-color-mix": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 2
+        }
+      }
+    }
+  }
+}
