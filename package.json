@@ -15,7 +15,7 @@
     "test:plugins": "vitest run --config vitest.plugins.config.mjs",
     "test:release": "vitest run --config vitest.plugins.config.mjs scripts/tests/test_release",
     "test:rust": "node scripts/rust-test.mjs",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 1067",
     "lint:fix": "eslint . --fix",
     "format": "oxfmt \"src/**/*.{ts,tsx}\" \"tests/**/*.mjs\" \"scripts/**/*.mjs\" \"website/**/*.{mjs,js}\" \"public/**/*.js\" \"cloud-sync/**/*.mjs\" \"*.config.{js,mjs,ts}\"",
     "format:check": "oxfmt --check \"src/**/*.{ts,tsx}\" \"tests/**/*.mjs\" \"scripts/**/*.mjs\" \"website/**/*.{mjs,js}\" \"public/**/*.js\" \"cloud-sync/**/*.mjs\" \"*.config.{js,mjs,ts}\"",
