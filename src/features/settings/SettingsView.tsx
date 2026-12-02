@@ -18,6 +18,7 @@ import {AndroidDownloadDestinationField} from '../downloads/AndroidDownloadDesti
 import {Cloud, Download, FolderOpen, HardDrive, LoaderCircle, Moon, Sun} from 'lucide-react'
 import {SettingsDisclosure} from './SettingsDisclosure'
 import {SafeAreaSettings} from './SafeAreaSettings'
+import {TextSizeSettings} from './TextSizeSettings'
 import {systemThemeSupported, useThemeStore} from '../../services/theme'
 import {ThemeSystemIcon} from '../../shared/ThemeSystemIcon'
 import {useEffect, useState} from 'react'
@@ -90,6 +91,7 @@ export function SettingsView({embedded = false, onOpenExtensions}: {readonly emb
               )}
             </div>
           </div>
+          <TextSizeSettings />
           {supportsSafeAreaTweak && <SafeAreaSettings />}
         </div>
       </section>

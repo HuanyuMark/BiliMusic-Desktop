@@ -1,0 +1,86 @@
+/* Text-size setting, shared by the standard card and the car setting row. */
+.text-size-setting > .text-size-value {
+  justify-self: end;
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: rgba(81, 219, 234, 0.1);
+  color: var(--cyan);
+  font-size: var(--text-11);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.text-size-control {
+  grid-column: 2 / -1;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.text-size-slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.text-size-slider > input[type='range'] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 24px;
+  margin: 0;
+}
+.text-size-number {
+  width: 68px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--base);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-12);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.text-size-number::-webkit-inner-spin-button,
+.text-size-number::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+.text-size-endpoints {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: var(--text-10);
+  font-variant-numeric: tabular-nums;
+}
+.text-size-hint {
+  color: var(--muted);
+  font-size: var(--text-10);
+  line-height: 1.5;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+/* The car row is a flex line: keep the label and give the control the rest. */
+.large-text-size-row {
+  align-items: flex-start;
+}
+.large-text-size-row > .large-text-size {
+  flex: 1;
+  min-width: 0;
+  max-width: 560px;
+}
+.large-text-size-row .text-size-control {
+  grid-column: auto;
+}
+@media (max-width: 760px) {
+  .settings-card.text-size-setting {
+    align-items: flex-start;
+  }
+  .text-size-control {
+    flex: 1 0 100%;
+    margin-top: 4px;
+  }
+}

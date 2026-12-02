@@ -36,6 +36,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run lint
       - run: pnpm run format:check
+      - run: pnpm run check:css-compat
       - run: pnpm run security
       - run: pnpm run audit:deps
       - run: pnpm run cpd
@@ -58,6 +59,32 @@ jobs:
         with:
           tool: cargo-deny
       - run: pnpm run check:rust:deps
+  car-engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libarchive-tools
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.25.1
+          run_install: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build:large-screen
+      - uses: actions/cache@v4
+        with:
+          path: node_modules/.cache/chromium66
+          key: chromium66-${{ runner.os }}-539000
+      - run: node scripts/car-css-e2e.mjs --download
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: car-engine-chromium66
+          path: artifacts/car-css-e2e/*.png
+          if-no-files-found: ignore
   desktop:
     needs: checks
     strategy:

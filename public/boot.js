@@ -13,6 +13,19 @@ try {
   // Stored theme lookup is best effort: blocked storage or matchMedia must not stop boot.
 }
 
+// Paint the stored text scale before the module loads. Keep this in sync with
+// src/domain/textScale.ts: an integer percentage, missing/invalid storage falls
+// back to 100, other values are rounded and clamped to 50..1000.
+try {
+  var scaleRaw = localStorage.getItem('bilimusic-text-scale')
+  var textScale = scaleRaw === null || scaleRaw.trim() === '' ? 100 : Number(scaleRaw)
+  if (!isFinite(textScale)) textScale = 100
+  textScale = Math.min(1000, Math.max(50, Math.round(textScale)))
+  document.documentElement.style.setProperty('--text-scale', String(textScale / 100))
+} catch (_) {
+  // Blocked storage keeps the CSS default of 1.
+}
+
 document.addEventListener('DOMContentLoaded', function () {
   var entry = document.querySelector('meta[name="bilimusic-android-entry"]')
   if (!entry) return
