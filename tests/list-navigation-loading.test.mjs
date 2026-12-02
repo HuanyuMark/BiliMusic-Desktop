@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {test} from 'node:test'
+import {test, vi} from 'vitest'
 import {build} from 'esbuild'
 
 const {outputFiles} = await build({
@@ -35,7 +35,7 @@ for (const queued of [false, true]) {
       useLayoutEffect: fn => effects.push(fn),
       startTransition: fn => fn()
     }
-    t.mock.method(performance, 'now', () => now)
+    vi.spyOn(performance, 'now').mockImplementation(() => now)
     const priorWindow = globalThis.window
     const priorFrame = globalThis.requestAnimationFrame
     globalThis.window = {
@@ -47,7 +47,7 @@ for (const queued of [false, true]) {
       clearTimeout: token => timers.delete(token)
     }
     globalThis.requestAnimationFrame = fn => frames.push(fn)
-    t.after(() => {
+    t.onTestFinished(() => {
       globalThis.window = priorWindow
       globalThis.requestAnimationFrame = priorFrame
     })
@@ -92,10 +92,10 @@ test('a slow load fades in once and cancelling the page cancels the running anim
   let cancellations = 0
   const loadingSince = {current: undefined}
   const ref = {current: {closest: () => null, animate: () => (++animations, {cancel: () => cancellations++})}}
-  t.mock.method(performance, 'now', () => now)
+  vi.spyOn(performance, 'now').mockImplementation(() => now)
   const priorWindow = globalThis.window
   globalThis.window = {matchMedia: () => ({matches: false})}
-  t.after(() => {
+  t.onTestFinished(() => {
     globalThis.window = priorWindow
   })
   const {useListReveal} = load({
