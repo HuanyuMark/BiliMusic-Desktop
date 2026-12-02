@@ -26,7 +26,7 @@
 // file/target/feature counts). Counts above the baseline fail; counts below it
 // are reported as stale so `--update` can prune them. Deliberately ignored
 // features are listed in IGNORED_FEATURES with the reason.
-import {existsSync, globSync, readFileSync, writeFileSync} from 'node:fs'
+import {globSync, readFileSync, writeFileSync} from 'node:fs'
 import {dirname, relative, resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import postcss from 'postcss'
@@ -241,7 +241,12 @@ for (const file of allCss) {
   }
 }
 
-const baseline = existsSync(baselinePath) ? JSON.parse(readFileSync(baselinePath, 'utf8')) : {version: 1, files: {}}
+let baseline = {version: 1, files: {}}
+try {
+  baseline = JSON.parse(readFileSync(baselinePath, 'utf8'))
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error
+}
 const added = []
 
 for (const [file, targets] of Object.entries(files)) {
