@@ -1,7 +1,7 @@
 {
   "kind": "internal",
-  "platforms": ["all"],
-  "summary": "修正 Windows 上反馈历史测试的临时目录清理。",
-  "detail": "测试结束前释放仍在使用的文件句柄，避免 Windows 删除临时目录失败；产品行为不变。",
+  "platforms": ["windows"],
+  "summary": "修复 Windows 上反馈历史测试的源码路径解析与临时目录清理。",
+  "detail": "改用真实的源码路径解析测试夹具，并在测试结束前释放仍在使用的文件句柄，避免 Windows 删除临时目录失败；产品行为不变。",
   "pr": 67
 }
