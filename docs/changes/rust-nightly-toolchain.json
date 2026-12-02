@@ -2,6 +2,6 @@
   "kind": "internal",
   "platforms": ["all"],
   "summary": "Rust 工具链固定到 nightly，并清理对应的 clippy 告警。",
-  "detail": "仓库通过 rust-toolchain.toml 和 .cargo/config.toml 固定 nightly，clippy 继续以 -D warnings 运行；同时修正新版 lint 指出的可折叠条件、多余借用和参数数量问题。",
+  "detail": "仓库通过 rust-toolchain.toml 和 .cargo/config.toml 固定 nightly，clippy 继续以 -D warnings 运行；同时修正新版 lint 指出的可折叠条件、多余借用和参数数量问题；合并上游后按平台拆分目录创建的可变绑定，消除 Windows 上的 unused_mut。",
   "pr": 70
 }
