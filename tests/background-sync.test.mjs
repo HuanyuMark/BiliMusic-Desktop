@@ -1,4 +1,4 @@
-import test from 'node:test'
+import {test} from 'vitest'
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
 import {createRequire} from 'node:module'
@@ -49,7 +49,7 @@ function setup(t, invoke = async () => ({statistics: false})) {
   const module = {exports: {}}
   new Function('require', 'module', 'exports', output.outputFiles[0].text)(createRequire(import.meta.url), module, module.exports)
   fixture.stop = module.exports.startBackgroundSync({invalidateQueries: async args => fixture.invalidations.push(args)}, async outcome => fixture.library.push(outcome))
-  t.after(fixture.stop)
+  t.onTestFinished(fixture.stop)
   return fixture
 }
 test('one lifecycle bridge reports hints; the Rust policy owns cadence', async t => {

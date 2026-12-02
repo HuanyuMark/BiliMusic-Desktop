@@ -1,5 +1,5 @@
 import {deepStrictEqual, throws} from 'node:assert/strict'
-import test from 'node:test'
+import {test} from 'node:test'
 import {readEditedChapters} from '../code/timeline.js'
 
 test('reads plugin-owned chapter syntax', () => {

@@ -1,4 +1,4 @@
-import test from 'node:test'
+import {test, vi} from 'vitest'
 import assert from 'node:assert/strict'
 import {buildProject} from '../packages/plugin-tools/project.mjs'
 import {readPluginArchive} from '../packages/plugin-tools/archive.mjs'
@@ -351,8 +351,8 @@ test('daily batch play, queue and playlist use restored video bindings before an
   ])
 })
 
-test('background matching advances one pending song at a time, preserves saved matches and honors retry windows', async t => {
-  t.mock.timers.enable({apis: ['Date'], now: Date.parse('2026-11-29T04:00:00Z')})
+test('background matching advances one pending song at a time, preserves saved matches and honors retry windows', async () => {
+  vi.useFakeTimers({toFake: ['Date'], now: Date.parse('2026-11-29T04:00:00Z')})
   const legacy = {
     day: recommendationDay(),
     fetchedAt: 100,
@@ -377,7 +377,7 @@ test('background matching advances one pending song at a time, preserves saved m
   assert.deepEqual(await handlers.matchNext(null, 'window'), {more: true, retryAt: retryAtMs})
   assert.deepEqual(await handlers.matchNext(null, 'window'), {more: true, retryAt: retryAtMs})
   assert.deepEqual(requested, ['待匹配'])
-  t.mock.timers.tick(120_000)
+  vi.advanceTimersByTime(120_000)
   assert.deepEqual(await handlers.matchNext(null, 'window'), {more: true, id: '124', title: track.title, matched: true})
   assert.deepEqual(await handlers.matchNext(null, 'window'), {more: false})
   assert.deepEqual(requested, ['待匹配', '待匹配'])
@@ -385,8 +385,8 @@ test('background matching advances one pending song at a time, preserves saved m
   assert.equal(storage.get('manual-and-recent').value['124'].matchMode, 'automatic')
 })
 
-test('daily actions obtain a fresh enrichment proof after the old one expires', async t => {
-  t.mock.timers.enable({apis: ['Date'], now: Date.parse('2026-11-29T04:00:00Z')})
+test('daily actions obtain a fresh enrichment proof after the old one expires', async () => {
+  vi.useFakeTimers({toFake: ['Date'], now: Date.parse('2026-11-29T04:00:00Z')})
   const legacy = {day: recommendationDay(), fetchedAt: 100, songs: [{...expected, bvid: 'BV1example01', cid: 123, matchMode: 'manual'}]}
   const track = {ref: 'saved-track', source: {videoId: 'BV1example01', partId: '123'}}
   const actions = []
@@ -412,7 +412,7 @@ test('daily actions obtain a fresh enrichment proof after the old one expires', 
   await handlers.load({connection: 'local-connection'}, 'window')
   await handlers.play(null, 'window')
   const initial = {track: track.ref, evidence: `${Date.now()}`, revision: 'stored-revision', fields: ['metadata', 'lyrics']}
-  t.mock.timers.tick(120_001)
+  vi.advanceTimersByTime(120_001)
   await handlers.playlist(null, 'window')
   assert.deepEqual(actions, [initial, {...initial, kind: 'track.enrich', evidence: `${Date.now()}`, skipIfChanged: true}])
 })

@@ -1,4 +1,4 @@
-import test from 'node:test'
+import {test} from 'vitest'
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
 
@@ -27,7 +27,7 @@ function fakeFileReader(t) {
     }
   }
   Object.defineProperty(globalThis, 'FileReader', {configurable: true, value: FileReader})
-  t.after(() => {
+  t.onTestFinished(() => {
     if (previous) Object.defineProperty(globalThis, 'FileReader', previous)
     else delete globalThis.FileReader
   })

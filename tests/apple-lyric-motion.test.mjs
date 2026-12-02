@@ -1,4 +1,4 @@
-import test from 'node:test'
+import {test, vi} from 'vitest'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {build} from 'esbuild'
@@ -19,7 +19,7 @@ const {createLyricSpringController, stepSpring, lyricAnchorRatio, lyricScrollTar
 function lyricMotionFixture(t) {
   let now = 0
   let callback
-  t.mock.method(performance, 'now', () => now)
+  vi.spyOn(performance, 'now').mockImplementation(() => now)
   globalThis.requestAnimationFrame = schedule => {
     callback = schedule
     return 1
@@ -27,7 +27,7 @@ function lyricMotionFixture(t) {
   globalThis.cancelAnimationFrame = () => {
     callback = undefined
   }
-  t.after(() => {
+  t.onTestFinished(() => {
     delete globalThis.requestAnimationFrame
     delete globalThis.cancelAnimationFrame
   })

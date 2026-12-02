@@ -65,12 +65,12 @@ export function rankChanges(ids: string[], preferences: ListPreference[]): ListP
   }
   const next = new Map<string, string>()
   let left = -1,
-    low = 0n
+    low = BigInt(0)
   for (const right of [...anchors].sort((a, b) => a - b).concat(ids.length)) {
     const high = right === ids.length ? max : values[right]!,
       count = right - left - 1,
       step = (high - low) / BigInt(count + 1)
-    if (count && step < 1n)
+    if (count && step < BigInt(1))
       return ids.flatMap((id, i) => {
         const value = rank((max / BigInt(ids.length + 1)) * BigInt(i + 1))
         return value === old.get(id) ? [] : [{entity: id, displayRank: value}]

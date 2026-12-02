@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
-import test from 'node:test'
+import {test} from 'vitest'
 import {build, transform} from 'esbuild'
 
 const {outputFiles} = await build({
@@ -45,7 +45,7 @@ function fixture(t) {
   globalThis.window = {matchMedia: () => ({matches: false})}
   globalThis.requestAnimationFrame = callback => frames.push(callback)
   globalThis.embeddedViewFixture = async (command, payload) => operations.push({command, payload})
-  t.after(() => {
+  t.onTestFinished(() => {
     dismissEmbeddedView(false)
     for (const key of ['HTMLElement', 'document', 'window', 'requestAnimationFrame', 'embeddedViewFixture']) delete globalThis[key]
   })

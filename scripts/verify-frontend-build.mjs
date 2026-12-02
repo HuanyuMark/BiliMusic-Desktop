@@ -3,6 +3,13 @@ import {createHash} from 'node:crypto'
 import {readFile} from 'node:fs/promises'
 import {isAbsolute, relative, resolve, sep} from 'node:path'
 import {fileURLToPath} from 'node:url'
+import {parse} from 'acorn'
+
+// Chromium 66 (car WebView) and Safari 13 parse ES2019 but not the ES2020
+// BigInt literals that Vite's former esbuild pipeline used to downlevel. Oxc,
+// the Vite 8 minifier, leaves those literals in place, so validate the shipped
+// bytes at the syntax level the configured target actually supports.
+const LEGACY_TARGET_SYNTAX = {chrome66: 2019, safari13: 2019}
 
 export async function verifyFrontendBuild(directory, edition, target, platform) {
   assert.ok(directory && edition && target, 'Expected output directory, edition and frontend target')
@@ -27,6 +34,14 @@ export async function verifyFrontendBuild(directory, edition, target, platform) 
         .update(await readFile(path))
         .digest('hex')
       assert.equal(actual, expected, `Frontend asset checksum mismatch for ${name}`)
+      const syntaxVersion = LEGACY_TARGET_SYNTAX[target]
+      if (syntaxVersion && name.endsWith('.js')) {
+        try {
+          parse(await readFile(path, 'utf8'), {ecmaVersion: syntaxVersion, sourceType: 'module'})
+        } catch (error) {
+          throw new Error(`${name} is not valid ECMAScript ${syntaxVersion}, which ${target} requires: ${error.message}. ` + 'Check for syntax the Oxc minifier leaves in place, such as BigInt literals (use BigInt(0), not 0n).', {cause: error})
+        }
+      }
     })
   )
   return manifest

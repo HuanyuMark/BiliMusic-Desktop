@@ -1,4 +1,4 @@
-import test from 'node:test'
+import {test} from 'vitest'
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
 const built = await build({entryPoints: ['native/ohos-player/ohos/NativeQueue.ets'], bundle: true, loader: {'.ets': 'ts'}, resolveExtensions: ['.ets', '.ts'], write: false, format: 'cjs'})

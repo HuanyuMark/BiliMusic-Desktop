@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {createRequire} from 'node:module'
-import test from 'node:test'
+import {test} from 'vitest'
 import {transform} from 'esbuild'
 import {meetsWebViewMinimum} from '../packages/plugin-sdk/webview.mjs'
 

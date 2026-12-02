@@ -1,4 +1,4 @@
-import test from 'node:test'
+import {test} from 'vitest'
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
 import {createRequire} from 'node:module'
@@ -112,7 +112,7 @@ function install(t, {modal = false, bindings = defaultShortcuts(false), spaceInt
   globalThis.windowShortcutMobile = mobile
   globalThis.windowShortcutPlayer = {progressSeconds: 0, volume: 0.5, toggle: () => actions.push('toggle'), previous: () => actions.push('previous'), next: () => actions.push('next'), seek: () => actions.push('seek'), setVolume: () => actions.push('volume')}
   const stop = instantiate(app).installWindowShortcuts()
-  t.after(() => {
+  t.onTestFinished(() => {
     stop()
     assert.equal(listeners.size, 0)
   })

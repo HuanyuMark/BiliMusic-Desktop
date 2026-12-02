@@ -1,4 +1,4 @@
-import {test} from 'node:test'
+import {test, vi} from 'vitest'
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
 import {build} from 'esbuild'
@@ -123,22 +123,22 @@ const deferred = () => {
   return {promise, resolve}
 }
 
-test('progress updates coalesce full queue serialization before storage, with immediate queue and exit flushes', t => {
-  t.mock.timers.enable({apis: ['setTimeout']})
+test('progress updates coalesce full queue serialization before storage, with immediate queue and exit flushes', () => {
+  vi.useFakeTimers({toFake: ['setTimeout', 'clearTimeout']})
   const {store, listeners, storage} = setup()
   const queue = Array.from({length: 1500}, (_, index) => track(String(index + 1)))
   store.getState().enqueue(queue)
   const key = 'resonance-player-v1'
   const stringify = JSON.stringify
   const serialized = []
-  t.mock.method(JSON, 'stringify', (value, ...args) => {
+  vi.spyOn(JSON, 'stringify').mockImplementation((value, ...args) => {
     if (value?.version === 2 && value?.state?.queueOrder?.length === queue.length) serialized.push(value.state)
     return stringify(value, ...args)
   })
 
   for (let tick = 1; tick <= 4; tick++) store.setState({progressSeconds: tick / 4})
   assert.equal(serialized.length, 0)
-  t.mock.timers.tick(1000)
+  vi.advanceTimersByTime(1000)
   assert.equal(serialized.length, 1)
   assert.equal(JSON.parse(storage.get(key)).state.progressSeconds, 1)
 
@@ -156,13 +156,13 @@ test('progress updates coalesce full queue serialization before storage, with im
   assert.equal('offlineQueue' in saved, false)
 })
 
-test('a pending progress write cannot restore a cleared player snapshot', t => {
-  t.mock.timers.enable({apis: ['setTimeout']})
+test('a pending progress write cannot restore a cleared player snapshot', () => {
+  vi.useFakeTimers({toFake: ['setTimeout', 'clearTimeout']})
   const {store, storage, listeners} = setup()
   store.getState().enqueue([track('1')])
   store.setState({progressSeconds: 8})
   store.persist.clearStorage()
-  t.mock.timers.tick(1000)
+  vi.advanceTimersByTime(1000)
   listeners.pagehide()
   assert.equal(storage.has('resonance-player-v1'), false)
 })
@@ -771,9 +771,9 @@ test('reopening and reselecting use the same local checkpoint instead of the per
   }
 })
 
-test('continuing paused playback adopts a newer synced checkpoint before playing and preserves the observation on exit', async t => {
+test('continuing paused playback adopts a newer synced checkpoint before playing and preserves the observation on exit', async () => {
   let now = 1_800_000_000_000
-  t.mock.method(Date, 'now', () => now)
+  vi.spyOn(Date, 'now').mockImplementation(() => now)
   const {store, audio, listeners, module} = setup()
   const current = track('1')
   await store.getState().play(current, 18)
@@ -804,9 +804,9 @@ test('continuing paused playback adopts a newer synced checkpoint before playing
   listeners.pagehide()
 })
 
-test('warm resume observes checkpoint freshness, legitimate zero, and the duration threshold', async t => {
+test('warm resume observes checkpoint freshness, legitimate zero, and the duration threshold', async () => {
   const now = 1_800_000_000_000
-  t.mock.method(Date, 'now', () => now)
+  vi.spyOn(Date, 'now').mockImplementation(() => now)
   for (const [checkpoint, threshold, expected] of [
     [{seconds: 85, observedAt: now - 1}, 0, 18],
     [{seconds: 85, observedAt: now}, 0, 18],

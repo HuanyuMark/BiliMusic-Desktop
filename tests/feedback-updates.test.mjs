@@ -1,4 +1,4 @@
-import test from 'node:test'
+import {test, vi} from 'vitest'
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
 import {createRequire} from 'node:module'
@@ -62,9 +62,9 @@ test('feedback badges are per record and survive reopening the app without resur
   second.stop()
 })
 
-test('polling preserves a later detail, expires missing rows, and avoids rapid duplicate requests', async t => {
+test('polling preserves a later detail, expires missing rows, and avoids rapid duplicate requests', async () => {
   let clock = 1_000
-  t.mock.method(Date, 'now', () => clock)
+  vi.spyOn(Date, 'now').mockImplementation(() => clock)
   let checks = 0
   let complete
   const {app, stop} = setup(async command => {

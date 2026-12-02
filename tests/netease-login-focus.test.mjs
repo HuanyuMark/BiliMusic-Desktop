@@ -9,7 +9,7 @@
 // final nudge must all happen in the document the QR lives in; a stub sharing
 // the top window's metrics would let a regression back to top-window
 // measurements pass unnoticed.
-import test from 'node:test'
+import {test} from 'vitest'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import vm from 'node:vm'

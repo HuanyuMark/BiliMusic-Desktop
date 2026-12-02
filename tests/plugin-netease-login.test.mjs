@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
 import {readFile} from 'node:fs/promises'
 import {createRequire} from 'node:module'
-import test from 'node:test'
+import {test} from 'vitest'
 import {transform} from 'esbuild'
 
 const require = createRequire(import.meta.url)

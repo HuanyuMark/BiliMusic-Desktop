@@ -1,4 +1,4 @@
-import test from 'node:test'
+import {test, vi} from 'vitest'
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
 import {readFile} from 'node:fs/promises'
@@ -41,7 +41,7 @@ for (const concurrency of [1, 2]) {
 }
 const flush = () => new Promise(setImmediate)
 async function scenario(t, concurrency, latency) {
-  t.mock.timers.enable({apis: ['Date', 'setTimeout'], now: 1_000_000})
+  vi.useFakeTimers({toFake: ['Date', 'setTimeout', 'clearTimeout'], now: 1_000_000})
   globalThis.window = new EventTarget()
   const f = (globalThis.throughputFixture = {scope: 'benchmark', searches: [], details: 0, commits: []})
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
@@ -67,7 +67,7 @@ async function scenario(t, concurrency, latency) {
     const run = api.runPlaylistImport().finally(() => (done = true))
     for (let i = 0; i < 1000 && !done; i++) {
       await flush()
-      if (!done) t.mock.timers.tick(100)
+      if (!done) vi.advanceTimersByTime(100)
     }
     assert.equal(done, true, 'the simulated importer must complete')
     await run
@@ -86,20 +86,20 @@ async function scenario(t, concurrency, latency) {
   } finally {
     api.pausePlaylistImport()
     await flush()
-    t.mock.timers.reset()
+    vi.useRealTimers()
   }
 }
 test('two-worker pipeline reduces slow-network waiting without increasing requests or losing order', async t => {
   const serial = await scenario(t, 1, 5000),
     parallel = await scenario(t, 2, 5000)
-  t.diagnostic(`simulated slow network: serial=${serial.elapsed}ms, two workers=${parallel.elapsed}ms, requests=${parallel.requests}`)
+  console.log(`simulated slow network: serial=${serial.elapsed}ms, two workers=${parallel.elapsed}ms, requests=${parallel.requests}`)
   assert.equal(serial.requests, parallel.requests)
   assert.ok(parallel.elapsed < serial.elapsed * 0.8)
 })
 test('fast-network throughput remains bounded by pacing rather than extra worker count', async t => {
   const serial = await scenario(t, 1, 100),
     parallel = await scenario(t, 2, 100)
-  t.diagnostic(`simulated fast network: serial=${serial.elapsed}ms, two workers=${parallel.elapsed}ms, requests=${parallel.requests}`)
+  console.log(`simulated fast network: serial=${serial.elapsed}ms, two workers=${parallel.elapsed}ms, requests=${parallel.requests}`)
   assert.equal(serial.requests, parallel.requests)
   assert.ok(Math.abs(serial.elapsed - parallel.elapsed) <= 100)
 })

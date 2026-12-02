@@ -1,4 +1,4 @@
-import test from 'node:test'
+import {test} from 'vitest'
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
 const output = await build({stdin: {contents: "export {videoDetailFromTrack,seasonVideoRow} from './src/domain/videoMetadata';export {toTrack} from './src/services/collectionTrack'", resolveDir: process.cwd()}, bundle: true, write: false, platform: 'node', format: 'esm'})

@@ -32,7 +32,7 @@ BiliMusic 采用有放回的逐次随机抽取容易反复抽到少数歌曲，�
 - 覆盖本地恢复、错误快照、空队列、单曲、历史上限和重复元数据更新；播放器集成验证桌面恢复、移动端原生切歌与通知事件不回环。
 
 ```sh
-node --test tests/shuffle.test.mjs tests/shuffle-native.test.mjs tests/player.test.mjs tests/ios-player.test.mjs tests/ohos-queue.test.mjs
+pnpm exec vitest run tests/shuffle.test.mjs tests/shuffle-native.test.mjs tests/player.test.mjs tests/ios-player.test.mjs tests/ohos-queue.test.mjs
 node scripts/android-local.mjs test
 pnpm test
 pnpm exec tsc --noEmit

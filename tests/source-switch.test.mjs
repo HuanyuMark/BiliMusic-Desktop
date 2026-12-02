@@ -1,4 +1,4 @@
-import {test} from 'node:test'
+import {test} from 'vitest'
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
 const r = await build({entryPoints: ['src/features/player/sourceSwitch.ts'], bundle: true, write: false, format: 'esm', platform: 'node'})

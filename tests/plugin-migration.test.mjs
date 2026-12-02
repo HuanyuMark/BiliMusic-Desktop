@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
+import {test} from 'vitest'
 import {resolve} from 'node:path'
 import {buildProject} from '../packages/plugin-tools/project.mjs'
 import {readPluginArchive} from '../packages/plugin-tools/archive.mjs'

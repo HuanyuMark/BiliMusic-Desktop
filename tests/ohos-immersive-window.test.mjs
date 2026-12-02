@@ -1,4 +1,4 @@
-import test from 'node:test'
+import {test, vi} from 'vitest'
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
 
@@ -25,8 +25,8 @@ const {outputFiles} = await build({
   ]
 })
 
-test('Harmony loads safe insets at startup, preserves them across pages and ignores stale geometry', async context => {
-  context.mock.timers.enable({apis: ['setTimeout']})
+test('Harmony loads safe insets at startup, preserves them across pages and ignores stale geometry', async () => {
+  vi.useFakeTimers({toFake: ['setTimeout', 'clearTimeout']})
   const style = new Map()
   const attributes = new Set()
   const document = Object.assign(new EventTarget(), {
@@ -53,7 +53,7 @@ test('Harmony loads safe insets at startup, preserves them across pages and igno
   new Function('module', 'document', 'window', 'globalThis', outputFiles[0].text)(module, document, window, {ohosWindowTestInvoke: invoke})
   const {installOHOSWindowInsets, setImmersiveWindow} = module.exports
   const flush = async () => {
-    context.mock.timers.tick(80)
+    vi.advanceTimersByTime(80)
     await new Promise(setImmediate)
   }
 

@@ -1,6 +1,6 @@
 import {deepStrictEqual, equal, rejects, throws} from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
-import test from 'node:test'
+import {test} from 'vitest'
 import {FILE_CHUNK_BYTES, METHODS, PERMISSIONS, validateArgs, validateManifest} from './contract.mjs'
 import {createSdk, decodeSdkValue, encodeSdkValue, PluginError} from './sdk.mjs'
 import {createArtworkObserver, createViewClient} from './view.mjs'

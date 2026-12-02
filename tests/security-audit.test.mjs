@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {test} from 'node:test'
+import {test} from 'vitest'
 import {capabilityIssues, cspIssues, publicIpv4Issues, sourceIssues, unsafeIssues, workflowIssues} from '../scripts/security-audit.mjs'
 
 const CSP = "default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost"

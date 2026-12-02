@@ -66,10 +66,10 @@ Android 本机没有运行设备或模拟器镜像。源码核对确认其 MP4 �
 ```sh
 node scripts/rust-test.mjs infrastructure::fragmented_mp4
 node scripts/rust-test.mjs infrastructure::media_proxy::tests
-node --test tests/ios-local-media-url.test.mjs tests/ios-player.test.mjs tests/playback-start-native.test.mjs tests/interruption-resume.test.mjs
+pnpm exec vitest run tests/ios-local-media-url.test.mjs tests/ios-player.test.mjs tests/playback-start-native.test.mjs tests/interruption-resume.test.mjs
 ```
 
-另运行 `node --test tests/source-title-lifecycle.test.mjs` 验证旧队列封面修复与并发编辑隔离。
+另运行 `pnpm exec vitest run tests/source-title-lifecycle.test.mjs` 验证旧队列封面修复与并发编辑隔离。
 
 覆盖音频/视频清单、平台选源、SIDX v0/v1、逐字节截断、错误索引、精确字节范围、缓存复用、延后准备高音质源、独立路由清理、失败回退和地址校验。
 

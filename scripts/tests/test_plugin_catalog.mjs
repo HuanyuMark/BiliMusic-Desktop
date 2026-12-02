@@ -5,7 +5,7 @@ import {chmod, cp, mkdir, mkdtemp, readFile, readlink, rm, stat, symlink, writeF
 import {createServer} from 'node:http'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-import {test} from 'node:test'
+import {test, vi} from 'vitest'
 import {fileURLToPath} from 'node:url'
 import {buildCatalog, buildDesktopV4, createDesktopTrust, createTrustMetadata, getPublicKeyBytes, renewDesktopV4, verifyDesktopV4Distribution, verifyDistribution} from '../plugins/catalog.mjs'
 import {getPackagePath, validatePluginManifest} from '../plugins/schema.mjs'
@@ -18,7 +18,7 @@ const fixtures = fileURLToPath(new URL('../../plugins/', import.meta.url))
 
 async function workspace(t, copySource = false) {
   const root = await mkdtemp(join(tmpdir(), 'bilimusic-plugin-test-'))
-  t.after(() => rm(root, {recursive: true, force: true}))
+  t.onTestFinished(() => rm(root, {recursive: true, force: true}))
   const {privatePath, publicPath} = await testKeys(root, 'legacy')
   const source = copySource ? join(root, 'source') : fixtures
   if (copySource) await cp(fixtures, source, {recursive: true})
@@ -44,7 +44,7 @@ async function writeSigned(path, payload, key) {
 
 test('website deployment settings prefer the environment and fall back to a private local file', async t => {
   const directory = await mkdtemp(join(tmpdir(), 'bilimusic-deploy-settings-'))
-  t.after(() => rm(directory, {recursive: true, force: true}))
+  t.onTestFinished(() => rm(directory, {recursive: true, force: true}))
   const configPath = join(directory, 'deploy.json')
   const local = {local: true, configPath}
   await assert.rejects(resolveWebsiteDeployment({...local, env: {}}), /PLUGIN_WEBSITE_ROOT.*PLUGIN_WEBSITE_SSH/)
@@ -63,7 +63,8 @@ test('website deployment settings prefer the environment and fall back to a priv
   assert.deepEqual(await resolveWebsiteDeployment({...local, env}), {websiteRoot: '/override', websiteSsh: 'override@example.com'})
 })
 
-test('scheduled v4 renewal verifies both live mirrors and resumes after an interrupted publish', async t => {
+// The fixture relies on POSIX directory symlinks; CI covers it on Linux.
+test('scheduled v4 renewal verifies both live mirrors and resumes after an interrupted publish', {skip: process.platform === 'win32'}, async t => {
   const {root, options} = await workspace(t)
   const local = await createLocalCatalog(join(root, 'fixtures'), {platforms: PLUGIN_PLATFORMS})
   const source = join(local.directory, 'source')
@@ -122,7 +123,7 @@ test('scheduled v4 renewal verifies both live mirrors and resumes after an inter
     }
   })
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
-  t.after(() => server.close())
+  t.onTestFinished(() => server.close())
   const origin = `http://127.0.0.1:${server.address().port}`
   const config = {websiteRoot, websiteUrl: origin + '/website/', mirrorGit: gitRoot, mirrorUrl: origin + '/gitee/', privateKey: signer.privatePath, recoveryPublicKey: recovery.publicPath, allowLoopback: true, retries: 1}
   const verify = url => verifyDesktopV4Distribution({url, recoveryPublicKey: recovery.publicPath, allowLoopback: true})
@@ -135,7 +136,7 @@ test('scheduled v4 renewal verifies both live mirrors and resumes after an inter
   await mkdir(bin)
   await writeFile(join(bin, 'ssh'), '#!/bin/sh\nwhile [ "$#" -gt 1 ]; do shift; done\nexec sh -c "$1"\n', {mode: 0o755})
   const previousPath = process.env.PATH
-  t.after(() => {
+  t.onTestFinished(() => {
     process.env.PATH = previousPath
   })
   process.env.PATH = bin + ':' + previousPath
@@ -152,7 +153,7 @@ test('scheduled v4 renewal verifies both live mirrors and resumes after an inter
   assert.deepEqual(await renewMirrors({...config, extendLifetime: true}), {status: 'current', epoch: 1, revision: 2})
 
   let renewalTime = renewed.expiresAt - 30 * 86400 - 1
-  t.mock.method(Date, 'now', () => renewalTime * 1000)
+  vi.spyOn(Date, 'now').mockImplementation(() => renewalTime * 1000)
   assert.deepEqual(await renewMirrors(config), {status: 'current', epoch: 1, revision: 2})
   renewalTime++
   assert.deepEqual(await renewMirrors(config), {status: 'renewed', epoch: 1, revision: 3})
@@ -193,14 +194,14 @@ test('hosted release bytes are mirrored and source extensions stay outside the s
   metadata.maintainers = [{name: 'Plugin maintainer', url: 'https://example.com/maintainer'}]
   metadata.releases.unshift({...release, releaseUrl, sha256, size: archive.length, changelog: ['Hosted release']})
   await writeFile(pluginPath, JSON.stringify(metadata))
-  const fetchMock = t.mock.method(globalThis, 'fetch', async url => {
+  const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async url => {
     assert.equal(url.href, releaseUrl)
     return new Response(archive)
   })
   const output = join(root, 'hosted')
   const options = {source, output, trust, privateKey: signer.privatePath, recoveryPublicKey: recovery.publicPath, revision: 1, firstRelease: true, expiresAt: now + 600}
   const catalog = await buildDesktopV4(options)
-  assert.equal(fetchMock.mock.callCount(), 1)
+  assert.equal(fetchMock.mock.calls.length, 1)
   const index = JSON.parse(await readFile(join(output, 'index-v4.json')))
   const wire = JSON.parse(Buffer.from(JSON.parse(await readFile(join(output, 'catalog-v4.json'))).payload, 'base64'))
   assert.deepEqual(wire, catalog)
@@ -584,11 +585,11 @@ test('desktop v4 rotates independently across two mirrors and keeps unchanged v1
   assert.equal(await renewDesktopV4({...renewal, previous: newDirectory, output: nextOutput}), null)
   await assert.rejects(stat(nextOutput), {code: 'ENOENT'})
   let clock = renewed.expiresAt - 30 * 86400 - 1
-  t.mock.method(Date, 'now', () => clock * 1000)
+  vi.spyOn(Date, 'now').mockImplementation(() => clock * 1000)
   assert.equal(await renewDesktopV4({...renewal, previous: newDirectory, output: nextOutput}), null)
   clock++
   assert.equal((await renewDesktopV4({...renewal, previous: newDirectory, output: nextOutput})).revision, 3)
-  t.mock.restoreAll()
+  vi.restoreAllMocks()
   await writeFile(join(newDirectory, archive), 'not the published plugin')
   await assert.rejects(renewDesktopV4({...renewal, previous: newDirectory, output: nextOutput}), /integrity check failed/)
   await writeFile(registryPath, JSON.stringify(registry))
