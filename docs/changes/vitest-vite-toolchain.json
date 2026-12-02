@@ -1,0 +1,7 @@
+{
+  "kind": "internal",
+  "platforms": ["all"],
+  "summary": "测试与前端构建升级到 Vitest 5、Vite 8 和 TypeScript 7。",
+  "detail": "单元测试从 node:test 迁移到 Vitest，Vite 8 改用 Oxc 压缩并按各端 WebView 保留语法目标；类型检查使用 TypeScript 7 的 tsgo，类型定义仍由 TS 6 目录提供。构建把第三方依赖拆成独立分包，入口包仍按应用代码整体加载。",
+  "pr": 64
+}

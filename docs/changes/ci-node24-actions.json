@@ -1,0 +1,7 @@
+{
+  "kind": "internal",
+  "platforms": ["all"],
+  "summary": "GitHub Actions 升级到 Node 24 运行环境。",
+  "detail": "构建、发布、Android、iOS 和同步工作流统一使用 Node 24 与新版官方 action，避免弃用警告。",
+  "pr": 69
+}
