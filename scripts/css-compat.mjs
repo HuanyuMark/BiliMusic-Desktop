@@ -171,9 +171,26 @@ function supplementHits(source) {
   return hits
 }
 
+// Declarations inside an @supports guard that the target cannot satisfy never
+// apply, so their features are not regressions. Today this is the font-size
+// clamp guard shared with the text-scale tokens: Chromium <79 and Safari <13.1
+// skip the whole block, which is exactly the old engine's previous behaviour.
+function guardedRanges(source, target) {
+  const ranges = []
+  const clampSupported = target.chrome ? target.chrome >= 79 : target.safari >= 13.1
+  if (clampSupported) return ranges
+  postcss.parse(source).walkAtRules('supports', rule => {
+    if (!/font-size:\s*clamp\(/i.test(rule.params)) return
+    ranges.push([rule.source.start.line, rule.source.end.line])
+  })
+  return ranges
+}
+
 async function scanFile(file, targetName) {
   const source = readFileSync(resolve(root, file), 'utf8')
   const target = TARGETS[targetName]
+  const guarded = guardedRanges(source, target)
+  const active = hit => !guarded.some(([start, end]) => hit.line >= start && hit.line <= end)
   const hits = []
   const plugin = new DoIUse({
     browsers: target.browsers,
@@ -193,7 +210,7 @@ async function scanFile(file, targetName) {
     const tooNew = target.chrome ? rule.chrome > target.chrome : rule.safari > target.safari
     if (tooNew) hits.push(hit)
   }
-  return hits
+  return hits.filter(active)
 }
 
 const files = {}
