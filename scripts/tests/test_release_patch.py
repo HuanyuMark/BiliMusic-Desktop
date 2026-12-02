@@ -84,6 +84,10 @@ class ReleasePatchTests(unittest.TestCase):
                 jobs = json.loads(values['android']) + json.loads(values['desktop'])
                 self.assertNotIn('ohos', {job['id'] for job in jobs})
 
+    # These tests exercise transfer and cleanup outside a workflow checkout.
+    # Actions exports GITHUB_ACTIONS=true, which would divert them into the
+    # checkout-binding check covered by test_cloud_plan_binds_ohos_to_checkout.
+    @patch.dict(os.environ, {'GITHUB_ACTIONS': 'false'})
     def test_staging_path_and_files_are_validated_without_ssh(self):
         source = 'a' * 40
         version = '0.5.1'
@@ -147,6 +151,7 @@ class ReleasePatchTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Invalid staged HarmonyOS file'):
                 release_patch.validate_staged_ohos(fragment, version, source)
 
+    @patch.dict(os.environ, {'GITHUB_ACTIONS': 'false'})
     def test_fetch_and_cleanup_reject_remote_symlinks(self):
         source = 'a' * 40
         with tempfile.TemporaryDirectory() as directory:

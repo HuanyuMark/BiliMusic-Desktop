@@ -1,0 +1,7 @@
+{
+  "kind": "internal",
+  "platforms": ["all"],
+  "summary": "修复 release 测试在 GitHub Actions 环境下的误报失败。",
+  "detail": "Actions 导出 GITHUB_ACTIONS=true，暂存上传与清理测试会进入工作流提交校验而失败；这两个测试显式隔离为工作流之外的场景，覆盖提交绑定的用例保持不变。",
+  "pr": 71
+}
