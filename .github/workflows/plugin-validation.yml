@@ -2,9 +2,9 @@ name: plugin-registry-validation
 on:
   workflow_dispatch:
   push:
-    paths: ['plugins/**', 'packages/plugin-*/**', 'package*.json', 'scripts/plugins/**', 'scripts/tests/test_plugin_*.mjs', 'src/services/applicationServiceRoutes.json', '.github/workflows/plugin-validation.yml']
+    paths: ['plugins/**', 'packages/plugin-*/**', 'package*.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'scripts/plugins/**', 'scripts/tests/test_plugin_*.mjs', 'src/services/applicationServiceRoutes.json', '.github/workflows/plugin-validation.yml']
   pull_request:
-    paths: ['plugins/**', 'packages/plugin-*/**', 'package*.json', 'scripts/plugins/**', 'scripts/tests/test_plugin_*.mjs', 'src/services/applicationServiceRoutes.json', '.github/workflows/plugin-validation.yml']
+    paths: ['plugins/**', 'packages/plugin-*/**', 'package*.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'scripts/plugins/**', 'scripts/tests/test_plugin_*.mjs', 'src/services/applicationServiceRoutes.json', '.github/workflows/plugin-validation.yml']
 permissions:
   contents: read
 jobs:
@@ -14,10 +14,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.25.1
+          run_install: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - run: node scripts/plugins/catalog.mjs validate
       - run: node --test scripts/tests/test_plugin_catalog.mjs scripts/tests/test_plugin_submission.mjs packages/plugin-sdk/sdk.test.mjs packages/plugin-tools/*.test.mjs

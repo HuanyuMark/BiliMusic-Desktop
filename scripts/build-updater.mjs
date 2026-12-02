@@ -18,6 +18,6 @@ if (process.platform === 'darwin') {
   const {version} = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
   config.push('--config', JSON.stringify({bundle: {macOS: {bundleVersion: mobileVersion(version).iosBundleVersion}}}))
 }
-const result = spawnSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['run', 'tauri', '--', command, ...config, '--bundles', bundles, ...args], {env, stdio: 'inherit', shell: process.platform === 'win32'})
+const result = spawnSync(process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm', ['run', 'tauri', command, ...config, '--bundles', bundles, ...args], {env, stdio: 'inherit', shell: process.platform === 'win32'})
 if (result.error) throw result.error
 process.exit(result.status ?? 1)

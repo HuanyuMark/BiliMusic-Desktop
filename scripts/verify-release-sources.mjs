@@ -15,7 +15,7 @@ async function readSource(name, url) {
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       return await response.json()
     } catch (error) {
-      if (attempt === 2) throw new Error(`${name}: ${error.message}`)
+      if (attempt === 2) throw new Error(`${name}: ${error.message}`, {cause: error})
       await new Promise(resolve => setTimeout(resolve, 1000))
     }
   }

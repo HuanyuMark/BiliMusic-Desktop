@@ -116,7 +116,7 @@ test('reopening the same cover/video view protects its source and ready frame fr
   const closeOldView = oldView.activate()
   const deferred = Promise.withResolvers()
   let url = 'cached',
-    readyFrame = 'cached'
+    readyFrame
   const commit = value => {
     url = value
     readyFrame = undefined

@@ -33,9 +33,13 @@ assert.equal(property('ro.product.cpu.abi'), 'arm64-v8a')
 assert.ok(Number(property('ro.build.version.sdk')) >= 26)
 const base = join(repository, 'artifacts/plugin-framework-optimization/acceptance-fixes')
 const nodeModules = process.env.BILIMUSIC_QA_NODE_MODULES ?? join(repository, 'node_modules')
-const lock = JSON.parse(await readFile(join(repository, 'package-lock.json'), 'utf8'))
+const lock = await readFile(join(repository, 'pnpm-lock.yaml'), 'utf8')
+const lockLines = lock.split(/\r?\n/)
+const cliEntry = lockLines.findIndex(line => line.trim() === "'@tauri-apps/cli':")
+const versionLine = cliEntry < 0 ? undefined : lockLines.slice(cliEntry + 1, cliEntry + 4).find(line => line.trimStart().startsWith('version: '))
+const lockedCli = versionLine?.trimStart().slice('version: '.length).trim()
 const cli = JSON.parse(await readFile(join(nodeModules, '@tauri-apps/cli/package.json'), 'utf8'))
-assert.equal(cli.version, lock.packages['node_modules/@tauri-apps/cli'].version, 'Install the project locked Tauri CLI')
+assert.equal(cli.version, lockedCli, 'Install the project locked Tauri CLI')
 await mkdir(base, {recursive: true})
 const run = await mkdtemp(join(base, 'android-emulator-'))
 console.log('Android emulator evidence: ' + run)
@@ -152,12 +156,14 @@ const env = {
 }
 const runTool = (program, args) =>
   new Promise((resolve, reject) => {
-    const child = spawn(program, args, {env, cwd: source, stdio: 'inherit'})
+    const shell = process.platform === 'win32' && /\.(bat|cmd)$/i.test(program)
+    const child = spawn(program, args, {env, cwd: source, stdio: 'inherit', shell})
     child.once('error', reject)
     child.once('exit', code => (code === 0 ? resolve() : reject(Error('Android tool exited with ' + code))))
   })
 const runNode = (...args) => runTool(process.execPath, args)
-const tauri = (...args) => runTool('npm', ['run', 'tauri', '--', 'android', ...args])
+const pnpm = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm'
+const tauri = (...args) => runTool(pnpm, ['run', 'tauri', 'android', ...args])
 const deadline = new AbortController()
 let reverse = false
 let installed = false

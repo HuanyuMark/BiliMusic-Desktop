@@ -1,7 +1,8 @@
 FROM node:22-alpine
 WORKDIR /site
-COPY package.json package-lock.json ./
-RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund && npm cache clean --force
+COPY package.json pnpm-lock.yaml ./
+RUN npm install --global pnpm@12.25.1 \
+ && pnpm install --frozen-lockfile --prod --ignore-scripts
 COPY server.mjs policy.mjs validation.mjs feedback-admin.mjs feedback-submission.mjs feedback-tracking.mjs releases.mjs releases.json downloads.mjs plugin-stats.mjs apk-downloads.mjs updater.mjs updater.json ./
 COPY public ./public
 COPY scripts ./scripts

@@ -12,10 +12,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.25.1
+          run_install: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm ci --ignore-scripts
+          cache: pnpm
+          cache-dependency-path: cloud-sync/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile --ignore-scripts
         working-directory: cloud-sync
-      - run: npm test
+      - run: pnpm test
         working-directory: cloud-sync

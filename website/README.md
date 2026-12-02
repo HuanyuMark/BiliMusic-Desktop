@@ -8,9 +8,9 @@ Node.js 20.9+（建议 22+）：
 
 ```sh
 cd website
-npm ci
-npm start
-npm test
+pnpm install --frozen-lockfile
+pnpm start
+pnpm test
 ```
 
 打开 `http://localhost:3180`。未设置数据库时可预览页面，应用内反馈接口返回服务暂不可用。

@@ -86,10 +86,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.25.1
+          run_install: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
+          cache: pnpm
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -113,7 +117,7 @@ jobs:
           key: release-${{ matrix.id }}
           cache-on-failure: true
       - uses: gradle/actions/setup-gradle@v4
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
       - name: Build Android installer
         run: python scripts/release_patch.py --build-target "$RELEASE_TARGET" --build "$BILIMUSIC_BUILD_NUMBER" --output patch
       - name: Generate dependency notices for every APK ABI

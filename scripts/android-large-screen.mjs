@@ -11,23 +11,26 @@ const selected = androidLargeScreenTarget(process.argv.slice(2))
 const workspace = join(root, 'artifacts/build/large-screen/source', selected.label)
 const cache = process.env.CARGO_TARGET_DIR ? resolve(root, process.env.CARGO_TARGET_DIR) : join(root, 'artifacts/build/large-screen/cargo')
 const env = {...process.env, CARGO_TARGET_DIR: cache}
+const isWindows = process.platform === 'win32'
+const pnpm = isWindows ? 'pnpm.cmd' : 'pnpm'
 const excluded = new Set(['.git', '.env', 'node_modules', 'target', 'gen', 'build', '.gradle', '.build', '.swiftpm', '.tauri', '.android-icons', '.ios-icons', '.DS_Store'])
 function run(command, args) {
-  const result = spawnSync(command, args, {cwd: workspace, env, stdio: 'inherit'})
+  const shell = isWindows && /\.(bat|cmd)$/i.test(command)
+  const result = spawnSync(command, args, {cwd: workspace, env, stdio: 'inherit', shell})
   if (result.error) throw result.error
   if (result.status !== 0) throw Error(`Build command failed (${result.status}): ${command}`)
 }
 await rm(workspace, {recursive: true, force: true})
 await mkdir(workspace, {recursive: true})
-for (const name of ['package.json', 'package-lock.json', 'tsconfig.json', 'vite.config.ts', 'index.html', 'large-screen.html', 'src', 'src-tauri', 'native', 'public', 'assets', 'scripts', 'packages/plugin-sdk']) {
+for (const name of ['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'tsconfig.json', 'vite.config.ts', 'index.html', 'large-screen.html', 'src', 'src-tauri', 'native', 'public', 'assets', 'scripts', 'packages/plugin-sdk']) {
   await cp(join(root, name), join(workspace, name), {recursive: true, filter: path => !excluded.has(basename(path)) && !basename(path).startsWith('.env.')})
 }
 await symlink(join(root, 'node_modules'), join(workspace, 'node_modules'), 'dir')
 run('node', ['scripts/mobile-version.mjs', 'large-screen'])
 // Each Gradle ABI task starts Tauri with the platform configuration.
 await cp(join(workspace, 'src-tauri/tauri.large-screen.conf.json'), join(workspace, 'src-tauri/tauri.android.conf.json'))
-run('npm', ['run', 'tauri', '--', 'icon', 'assets/android/icon.json', '--output', 'src-tauri/.android-icons'])
-run('npm', ['run', 'tauri', '--', 'android', 'init', '--ci', '--skip-targets-install'])
+run(pnpm, ['run', 'tauri', 'icon', 'assets/android/icon.json', '--output', 'src-tauri/.android-icons'])
+run(pnpm, ['run', 'tauri', 'android', 'init', '--ci', '--skip-targets-install'])
 run('node', ['scripts/android-prepare.mjs', '--large-screen'])
 const debug = selected.args.includes('--debug') || selected.args.includes('-d')
 // Tauri's build script writes Kotlin into the generated project. A cached
@@ -35,7 +38,7 @@ const debug = selected.args.includes('--debug') || selected.args.includes('-d')
 for (const rust of selected.rust) {
   run('cargo', ['clean', '--manifest-path', 'src-tauri/Cargo.toml', '-p', 'tauri', '--target', rust, ...(debug ? [] : ['--release'])])
 }
-run('npm', ['run', 'tauri', '--', 'android', 'build', '--apk', '--target', ...selected.targets, ...selected.args])
+run(pnpm, ['run', 'tauri', 'android', 'build', '--apk', '--target', ...selected.targets, ...selected.args])
 const {edition, platform, target: browserTarget, files} = await verifyFrontendBuild(join(workspace, 'dist-large-screen'), 'large-screen', 'chrome66', 'android')
 console.log(`${edition} · ${platform} · ${browserTarget} · ${Object.keys(files).length} assets verified`)
 const {version} = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))

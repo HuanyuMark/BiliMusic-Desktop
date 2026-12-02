@@ -19,25 +19,29 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.25.1
+          run_install: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
+          cache: pnpm
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run format:check
-      - run: npm run security
-      - run: npm run audit:deps
-      - run: npm run cpd
-      - run: npm test
-      - run: npm run build
-      - run: npm run build:large-screen
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run lint
+      - run: pnpm run format:check
+      - run: pnpm run security
+      - run: pnpm run audit:deps
+      - run: pnpm run cpd
+      - run: pnpm test
+      - run: pnpm run build
+      - run: pnpm run build:large-screen
       - run: node scripts/verify-frontend-build.mjs dist standard safari13
       - run: node scripts/verify-frontend-build.mjs dist-large-screen large-screen chrome66
       - uses: actions/upload-artifact@v4
@@ -48,12 +52,12 @@ jobs:
             dist-large-screen/frontend-build.json
           if-no-files-found: error
       - run: cargo fmt --check --manifest-path src-tauri/Cargo.toml
-      - run: npm run check:rust:lint
-      - run: npm run test:rust
+      - run: pnpm run check:rust:lint
+      - run: pnpm run test:rust
       - uses: taiki-e/install-action@v2
         with:
           tool: cargo-deny
-      - run: npm run check:rust:deps
+      - run: pnpm run check:rust:deps
   desktop:
     needs: checks
     strategy:
@@ -73,19 +77,23 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.25.1
+          run_install: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
+          cache: pnpm
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
-      - run: npm ci
+      - run: pnpm install --frozen-lockfile
       - name: Build desktop preview installer
-        run: npm run tauri build -- --bundles ${{ matrix.bundle }}
+        run: pnpm run tauri build --bundles ${{ matrix.bundle }}
       - name: Verify the packaged frontend target
         run: node scripts/verify-frontend-build.mjs dist standard ${{ runner.os == 'Windows' && 'chrome105' || 'safari13' }}
       - name: Verify packaged macOS signature

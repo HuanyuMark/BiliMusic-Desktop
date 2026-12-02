@@ -10,43 +10,43 @@ cd BiliMusic-Desktop
 ## 本地开发与验证
 
 
-需要 Node.js 22+、Rust stable，以及对应平台的 Tauri 原生构建环境。
+需要 Node.js 22.13+、pnpm 12（版本由 `packageManager` 固定）、Rust stable，以及对应平台的 Tauri 原生构建环境。
 
 ```bash
-npm ci
-npm run tauri dev
+pnpm install --frozen-lockfile
+pnpm run tauri dev
 ```
 
-`npm run dev` 仅提供浏览器界面预览。平台请求、数据库、下载与登录需要通过原生窗口运行。
+`pnpm run dev` 仅提供浏览器界面预览。平台请求、数据库、下载与登录需要通过原生窗口运行。
 
 插件声明、独立预览工具和签名安装测试见 [插件开发](PLUGINS.md)。
 
 ```bash
-npm run test
-npm run build
-npm run lint
-npm run format:check
-npm run security
-npm run audit:deps
-npm run cpd
-npm run ohos:lint
-npm run test:rust
+pnpm run test
+pnpm run build
+pnpm run lint
+pnpm run format:check
+pnpm run security
+pnpm run audit:deps
+pnpm run cpd
+pnpm run ohos:lint
+pnpm run test:rust
 cargo fmt --check --manifest-path src-tauri/Cargo.toml
-npm run check:rust:lint
-npm run check:rust:deps
+pnpm run check:rust:lint
+pnpm run check:rust:deps
 ```
 
-`npm run lint` 运行 ESLint 的各插件推荐预设（含类型感知规则、SonarJS 和无障碍规则）；
-`npm run format:check` 用 oxfmt 校验格式，`npm run format` 就地重写。两者都不做“只挑几条规则”
+`pnpm run lint` 运行 ESLint 的各插件推荐预设（含类型感知规则、SonarJS 和无障碍规则）；
+`pnpm run format:check` 用 oxfmt 校验格式，`pnpm run format` 就地重写。两者都不做“只挑几条规则”
 的裁剪，新增告警应先修代码；结构性规则（认知复杂度、嵌套三元表达式、React Compiler 规则）
 目前保持在 warning，后续单独收敛。
 
-`npm run audit:deps` 要求 npm 依赖没有 high 及以上的漏洞；`npm run check:rust:deps` 用
+`pnpm run audit:deps` 要求 pnpm 依赖没有 high 及以上的漏洞；`pnpm run check:rust:deps` 用
 `src-tauri/deny.toml` 检查 RustSec 公告、许可证、来源与通配符依赖。
-`npm run check:rust:lint` 以 `-D warnings` 运行 clippy，CI 与本地使用同一门槛。
+`pnpm run check:rust:lint` 以 `-D warnings` 运行 clippy，CI 与本地使用同一门槛。
 本机 npm 镜像若不实现 audit 接口，需加 `--registry=https://registry.npmjs.org`。
 
-`npm run security` 是依赖扫描之外的安全门槛：
+`pnpm run security` 是依赖扫描之外的安全门槛：
 
 - ESLint 引入 `eslint-plugin-security` 与 `eslint-plugin-no-unsanitized`，拦截
   `dangerouslySetInnerHTML`、`innerHTML` 赋值、`insertAdjacentHTML`、`eval` 和
@@ -60,10 +60,10 @@ npm run check:rust:deps
 - `secretlint` 用推荐规则扫描工作区里的凭据；`.env.example` 的占位符和测试夹具用
   `secretlint-disable-next-line` 标注，不要整文件忽略。
 - GitHub 上另有 `security.yml`（CodeQL `security-extended`）。
-  npm 和 Rust 依赖漏洞分别由 `npm audit` 和 `cargo deny` 检查。
+  pnpm 和 Rust 依赖漏洞分别由 `pnpm audit` 和 `cargo deny` 检查。
   Secretlint 与策略审计仍在 `build.yml` 和 `android.yml` 里跑，本地与 CI 的命令一致。
 
-`npm run cpd` 用 jscpd 按 `.jscpd.json` 检查 TS/JS/CSS/Rust/Kotlin/Swift 的重复代码，
+`pnpm run cpd` 用 jscpd 按 `.jscpd.json` 检查 TS/JS/CSS/Rust/Kotlin/Swift 的重复代码，
 只报告克隆位置，重复率超过 5% 才返回非零。默认设置（`min-lines 10`）当前基线是
 53 个克隆 / 0.56%（按行）；加 `--min-lines 5` 可以看到 1.3% 左右的细碎片段（主要是
 Rust 提供商样板）。重构按模块单独进行，不要求为了通过检查而拆散可读代码。
@@ -77,12 +77,12 @@ SwiftLint 使用默认规则集，只为 `PlayerPlugin.swift` 这个单一插件
 Android 原生插件的 Kotlin 代码用 ktlint 官方规则检查，在生成工程后运行：
 
 ```bash
-npm run android:init
+pnpm run android:init
 cd src-tauri/gen/android
 ./gradlew :tauri-plugin-android-player:ktlintCheck
 ```
 
-Android 的安全 lint 用 `npm run android:lint`，它同时分析 app 与播放器插件，并要求本次运行
+Android 的安全 lint 用 `pnpm run android:lint`，它同时分析 app 与播放器插件，并要求本次运行
 产生新的报告；生成的 app 模块自带 `GestureBackNavigation`、`local.properties` 等与安全无关的
 error，所以不沿用 Gradle 的“任何 error 都失败”，只让导出的组件、`UnsafeIntentLaunch`、
 JavaScript 接口、SSL/TLS 校验等安全项阻塞。`SetJavaScriptEnabled` 出现在登录 WebView 中，
@@ -91,7 +91,7 @@ JavaScript 接口、SSL/TLS 校验等安全项阻塞。`SetJavaScriptEnabled` �
 HarmonyOS 的 ArkTS 代码用 DevEco Studio 自带的 Code Linter 检查（不需要先构建 HAP）：
 
 ```bash
-npm run ohos:lint
+pnpm run ohos:lint
 ```
 
 脚本会把 `native/ohos-player/ohos`、`platforms/ohos/EntryAbility.ets` 和共享的
@@ -100,21 +100,21 @@ npm run ohos:lint
 `D:/OHOS/DevEco Studio`、`/Applications/DevEco-Studio.app/Contents` 或 `DEVECO_HOME`
 查找；没有 DevEco Studio 时打印提示并跳过。
 
-联网提供商测试默认跳过，可用 `npm run test:rust -- -- --ignored` 单独执行。它们受平台风控与服务可用性影响，不作为普通 CI 的通过条件。
+联网提供商测试默认跳过，可用 `pnpm run test:rust -- --ignored` 单独执行。它们受平台风控与服务可用性影响，不作为普通 CI 的通过条件。
 
 ## 打包
 
 ```bash
 # 在 macOS 上
-npm run tauri build -- --bundles dmg
+pnpm run tauri build --bundles dmg
 # 在 Windows 上
-npm run tauri build -- --bundles nsis
+pnpm run tauri build --bundles nsis
 # 在配置好 Android SDK、NDK 和签名的环境中
-npm run android:init
-npm run android:build
+pnpm run android:init
+pnpm run android:build
 # 在安装 Xcode 的 macOS 上
-npm run ios:init
-npm run ios:build
+pnpm run ios:init
+pnpm run ios:build
 ```
 
 桌面安装包输出到 `src-tauri/target/release/bundle/`，APK 输出到 `src-tauri/gen/android/app/build/outputs/apk/`，未签名 IPA 输出到 `src-tauri/target/ios-unsigned/`。仓库的 GitHub Actions 提供四端构建任务，公开 Android APK 使用固定签名以支持覆盖更新。
@@ -149,13 +149,13 @@ macOS 使用完整应用包的 ad-hoc 临时签名，并从最终 DMG 验证签�
 
 鸿蒙使用社区 Tauri OHOS 实验分支，官网提供未签名测试包。固定依赖见 `platforms/ohos/toolchain-pins.json` 和专用 `Cargo.lock`；鸿蒙原生运行时有独立的锁文件和构建命令。构建脚本从主 Cargo 清单提取公共依赖，在忽略的 `artifacts/ohos` 中生成配置并链接共享源文件，不维护前端或业务逻辑副本。社区运行时来自 [tauri-harmony 固定版本](https://github.com/LeenHawk/tauri-harmony)，各组件保留上游 MIT／Apache-2.0 等许可证；SDK 需自行安装和同意华为协议，不包含在源码中。
 
-macOS ARM 环境需要 DevEco Studio、Rust、Python 3.12+ 以及 `npm ci`。默认 SDK 位于 `/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony`；其他安装位置可用 `DEVECO_HOME`（Studio 的 `Contents` 目录）和 `OHOS_HOME` 指定。
+macOS ARM 环境需要 DevEco Studio、Rust、Python 3.12+ 以及 `pnpm install --frozen-lockfile`。默认 SDK 位于 `/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony`；其他安装位置可用 `DEVECO_HOME`（Studio 的 `Contents` 目录）和 `OHOS_HOME` 指定。
 
 ```sh
-npm run ohos:tools    # 安装到项目内，不替换系统 Tauri CLI
-npm run ohos:init     # 创建 DevEco 工程和原生适配入口
-npm run ohos:check    # 共享 Rust 后端交叉编译检查
-npm run ohos:build    # 共用前端构建 + ARM64 HAP
+pnpm run ohos:tools    # 安装到项目内，不替换系统 Tauri CLI
+pnpm run ohos:init     # 创建 DevEco 工程和原生适配入口
+pnpm run ohos:check    # 共享 Rust 后端交叉编译检查
+pnpm run ohos:build    # 共用前端构建 + ARM64 HAP
 ```
 
 生成工程位于 `artifacts/ohos/workspace/src-tauri/gen/ohos`，HAP 位于其 `entry/build/default/outputs/default`。首次生成的是未签名包，本机官方模拟器可直接安装；真机需在 DevEco 中打开生成工程配置调试签名，脚本会保留有效的签名配置。维护者修改公共 Rust 依赖时，用 `node scripts/ohos.mjs update-lock` 更新专用锁文件，并检查四端回归与鸿蒙构建。模拟器可验证基本功能，后台调度、锁屏、蓝牙和音频焦点仍需真机验收。
@@ -217,7 +217,7 @@ npm run ohos:build    # 共用前端构建 + ARM64 HAP
 - WebDAV 请求必须经过共享逐请求准入，包含平台系统上传、目录创建、清理和失败重试。不得在页面、手动入口或清理循环绕过账号冷却；调速与冷却状态以服务登录主体为边界，不能随 B 站账号或目录切换清零。
 - 目录缓存限定单轮观察；跨额度窗口只恢复未完成、基准相同的发现前缀，完整发现后立即清除。优化扫描次数不能跳过已确认水位、分叉或缺失依赖校验。
 
-统一 Rust 入口 `npm run test:rust` 使用测试专用 Tauri 配置；生产打包仍使用平台生产配置。大屏前端检查使用 `npm run build:large-screen`，鸿蒙 Rust 检查使用 `npm run ohos:check`。
+统一 Rust 入口 `pnpm run test:rust` 使用测试专用 Tauri 配置；生产打包仍使用平台生产配置。大屏前端检查使用 `pnpm run build:large-screen`，鸿蒙 Rust 检查使用 `pnpm run ohos:check`。
 
 前端生产构建在输出目录生成 `frontend-build.json`，记录版型、构建平台、Vite 实际转译目标及输出文件的 SHA-256。共用桌面产物的打包流程校验下载的前端文件，并将其前端目标与各自的原生目标一并归档。
 
@@ -241,7 +241,7 @@ npm run ohos:build    # 共用前端构建 + ARM64 HAP
 - 组件修饰样式在 `src/styles/components`，`editor-polish.css` 仅声明导入顺序。移动规则要对照固定资料的前后截图和计算样式；浏览器预览应加载与产品入口相同的基础样式。
 - 坚果云不按假定设备数分配固定请求上限。共享准入负责平滑发送和服务端反馈退避；扫描复用、合批、空闲退避负责降低日常次数。测试中注入的预算只用于故障模拟。
 
-本轮原生检查可复用 `npm run android:local -- test`、`npm run ohos:check`；iOS 插件可使用 Xcode SDK 对 `native/ios-player/ios` 执行 Swift Package 编译。鸿蒙 ArkTS 在 `ohos:prepare` 生成工程后，使用 DevEco 环境执行 `hvigorw --mode module -p product=default -p module=entry@default -p buildMode=debug default@CompileArkTS`；该命令只编译，不生成安装包。环境相关 Rust 忽略项共 22 项：19 项需要联网／专用服务，另外 3 项分别需要可丢弃数据库、FFmpeg、解码基准素材；不得当作通过或直接对用户资料执行。
+本轮原生检查可复用 `pnpm run android:local test`、`pnpm run ohos:check`；iOS 插件可使用 Xcode SDK 对 `native/ios-player/ios` 执行 Swift Package 编译。鸿蒙 ArkTS 在 `ohos:prepare` 生成工程后，使用 DevEco 环境执行 `hvigorw --mode module -p product=default -p module=entry@default -p buildMode=debug default@CompileArkTS`；该命令只编译，不生成安装包。环境相关 Rust 忽略项共 22 项：19 项需要联网／专用服务，另外 3 项分别需要可丢弃数据库、FFmpeg、解码基准素材；不得当作通过或直接对用户资料执行。
 
 ### 歌词与系统媒体信息
 

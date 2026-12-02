@@ -80,7 +80,7 @@ async function worker() {
         console.log(JSON.stringify({downloadVerified: platform.file, channel: channel.id}))
         break
       } catch (error) {
-        if (attempt === 2) throw new Error(`Public download verification failed: ${platform.id}/${channel.id}: ${error.message}`)
+        if (attempt === 2) throw new Error(`Public download verification failed: ${platform.id}/${channel.id}: ${error.message}`, {cause: error})
         await new Promise(resolve => setTimeout(resolve, 2000))
       }
     }

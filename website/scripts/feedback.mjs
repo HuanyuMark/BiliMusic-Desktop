@@ -6,7 +6,7 @@ try {
   const [command, id, status] = process.argv.slice(2)
   if (command === 'status') {
     if (!/^[0-9a-f-]{36}$/.test(id || '') || !feedbackStatuses.includes(status)) {
-      throw new Error('Usage: npm run feedback -- status <id> new|in_progress|resolved|closed')
+      throw new Error('Usage: pnpm run feedback status <id> new|in_progress|resolved|closed')
     }
     // eslint-disable-next-line sonarjs/sql-queries -- parameterized query; only a constant SQL fragment is interpolated
     const {rows} = await pool.query(

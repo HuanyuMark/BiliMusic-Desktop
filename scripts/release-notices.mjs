@@ -2,7 +2,7 @@ import {readFile, readdir, writeFile, mkdir} from 'node:fs/promises'
 import {dirname, resolve} from 'node:path'
 import {execFileSync} from 'node:child_process'
 
-// Run from the repository root after npm ci. No credentials or local source paths are exported.
+// Run from the repository root after `pnpm install`. No credentials or local source paths are exported.
 const [target, output = 'THIRD_PARTY_LICENSES.json', manifest = 'src-tauri/Cargo.toml'] = process.argv.slice(2)
 if (!target) throw new Error('Usage: node scripts/release-notices.mjs <rust-target> [output.json]')
 async function texts(directory) {
@@ -31,16 +31,27 @@ packages.push({
   licenseFiles: [{name: 'qrc-codec-MIT.txt', content: await readFile('licenses/qrc-codec-MIT.txt', 'utf8')}]
 })
 for (const item of cargoPackages.values()) packages.push({name: item.name, version: item.version, ecosystem: 'cargo', license: item.license || 'NOASSERTION', repository: item.repository, licenseFiles: await texts(dirname(item.manifest_path))})
-const lock = JSON.parse(await readFile('package-lock.json', 'utf8'))
-for (const [path, item] of Object.entries(lock.packages)) {
-  if (!path) continue
-  let installed
-  try {
-    installed = JSON.parse(await readFile(resolve(path, 'package.json'), 'utf8'))
-  } catch {
-    /* Platform-specific optional package not installed. */
+const windows = process.platform === 'win32'
+const pnpm = windows ? process.env.ComSpec || 'cmd.exe' : 'pnpm'
+const pnpmArgs = windows ? ['/d', '/c', 'pnpm.cmd', 'licenses', 'list', '--json'] : ['licenses', 'list', '--json']
+const licenses = JSON.parse(execFileSync(pnpm, pnpmArgs, {encoding: 'utf8', maxBuffer: 64 * 1024 * 1024}))
+const seen = new Set()
+for (const [license, items] of Object.entries(licenses)) {
+  for (const item of items) {
+    for (const [index, version] of item.versions.entries()) {
+      const key = `${item.name}@${version}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      const path = item.paths?.[index] ?? item.paths?.[0]
+      let installed
+      try {
+        installed = JSON.parse(await readFile(resolve(path, 'package.json'), 'utf8'))
+      } catch {
+        /* Optional packages can be absent from this install. */
+      }
+      packages.push({name: item.name, version, ecosystem: 'npm', license: installed?.license || item.license || license || 'NOASSERTION', licenseFiles: installed ? await texts(path) : []})
+    }
   }
-  packages.push({name: installed?.name || path.split('node_modules/').at(-1), version: item.version, ecosystem: 'npm', license: installed?.license || item.license || 'NOASSERTION', licenseFiles: installed ? await texts(path) : []})
 }
 await mkdir(dirname(resolve(output)), {recursive: true})
 await writeFile(output, JSON.stringify({project: 'BiliMusic', version: JSON.parse(await readFile('package.json')).version, target, sourceCommit: execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(), generatedAt: new Date().toISOString(), packages}, null, 2))

@@ -335,7 +335,7 @@ def main():
         prepare_hap()
     elif args.action == 'build':
         prepare_hap()
-        run(['npm', 'run', 'build', '--', '--outDir', BASE / 'frontend'], cwd=ROOT, env={**os.environ, 'VITE_BILIMUSIC_PLATFORM': 'ohos'})
+        run(['pnpm', 'run', 'build', '--outDir', BASE / 'frontend'], cwd=ROOT, env={**os.environ, 'VITE_BILIMUSIC_PLATFORM': 'ohos'})
         run(['cargo', 'tauri', 'ohos', 'build', '--ci', '--target', args.target, '--', '--locked'], cwd=APP, env=env)
         verify_hap(args.target)
 

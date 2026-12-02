@@ -46,7 +46,7 @@
 在目标系统上准备项目依赖、Rust 工具链和原生桌面运行库。运行以下命令。Windows 需要桌面会话与 WebView2。Linux 可在桌面会话中运行，或使用 `dbus-run-session -- xvfb-run -a node scripts/plugins/native-acceptance/runner.mjs`。
 
 ```sh
-npm ci
+pnpm install --frozen-lockfile
 node scripts/plugins/native-acceptance/runner.mjs
 ```
 
