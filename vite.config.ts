@@ -118,7 +118,25 @@ export default defineConfig(({mode}) => {
       // Many car head units have a vendor-pinned Android WebView.
       target: mode === 'large-screen' ? 'chrome66' : tauriPlatform === 'android' ? 'chrome91' : tauriPlatform === 'windows' ? 'chrome105' : 'safari13',
       minify: !process.env.TAURI_ENV_DEBUG,
-      sourcemap: Boolean(process.env.TAURI_ENV_DEBUG)
+      sourcemap: Boolean(process.env.TAURI_ENV_DEBUG),
+      // The entry chunk is application code: the window loads every view, and
+      // route-level lazy loading is not something this change introduces. Keep
+      // a threshold just above it so a regression still warns.
+      chunkSizeWarningLimit: 1024,
+      // The app ships as a single window, so Rolldown's automatic splitting has
+      // nothing to split and the entry used to carry every dependency. Separate
+      // chunks keep the initial bundle parseable for the pinned car WebView and
+      // let an unchanged vendor chunk survive an app-only rebuild.
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 2},
+              {name: 'vendor', test: /node_modules[\\/]/, priority: 1, maxSize: 400 * 1024}
+            ]
+          }
+        }
+      }
     }
   }
 })
