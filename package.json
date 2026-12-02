@@ -90,6 +90,8 @@
     "jscpd": "^5.4.3",
     "oxfmt": "^0.80.0",
     "parse5": "^7.3.0",
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0",
     "secretlint": "^14.1.0",
     "tsgo": "npm:typescript@7.0.2",
     "typescript": "catalog:",
