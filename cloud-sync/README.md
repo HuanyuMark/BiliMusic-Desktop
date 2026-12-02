@@ -3,9 +3,9 @@
 Independent Node 22/PostgreSQL service; website and anonymous feedback stay separate.
 
 ```
-npm ci
-npm test
-DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DATABASE npm start
+pnpm install --frozen-lockfile
+pnpm test
+DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DATABASE pnpm start
 ```
 
 `HOST` defaults to loopback, `PORT` to 3181. Run behind HTTPS. Only enable `TRUST_PROXY=true` with a trusted local reverse proxy and no public direct port. No broad CORS is enabled; native clients perform requests in Rust.

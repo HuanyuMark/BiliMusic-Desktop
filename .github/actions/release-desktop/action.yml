@@ -26,11 +26,15 @@ inputs:
 runs:
   using: composite
   steps:
+    - uses: pnpm/action-setup@v4
+      with:
+        version: 12.25.1
+        run_install: false
     - uses: actions/setup-node@v4
       with:
         node-version: 22
         architecture: ${{ inputs.arch }}
-        cache: npm
+        cache: pnpm
     - uses: dtolnay/rust-toolchain@stable
       with:
         targets: ${{ inputs.target }}
@@ -45,7 +49,7 @@ runs:
       run: |
         sudo apt-get update
         sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev librsvg2-dev libayatana-appindicator3-dev libdbus-1-dev libasound2-dev patchelf xdg-utils
-    - run: npm ci
+    - run: pnpm install --frozen-lockfile
       shell: bash
     - uses: actions/download-artifact@v4
       if: inputs.shared_frontend == 'true'
@@ -55,7 +59,7 @@ runs:
     - name: Build the shared frontend
       if: inputs.shared_frontend != 'true'
       shell: bash
-      run: npm run build
+      run: pnpm run build
     - name: Prepare verified NSIS toolchain through GitHub API
       if: runner.os == 'Windows'
       shell: pwsh
@@ -109,9 +113,9 @@ runs:
               echo 'The release requires a Tauri updater signing key.'
               exit 1
             fi
-            npm run build:updater -- --ci --target ${{ inputs.target }} --config ci-bundle-config.json && exit 0
+            pnpm run build:updater --ci --target ${{ inputs.target }} --config ci-bundle-config.json && exit 0
           else
-            npm run tauri -- build --ci --target ${{ inputs.target }} --bundles ${{ inputs.bundle }} --config ci-bundle-config.json && exit 0
+            pnpm run tauri build --ci --target ${{ inputs.target }} --bundles ${{ inputs.bundle }} --config ci-bundle-config.json && exit 0
           fi
           if [ "$attempt" = 2 ]; then exit 1; fi
           sleep 5

@@ -26,7 +26,7 @@ ${publishHelp}`
 
 export function desktopDevelopmentCommands(env) {
   const entries = Object.entries(env)
-  const launch = 'npm run tauri -- dev'
+  const launch = 'pnpm run tauri dev'
   const sh = entries.map(([name, value]) => name + "='" + value.replaceAll("'", "'\\''") + "'")
   const powershell = entries.map(([name, value]) => '$env:' + name + " = '" + value.replaceAll("'", "''") + "'")
   return {

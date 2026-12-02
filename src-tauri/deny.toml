@@ -2,7 +2,7 @@
 #
 # Run from the repository root:
 #   cargo deny --manifest-path src-tauri/Cargo.toml check
-# The same command is wired into CI and `npm run check:rust:deps`.
+# The same command is wired into CI and `pnpm run check:rust:deps`.
 #
 # The license allow list mirrors the licenses already present in the
 # dependency graph (see THIRD_PARTY_NOTICES.md). Adding a dependency under a

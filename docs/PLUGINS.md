@@ -59,7 +59,7 @@ node scripts/plugins/catalog.mjs verify-desktop-v4 --url https://raw.giteeuserco
 
 ### 90 天续签
 
-维护者在配置了官网 SSH、Gitee Git 权限及 v4 本地签名材料的机器上运行 `npm run plugins:renew`。在线密钥授权默认有效 365 天。目录默认签发 90 天，剩余 30 天进入续签窗口，常规续签至少间隔 7 天。目录到期不得晚于在线密钥授权，签发窗口不足时先续发授权或轮换密钥。
+维护者在配置了官网 SSH、Gitee Git 权限及 v4 本地签名材料的机器上运行 `pnpm run plugins:renew`。在线密钥授权默认有效 365 天。目录默认签发 90 天，剩余 30 天进入续签窗口，常规续签至少间隔 7 天。目录到期不得晚于在线密钥授权，签发窗口不足时先续发授权或轮换密钥。
 
 本机命令优先使用 `PLUGIN_WEBSITE_SSH` 和 `PLUGIN_WEBSITE_ROOT`。缺少的值从 `~/.config/BiliMusic/plugin-signing/deploy.json` 读取，文件权限设为 `0600`。
 
@@ -76,7 +76,7 @@ node scripts/plugins/catalog.mjs verify-desktop-v4 --url https://raw.giteeuserco
 在配置了官网 SSH、Gitee Git 权限及本机 v4 签名材料的机器上运行以下命令。工具将指定的已发布版本写入撤回集合，重签有效期 90 天的 v4 目录，并按续签流程更新和复验双源。
 
 ```sh
-npm run plugins:revoke -- --id <插件ID> --version <已发布版本>
+pnpm run plugins:revoke --id <插件ID> --version <已发布版本>
 ```
 
 撤回记录随目录累积，后续从收录仓完整构建时也要保留上一版签名目录的撤回记录。修复后使用新版本重新投稿。回环测试覆盖撤回、镜像同步和验签。

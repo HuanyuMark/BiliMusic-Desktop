@@ -1,0 +1,21 @@
+catalog:
+  typescript: 5.9.2
+
+# Worktrees link node_modules from the main checkout; an automatic install
+# would write through that link. CI installs explicitly before running scripts.
+verifyDepsBeforeRun: false
+
+allowBuilds:
+  core-js: true
+  esbuild: true
+
+overrides:
+  eslint-plugin-sonarjs>typescript: "catalog:"
+
+# These plugins do not declare ESLint 10 yet, but the rules this project
+# enables run on it (lint is part of CI). Drop each entry once upstream
+# widens its peer range.
+peerDependencyRules:
+  allowedVersions:
+    eslint-plugin-react>eslint: "10"
+    eslint-plugin-jsx-a11y>eslint: "10"

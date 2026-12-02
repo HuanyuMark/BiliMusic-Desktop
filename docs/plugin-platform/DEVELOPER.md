@@ -66,4 +66,4 @@ export function activate(sdk) {
 - 用 SDK 模拟器复现网络返回和确定性数据。账号或设备依赖用实际宿主验证。提交截图时使用示例资料，日志中保留错误码和阶段。
 - 更新时递增插件版本，在源码仓库发布 GitHub Release 并上传 `.bmplugin`。运行 `npx @bilimusic/plugin-tools publish ./my-plugin --release-url <资产HTTPS地址>` 发起元数据 PR。若配置了 GitHub `origin`，工具也可从同版本的 Release 查找资产。
 - 可在项目根目录放置投稿用的 `plugin.json`，填写名称、描述、分类、关键词和该版本的 `changelog`。用 `--author-name`、`--repository`、`--support-url` 补充归属。用 `--dry-run` 离线查看文件和 PR 摘要，加 `--registry-dir <本机收录仓路径>` 可预览与既有记录合并后的结果。
-- 在 PR 补充源码提交号、依赖锁、权限用途与已验证的平台。收录仓 CI 比对权限和归属变化，将首次上架或扩权提交交给维护者复核。通过审核的插件由维护者签入 v4，并同步官网和 Gitee。紧急撤回由维护者运行 `npm run plugins:revoke -- --id <插件ID> --version <版本>`。 [投稿仓库](https://github.com/licpp/BiliMusic-Plugins) · [签发与撤回](../PLUGINS.md#维护与发布)
+- 在 PR 补充源码提交号、依赖锁、权限用途与已验证的平台。收录仓 CI 比对权限和归属变化，将首次上架或扩权提交交给维护者复核。通过审核的插件由维护者签入 v4，并同步官网和 Gitee。紧急撤回由维护者运行 `pnpm run plugins:revoke --id <插件ID> --version <版本>`。 [投稿仓库](https://github.com/licpp/BiliMusic-Plugins) · [签发与撤回](../PLUGINS.md#维护与发布)

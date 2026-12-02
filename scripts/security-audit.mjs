@@ -1,8 +1,8 @@
 // Static policy guard for the things dependency scanners cannot see: the
 // Tauri content-security policy and capabilities, injection sinks in the
 // renderer, the Rust `unsafe` surface, workflow permissions and the updater
-// key. Dependency advisories stay with `npm audit` and `cargo deny`; leaked
-// credentials are covered by `npm run security:secrets`.
+// key. Dependency advisories stay with `pnpm audit` and `cargo deny`; leaked
+// credentials are covered by `pnpm run security:secrets`.
 //
 //   node scripts/security-audit.mjs [--root=<dir>] [--json]
 //
@@ -228,7 +228,7 @@ function trackedIpv4Candidates(root) {
     return execFileSync('git', ['grep', '-IlzE', ipv4Candidate, '--'], {cwd: root, encoding: 'utf8'}).split('\0').filter(Boolean)
   } catch (error) {
     if (error.status === 1) return []
-    throw new Error('Unable to scan tracked files for public IPv4 addresses')
+    throw new Error('Unable to scan tracked files for public IPv4 addresses', {cause: error})
   }
 }
 

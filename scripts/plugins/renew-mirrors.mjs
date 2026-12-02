@@ -202,7 +202,7 @@ export async function resolveWebsiteDeployment({env = process.env, local = false
         throw new Error('Invalid deployment file')
       }
     } catch (error) {
-      if (error.code !== 'ENOENT') throw new Error('Cannot read deployment settings. Check deploy.json format and set its permissions to 0600.')
+      if (error.code !== 'ENOENT') throw new Error('Cannot read deployment settings. Check deploy.json format and set its permissions to 0600.', {cause: error})
     }
   }
   const websiteRoot = root || config.websiteRoot?.trim()

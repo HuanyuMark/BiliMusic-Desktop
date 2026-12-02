@@ -1,3 +1,4 @@
+import {createRequire} from 'node:module'
 import js from '@eslint/js'
 import jsxA11y from 'eslint-plugin-jsx-a11y'
 import noUnsanitized from 'eslint-plugin-no-unsanitized'
@@ -9,6 +10,11 @@ import security from 'eslint-plugin-security'
 import sonarjs from 'eslint-plugin-sonarjs'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
+
+const require = createRequire(import.meta.url)
+// `react.version: 'detect'` calls a context API that ESLint 10 removed; use
+// the installed package version instead.
+const reactVersion = require('react/package.json').version
 
 // Formatting is owned by oxfmt (`.oxfmtrc.json`), so no stylistic rules are
 // enabled here. Everything else follows the plugins' recommended presets;
@@ -55,7 +61,7 @@ export default tseslint.config(
       security,
       sonarjs
     },
-    settings: {react: {version: 'detect'}},
+    settings: {react: {version: reactVersion}},
     rules: {
       ...jsxA11y.flatConfigs.recommended.rules,
       ...promise.configs['flat/recommended'].rules,

@@ -35,8 +35,8 @@ DESKTOP = ('windows', 'windows-arm64', 'linux-x64', 'linux-arm64', 'mac-intel')
 
 
 def run(*args, env=None):
-    if sys.platform == 'win32' and args[0] == 'npm':
-        args = ('cmd.exe', '/d', '/c', 'npm.cmd', *args[1:])
+    if sys.platform == 'win32' and args[0] == 'pnpm':
+        args = ('cmd.exe', '/d', '/c', 'pnpm.cmd', *args[1:])
     subprocess.run(args, cwd=ROOT, env=env, check=True)
 
 
@@ -113,19 +113,19 @@ def build_target(target, version, build):
     platform, arch, rust, _ = TARGETS[target]
     cargo = Path(env.get('CARGO_TARGET_DIR', ROOT / 'src-tauri/target'))
     if target == 'android':
-        run('npm', 'run', 'android:local', '--', 'build', env=env)
+        run('pnpm', 'run', 'android:local', 'build', env=env)
     elif target in ANDROID:
-        run('npm', 'run', 'android:large-screen', '--', '--target', 'aarch64' if arch == 'arm64' else 'armv7', env=env)
+        run('pnpm', 'run', 'android:large-screen', '--target', 'aarch64' if arch == 'arm64' else 'armv7', env=env)
     elif target == 'ios':
-        run('npm', 'run', 'ios:build', env=env)
+        run('pnpm', 'run', 'ios:build', env=env)
     elif target == 'ohos':
-        run('npm', 'run', 'ohos:build', env=env)
+        run('pnpm', 'run', 'ohos:build', env=env)
     elif platform == 'Linux':
-        run('npm', 'run', 'tauri', '--', 'build', '--ci', '--target', rust, '--bundles', 'appimage,deb', env=env)
+        run('pnpm', 'run', 'tauri', 'build', '--ci', '--target', rust, '--bundles', 'appimage,deb', env=env)
         deb = one_file(cargo / rust / 'release/bundle/deb', '*.deb')
         run('bash', 'scripts/stamp-debian-version.sh', str(deb), version, env=env)
     else:
-        run('npm', 'run', 'build:updater', '--', '--ci', '--target', rust, env=env)
+        run('pnpm', 'run', 'build:updater', '--ci', '--target', rust, env=env)
 
 
 def native_output(target, version, suffix):

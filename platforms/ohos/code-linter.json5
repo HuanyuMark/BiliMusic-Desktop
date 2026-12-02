@@ -1,4 +1,4 @@
-// Configuration for DevEco Studio's Code Linter, used by `npm run ohos:lint`
+// Configuration for DevEco Studio's Code Linter, used by `pnpm run ohos:lint`
 // and copied into the generated HarmonyOS project by scripts/ohos.py.
 //
 // The rule sets are the ones DevEco's own templates ship with, plus the
