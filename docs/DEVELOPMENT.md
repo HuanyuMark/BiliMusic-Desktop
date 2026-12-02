@@ -36,6 +36,9 @@ pnpm run check:rust:lint
 pnpm run check:rust:deps
 ```
 
+`pnpm test` 由 Vitest 运行根应用测试；插件、包与发布脚本分别用 `pnpm run test:plugins`、
+`pnpm run test:release`。前端构建使用 Vite 8。
+
 `pnpm run lint` 运行 ESLint 的各插件推荐预设（含类型感知规则、SonarJS 和无障碍规则）；
 `pnpm run format:check` 用 oxfmt 校验格式，`pnpm run format` 就地重写。两者都不做“只挑几条规则”
 的裁剪，新增告警应先修代码；结构性规则（认知复杂度、嵌套三元表达式、React Compiler 规则）

@@ -1,4 +1,4 @@
-import test from 'node:test'
+import {test} from 'vitest'
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
 // Exercise the actual canvas effect with a transformed viewport and a landscape layout.

@@ -2,9 +2,9 @@ name: release-workflow-validation
 on:
   workflow_dispatch:
   push:
-    paths: ['docs/changes/**', 'scripts/release_changelog.py', 'scripts/publish_release.py', 'scripts/prepare_release.py', 'scripts/release_packages.py', 'scripts/verify_release_downloads.mjs', 'scripts/download_release_asset.mjs', 'scripts/verify_release_manifests.mjs', 'scripts/backup_release_metadata.mjs', 'scripts/release_patch.py', 'scripts/release_build.py', 'scripts/release_feedback.mjs', 'scripts/tests/**', '.github/actions/release-desktop/**', '.github/workflows/release-publish.yml', '.github/workflows/release-validation.yml']
+    paths: ['docs/changes/**', 'scripts/release_changelog.py', 'scripts/publish_release.py', 'scripts/prepare_release.py', 'scripts/release_packages.py', 'scripts/verify_release_downloads.mjs', 'scripts/download_release_asset.mjs', 'scripts/verify_release_manifests.mjs', 'scripts/backup_release_metadata.mjs', 'scripts/release_patch.py', 'scripts/release_build.py', 'scripts/release_feedback.mjs', 'scripts/tests/**', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'vitest.plugins.config.mjs', 'tests/setup.mjs', '.github/actions/release-desktop/**', '.github/workflows/release-publish.yml', '.github/workflows/release-validation.yml']
   pull_request:
-    paths: ['docs/changes/**', 'scripts/release_changelog.py', 'scripts/publish_release.py', 'scripts/prepare_release.py', 'scripts/release_packages.py', 'scripts/verify_release_downloads.mjs', 'scripts/download_release_asset.mjs', 'scripts/verify_release_manifests.mjs', 'scripts/backup_release_metadata.mjs', 'scripts/release_patch.py', 'scripts/release_build.py', 'scripts/release_feedback.mjs', 'scripts/tests/**', '.github/actions/release-desktop/**', '.github/workflows/release-publish.yml', '.github/workflows/release-validation.yml']
+    paths: ['docs/changes/**', 'scripts/release_changelog.py', 'scripts/publish_release.py', 'scripts/prepare_release.py', 'scripts/release_packages.py', 'scripts/verify_release_downloads.mjs', 'scripts/download_release_asset.mjs', 'scripts/verify_release_manifests.mjs', 'scripts/backup_release_metadata.mjs', 'scripts/release_patch.py', 'scripts/release_build.py', 'scripts/release_feedback.mjs', 'scripts/tests/**', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'vitest.plugins.config.mjs', 'tests/setup.mjs', '.github/actions/release-desktop/**', '.github/workflows/release-publish.yml', '.github/workflows/release-validation.yml']
 permissions:
   contents: read
 jobs:
@@ -17,10 +17,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.25.1
+          run_install: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - run: python scripts/release_changelog.py --check
       - run: python scripts/release_changelog.py --pending >> "$GITHUB_STEP_SUMMARY"
       - run: python -m unittest discover -s scripts/tests -p 'test_release*.py' -v
-      - run: node --test scripts/tests/test_release*.mjs
+      - run: pnpm run test:release

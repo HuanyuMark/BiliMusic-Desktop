@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
+import {test, vi} from 'vitest'
 import {build} from 'esbuild'
 
 const stubs = {
@@ -43,9 +43,9 @@ const snapshot = {
   songs: [{neteaseSongId: '42', title: '晚风来信', artists: ['北岸电台'], durationSeconds: 203.1, secret: 'token'}]
 }
 
-test('two independent plugins can read the same scoped account resource, with separate non-transferable handles', async t => {
+test('two independent plugins can read the same scoped account resource, with separate non-transferable handles', async () => {
   const calls = []
-  t.mock.method(globalThis, 'extensionServiceProbe', async (...args) => {
+  vi.spyOn(globalThis, 'extensionServiceProbe').mockImplementation(async (...args) => {
     calls.push(args)
     return snapshot
   })
@@ -71,9 +71,9 @@ test('two independent plugins can read the same scoped account resource, with se
   assert.deepEqual(calls, Array(2).fill(['recommendation_daily', {day: '2026-11-29', sourceId: 'account'}]))
 })
 
-test('the resource gateway refuses unapproved routes, arbitrary arguments, and stale credentials', async t => {
+test('the resource gateway refuses unapproved routes, arbitrary arguments, and stale credentials', async () => {
   const calls = []
-  t.mock.method(globalThis, 'extensionServiceProbe', async (...args) => {
+  vi.spyOn(globalThis, 'extensionServiceProbe').mockImplementation(async (...args) => {
     calls.push(args)
     return {...snapshot, source: {credentialToken: 'new-credential'}}
   })

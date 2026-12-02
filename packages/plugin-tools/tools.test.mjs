@@ -4,7 +4,7 @@ import {cp, mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import test from 'node:test'
+import {test} from 'vitest'
 import {createSdk, encodeSdkValue} from '../plugin-sdk/sdk.mjs'
 import {PLUGIN_PLATFORMS, validateManifest} from '../plugin-sdk/contract.mjs'
 import {PLUGIN_VIEW_TARGETS} from '../plugin-sdk/webview.mjs'
@@ -15,7 +15,7 @@ import {buildProject} from './project.mjs'
 
 async function independentProject(t) {
   const working = await mkdtemp(join(tmpdir(), 'bilimusic-sdk-author-'))
-  t.after(() => rm(working, {recursive: true, force: true}))
+  t.onTestFinished(() => rm(working, {recursive: true, force: true}))
   await initializeProject(working, {id: 'test-author.chapters', platforms: ['macos']})
   return working
 }
@@ -77,7 +77,7 @@ test('compiles the same plugin page down to the declared Android and car browser
 
 test('scaffolds one repeatable all-platform package and validates optional WebView requirements', async t => {
   const working = await mkdtemp(join(tmpdir(), 'bilimusic-sdk-portable-'))
-  t.after(() => rm(working, {recursive: true, force: true}))
+  t.onTestFinished(() => rm(working, {recursive: true, force: true}))
   const manifest = await initializeProject(working, {id: 'test-author.portable'})
   deepStrictEqual(manifest.platforms, PLUGIN_PLATFORMS)
   deepStrictEqual(Object.keys(PLUGIN_VIEW_TARGETS), PLUGIN_PLATFORMS)
@@ -102,7 +102,7 @@ test('development watcher publishes a second v4 release and preserves it after a
   const changes = []
   const errors = []
   const development = await startDevelopment(working, {onUpdate: entry => changes.push(entry), onError: error => errors.push(error)})
-  t.after(development.stop)
+  t.onTestFinished(development.stop)
   const key = createPublicKey({type: 'spki', format: 'der', key: Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), Buffer.from(development.publicKey, 'base64')])})
   async function assertCatalogue(revision) {
     const trust = await (await fetch(new URL('trust-desktop.json', development.url))).json()

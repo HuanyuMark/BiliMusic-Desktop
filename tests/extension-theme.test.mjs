@@ -1,6 +1,6 @@
 import {readFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
-import test from 'node:test'
+import {test} from 'vitest'
 import {build} from 'esbuild'
 import {buildProject} from '../packages/plugin-tools/project.mjs'
 import {buildPluginArchive, readPluginArchive} from '../packages/plugin-tools/archive.mjs'

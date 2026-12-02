@@ -1,4 +1,4 @@
-import {test} from 'node:test'
+import {test} from 'vitest'
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
 const r = await build({stdin: {contents: "export * from './src/domain/shortcuts'; export * from './src/shared/installMouseShortcuts'", resolveDir: process.cwd()}, bundle: true, write: false, format: 'esm', platform: 'node'})

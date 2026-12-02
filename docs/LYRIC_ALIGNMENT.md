@@ -18,7 +18,7 @@
 
 ## 验证
 
-运行 `node --test tests/lyric-alignment.test.mjs tests/auto-lyric-bias.test.mjs tests/auto-lyric-alignment-races.test.mjs`。用例包括重复副歌、仅覆盖片段、繁简混排、长制作名单、不同切句、错字、对白、稀疏字幕、时间桶边界、变速、错误版本、范围与异步失效。
+运行 `pnpm exec vitest run tests/lyric-alignment.test.mjs tests/auto-lyric-bias.test.mjs tests/auto-lyric-alignment-races.test.mjs`。用例包括重复副歌、仅覆盖片段、繁简混排、长制作名单、不同切句、错字、对白、稀疏字幕、时间桶边界、变速、错误版本、范围与异步失效。
 
 固定种子的 1,500 组扰动实验覆盖缺句、错字、重复段落及字幕起句抖动；断言成功之外，同时限制恢复偏移的误差。
 

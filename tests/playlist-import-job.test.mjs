@@ -1,4 +1,4 @@
-import {test} from 'node:test'
+import {test, vi} from 'vitest'
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
 import {webcrypto} from 'node:crypto'
@@ -432,9 +432,9 @@ test('重复搜索复用成功结果，自动匹配比较有上限的候选详�
   assert.equal(globalThis.__importTest.commits.length, 2)
 })
 
-test('间歇性限流不会被单首成功清零；冷却期间继续操作也不会立即请求', async t => {
+test('间歇性限流不会被单首成功清零；冷却期间继续操作也不会立即请求', async () => {
   await reset()
-  t.mock.timers.enable({apis: ['Date', 'setTimeout'], now: Date.now()})
+  vi.useFakeTimers({toFake: ['Date', 'setTimeout', 'clearTimeout'], now: Date.now()})
   let calls = 0
   globalThis.__importTest.search = async () => {
     if (++calls !== 2) {
@@ -450,16 +450,16 @@ test('间歇性限流不会被单首成功清零；冷却期间继续操作也�
     assert.equal(calls, 1)
     assert.equal(api.usePlaylistImport.getState().job.state, 'waiting')
     assert.equal(api.usePlaylistImport.getState().job.retries, 1)
-    t.mock.timers.tick(120_000)
+    vi.advanceTimersByTime(120_000)
     await flush()
     assert.equal(calls, 2)
     assert.equal(api.usePlaylistImport.getState().job.rows[0].status, 'saved')
     assert.equal(api.usePlaylistImport.getState().job.retries, 1, 'one successful song cannot erase the limit history')
-    t.mock.timers.tick(6000)
+    vi.advanceTimersByTime(6000)
     await flush()
     assert.equal(calls, 3)
     assert.equal(api.usePlaylistImport.getState().job.retries, 2)
-    t.mock.timers.tick(300_000)
+    vi.advanceTimersByTime(300_000)
     await flush()
     await run
     assert.equal(calls, 4)
@@ -477,14 +477,14 @@ test('间歇性限流不会被单首成功清零；冷却期间继续操作也�
     assert.equal(calls, 4)
   } finally {
     api.pausePlaylistImport()
-    t.mock.timers.reset()
+    vi.useRealTimers()
   }
 })
 
-test('来自原生层的限流保留 Retry-After，等待期间不会自动或手动发起请求', async t => {
+test('来自原生层的限流保留 Retry-After，等待期间不会自动或手动发起请求', async () => {
   await reset()
   const now = Date.now()
-  t.mock.timers.enable({apis: ['Date', 'setTimeout'], now})
+  vi.useFakeTimers({toFake: ['Date', 'setTimeout', 'clearTimeout'], now})
   const retryAt = now + 2500
   let calls = 0
   globalThis.__importTest.search = async () => {
@@ -498,7 +498,7 @@ test('来自原生层的限流保留 Retry-After，等待期间不会自动或�
     assert.equal(api.usePlaylistImport.getState().job.retryAt, retryAt)
     await api.runPlaylistImport()
     assert.equal(calls, 1)
-    t.mock.timers.tick(3000)
+    vi.advanceTimersByTime(3000)
     await new Promise(setImmediate)
     assert.equal(calls, 1)
     await api.runPlaylistImport()
@@ -506,6 +506,6 @@ test('来自原生层的限流保留 Retry-After，等待期间不会自动或�
     assert.equal(api.usePlaylistImport.getState().job.state, 'done')
   } finally {
     api.pausePlaylistImport()
-    t.mock.timers.reset()
+    vi.useRealTimers()
   }
 })

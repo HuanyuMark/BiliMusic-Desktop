@@ -1,4 +1,4 @@
-import test from 'node:test'
+import {test} from 'vitest'
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
 const text = (await build({entryPoints: ['src/domain/sourceTitle.ts'], bundle: true, write: false, format: 'esm'})).outputFiles[0].text

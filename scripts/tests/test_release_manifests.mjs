@@ -1,4 +1,4 @@
-import test from 'node:test'
+import {test} from 'vitest'
 import assert from 'node:assert/strict'
 import {mkdtemp, mkdir, writeFile, readFile, rm} from 'node:fs/promises'
 import {execFile} from 'node:child_process'
@@ -6,10 +6,11 @@ import {promisify} from 'node:util'
 import {tmpdir} from 'node:os'
 import {join, resolve} from 'node:path'
 const run = promisify(execFile)
+// The fixture uses an executable POSIX curl shim; CI covers it on Linux.
 for (const pending of [false, true])
-  test(`manifest proof verifies exact sources with filing pending=${pending}`, async t => {
+  test(`manifest proof verifies exact sources with filing pending=${pending}`, {skip: process.platform === 'win32'}, async t => {
     const dir = await mkdtemp(join(tmpdir(), 'bilimusic-manifest-'))
-    t.after(() => rm(dir, {recursive: true, force: true}))
+    t.onTestFinished(() => rm(dir, {recursive: true, force: true}))
     const bin = join(dir, 'bin')
     await mkdir(bin)
     const manifest = {version: '0.3.4', platforms: [{id: 'android-large', sha256: 'a'.repeat(64)}]}

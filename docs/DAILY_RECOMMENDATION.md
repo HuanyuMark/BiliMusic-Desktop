@@ -135,7 +135,7 @@ Android、iOS 和鸿蒙 NEXT 默认扫码登录。生成二维码或等待扫码
 自动验证：
 
 ```sh
-node --test tests/recommendations.test.mjs
+pnpm exec vitest run tests/recommendations.test.mjs
 pnpm test
 pnpm run build
 cargo test --manifest-path src-tauri/Cargo.toml --lib recommendation_store

@@ -196,7 +196,7 @@ export async function resolveWebsiteDeployment({env = process.env, local = false
   if (!root || (local && !ssh)) {
     try {
       const metadata = await lstat(configPath)
-      if (!metadata.isFile() || (metadata.mode & 0o077) !== 0) throw new Error('Insecure deployment file')
+      if (!metadata.isFile() || (process.platform !== 'win32' && (metadata.mode & 0o077) !== 0)) throw new Error('Insecure deployment file')
       config = JSON.parse(await readFile(configPath, 'utf8'))
       if (!config || Array.isArray(config) || typeof config !== 'object' || [config.websiteRoot, config.websiteSsh].some(value => value !== undefined && typeof value !== 'string')) {
         throw new Error('Invalid deployment file')

@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
-import {test} from 'node:test'
-
+import {test} from 'vitest'
 test('checked inputs paint their mark directly and keep the checked fill in light mode', async () => {
   const css = await readFile('src/styles/controls.css', 'utf8')
   const input = 'input[type="checkbox"]:not([data-native])'

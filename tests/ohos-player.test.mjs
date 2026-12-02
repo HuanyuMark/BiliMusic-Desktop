@@ -1,4 +1,4 @@
-import {test} from 'node:test'
+import {test, vi} from 'vitest'
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
 import {createRequire} from 'node:module'
@@ -1163,8 +1163,8 @@ test('Harmony repeat-one creates a new logical session and account replacement c
   }
 })
 
-test('Harmony sleep expiry and stop fence pending native resolution before late replies', async t => {
-  t.mock.timers.enable({apis: ['setInterval', 'setTimeout']})
+test('Harmony sleep expiry and stop fence pending native resolution before late replies', async () => {
+  vi.useFakeTimers({toFake: ['setInterval', 'setTimeout', 'clearTimeout', 'clearInterval']})
   const h = setup(),
     original = Date.now
   let now = 100000
@@ -1177,7 +1177,7 @@ test('Harmony sleep expiry and stop fence pending native resolution before late 
     await drain()
     const pending = h.mock.resolveRequests.at(-1)
     now += 2000
-    t.mock.timers.tick(1000)
+    vi.advanceTimersByTime(1000)
     await drain()
     await answer(h, pending.request, nativeTracks[1])
     assert.notEqual(h.events.at(-1).status, 'playing')
@@ -1196,8 +1196,8 @@ test('Harmony sleep expiry and stop fence pending native resolution before late 
   }
 })
 
-test('Harmony resolution timeout reports an error and cannot later start the expired track', async t => {
-  t.mock.timers.enable({apis: ['setInterval', 'setTimeout']})
+test('Harmony resolution timeout reports an error and cannot later start the expired track', async () => {
+  vi.useFakeTimers({toFake: ['setInterval', 'setTimeout', 'clearTimeout', 'clearInterval']})
   const h = setup()
   try {
     await h.command('queue', mirror())
@@ -1205,7 +1205,7 @@ test('Harmony resolution timeout reports an error and cannot later start the exp
     h.player.emit('completed')
     await drain()
     const pending = h.mock.resolveRequests.at(-1)
-    t.mock.timers.tick(25001)
+    vi.advanceTimersByTime(25001)
     await drain()
     assert.equal(h.events.at(-1).status, 'error')
     assert.match(h.events.at(-1).error, /超时/)

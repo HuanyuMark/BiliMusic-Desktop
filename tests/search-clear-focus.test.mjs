@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
-import {test} from 'node:test'
+import {test, vi} from 'vitest'
 import {build} from 'esbuild'
 
 const mocks = new Map([
@@ -34,8 +34,8 @@ const bundle = {exports: {}}
 new Function('module', 'exports', 'require', output.text)(bundle, bundle.exports, createRequire(import.meta.url))
 const {SearchField} = bundle.exports
 
-test('clearing the search restores the input during the click and cancels a pending blur', t => {
-  t.mock.timers.enable({apis: ['setTimeout']})
+test('clearing the search restores the input during the click and cancels a pending blur', () => {
+  vi.useFakeTimers({toFake: ['setTimeout', 'clearTimeout']})
   const calls = []
   const field = {
     focus: options => {
@@ -70,7 +70,7 @@ test('clearing the search restores the input during the click and cancels a pend
     document.activeElement = clear
     clear.props.onClick()
     assert.equal(document.activeElement, field)
-    t.mock.timers.tick(120)
+    vi.advanceTimersByTime(120)
     assert.deepEqual(calls, ['clear', ['focus', {preventScroll: true}]])
   } finally {
     if (original === undefined) delete globalThis.document

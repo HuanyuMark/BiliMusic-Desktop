@@ -3,12 +3,12 @@ import {createHash} from 'node:crypto'
 import {mkdir, mkdtemp, rm, writeFile} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-import test from 'node:test'
+import {test} from 'vitest'
 import {verifyFrontendBuild} from '../scripts/verify-frontend-build.mjs'
 
 test('frontend verification checks the edition, target and the bytes passed to the packager', async t => {
   const directory = await mkdtemp(join(tmpdir(), 'bilimusic-frontend-build-'))
-  t.after(() => rm(directory, {recursive: true, force: true}))
+  t.onTestFinished(() => rm(directory, {recursive: true, force: true}))
   const manifest = {edition: 'standard', platform: 'android', target: 'chrome105', files: {}}
   await mkdir(join(directory, 'assets'))
   for (const file of ['index.html', 'boot.js', 'boot.css', 'assets/app.js']) {

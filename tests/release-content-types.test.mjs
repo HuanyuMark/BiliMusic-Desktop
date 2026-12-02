@@ -1,4 +1,4 @@
-import {test} from 'node:test'
+import {test} from 'vitest'
 import assert from 'node:assert/strict'
 import {releaseContentType, inspectDownloadHeaders} from '../scripts/release_content_types.mjs'
 test('release uploads label Android packages explicitly while retaining other formats', () => {

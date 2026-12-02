@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
+import {test} from 'vitest'
 import {build} from 'esbuild'
 
 const bundle = await build({
@@ -147,7 +147,7 @@ function createFixture(t, count = 400, grid = false) {
   for (const [name, value] of Object.entries(mocks)) {
     const original = Object.getOwnPropertyDescriptor(globalThis, name)
     Object.defineProperty(globalThis, name, {value, configurable: true, writable: true})
-    t.after(() => (original ? Object.defineProperty(globalThis, name, original) : delete globalThis[name]))
+    t.onTestFinished(() => (original ? Object.defineProperty(globalThis, name, original) : delete globalThis[name]))
   }
   return {
     page,

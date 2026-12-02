@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto'
 import {cp, mkdir, mkdtemp, rm, writeFile} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-import {test} from 'node:test'
+import {test} from 'vitest'
 import {buildPluginArchive} from '../../packages/plugin-tools/archive.mjs'
 import {permissionDiff, scanArchive, scanSubmission, submissionReport} from '../plugins/scan-submission.mjs'
 
@@ -32,7 +32,7 @@ function release(version, permissions = [], options = {}) {
 
 async function fixture(t, starting) {
   const root = await mkdtemp(join(tmpdir(), 'plugin-scan-'))
-  t.after(() => rm(root, {recursive: true, force: true}))
+  t.onTestFinished(() => rm(root, {recursive: true, force: true}))
   const baseline = join(root, 'base')
   const source = join(root, 'head')
   await mkdir(join(baseline, 'authors'), {recursive: true})

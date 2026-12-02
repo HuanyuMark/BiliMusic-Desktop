@@ -19,3 +19,7 @@ peerDependencyRules:
   allowedVersions:
     eslint-plugin-react>eslint: "10"
     eslint-plugin-jsx-a11y>eslint: "10"
+
+minimumReleaseAgeExclude:
+  - "@vitejs/plugin-react@6.3.1"
+  - vite@8.4.1

@@ -1,4 +1,4 @@
-import test from 'node:test'
+import {test} from 'vitest'
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
 const compiled = await build({entryPoints: ['src/services/playlistImportPolicy.ts'], bundle: true, write: false, format: 'esm'})

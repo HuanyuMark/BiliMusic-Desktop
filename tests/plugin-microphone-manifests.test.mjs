@@ -3,7 +3,7 @@ import {execFileSync} from 'node:child_process'
 import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {dirname, join} from 'node:path'
-import {test} from 'node:test'
+import {test} from 'vitest'
 import {fileURLToPath} from 'node:url'
 import {editionManifest} from '../scripts/android-manifest.mjs'
 
@@ -23,7 +23,7 @@ test('both Android editions request microphone permission without requiring the 
 
 test('HarmonyOS generates microphone permission with a foreground ability and a localized reason', async t => {
   const root = await mkdtemp(join(tmpdir(), 'bilimusic-microphone-'))
-  t.after(() => rm(root, {recursive: true, force: true}))
+  t.onTestFinished(() => rm(root, {recursive: true, force: true}))
   const fixtures = {
     'build-profile.json5': {app: {products: [{}]}},
     'AppScope/app.json5': {app: {}},

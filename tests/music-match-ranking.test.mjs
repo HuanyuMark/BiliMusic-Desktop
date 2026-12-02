@@ -1,4 +1,4 @@
-import {test} from 'node:test'
+import {test} from 'vitest'
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
 const result = await build({entryPoints: ['src/services/musicMatchRanking.ts'], bundle: true, write: false, platform: 'node', format: 'esm'})

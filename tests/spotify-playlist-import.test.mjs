@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {test} from 'node:test'
+import {test} from 'vitest'
 import {build} from 'esbuild'
 
 const {outputFiles} = await build({
@@ -104,7 +104,7 @@ test('wrong accounts files, empty inputs and malformed CSV are reported', () => 
 
 test('file reader uses UTF-8 and rejects oversized files before reading', async t => {
   const before = globalThis.FileReader
-  t.after(() => {
+  t.onTestFinished(() => {
     globalThis.FileReader = before
   })
   globalThis.FileReader = class {

@@ -1,4 +1,4 @@
-import test from 'node:test'
+import {test} from 'vitest'
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
 const built = await build({entryPoints: ['src/domain/shuffle.ts'], bundle: true, write: false, format: 'cjs'})

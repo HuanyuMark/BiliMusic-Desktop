@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {mkdir, mkdtemp, rm, writeFile} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-import {test} from 'node:test'
+import {test} from 'vitest'
 import {buildProject} from './project.mjs'
 import {mergeRelease, publishProject} from './publish.mjs'
 import {downloadReleaseAsset} from './release-asset.mjs'
@@ -17,7 +17,7 @@ const missing = () => Object.assign(new Error('mock HTTP 404'), {missing: true})
 
 async function fixture(t) {
   const directory = await mkdtemp(join(tmpdir(), 'bilimusic-publish-'))
-  t.after(() => rm(directory, {recursive: true, force: true}))
+  t.onTestFinished(() => rm(directory, {recursive: true, force: true}))
   const manifest = {id, version, format: 'bmplugin/1', hostApiVersion: 2, minAppVersion: '0.5.0', platforms: ['macos'], entry: 'code/main.js', permissions: []}
   await mkdir(join(directory, 'code'))
   await writeFile(join(directory, 'code/main.js'), 'export function activate() {}\n')
