@@ -85,45 +85,22 @@
     },
     "src/features/plugins/contributions.css": {
       "chrome66": {
-        "css-has": {
-          "count": 1
-        },
         "css-logical-props": {
-          "count": 8
+          "count": 5
         },
         "css-math-functions": {
-          "count": 4
+          "count": 2
         },
         "flexbox-gap": {
-          "count": 8
-        },
-        "viewport-unit-variants": {
-          "count": 1
-        }
-      },
-      "chrome91": {
-        "css-has": {
-          "count": 1
-        },
-        "viewport-unit-variants": {
-          "count": 1
+          "count": 7
         }
       },
       "safari13": {
-        "css-has": {
-          "count": 1
-        },
         "css-logical-props": {
-          "count": 8
-        },
-        "css-overscroll-behavior": {
-          "count": 1
+          "count": 5
         },
         "flexbox-gap": {
-          "count": 8
-        },
-        "viewport-unit-variants": {
-          "count": 1
+          "count": 7
         }
       }
     },
@@ -215,28 +192,28 @@
     "src/features/settings/diagnostics.css": {
       "chrome66": {
         "css-logical-props": {
-          "count": 3
+          "count": 2
         },
         "css-math-functions": {
           "count": 3
         },
         "flexbox-gap": {
-          "count": 3
+          "count": 2
         }
       },
       "safari13": {
         "css-logical-props": {
-          "count": 3
+          "count": 2
         },
         "flexbox-gap": {
-          "count": 3
+          "count": 2
         }
       }
     },
     "src/features/settings/extensions-settings.css": {
       "chrome66": {
         "css-math-functions": {
-          "count": 9
+          "count": 8
         },
         "flexbox-gap": {
           "count": 5
@@ -316,6 +293,13 @@
         }
       }
     },
+    "src/features/video/video-description.css": {
+      "safari13": {
+        "css-overscroll-behavior": {
+          "count": 1
+        }
+      }
+    },
     "src/large-screen/large-screen.css": {
       "chrome66": {
         "css-accent-color": {
@@ -340,7 +324,7 @@
           "count": 1
         },
         "css-math-functions": {
-          "count": 64
+          "count": 56
         },
         "css-not-sel-list": {
           "count": 21
@@ -453,7 +437,7 @@
           "count": 15
         },
         "css-math-functions": {
-          "count": 18
+          "count": 19
         },
         "css-not-sel-list": {
           "count": 1
@@ -491,9 +475,12 @@
           "count": 15
         },
         "css-overscroll-behavior": {
-          "count": 3
+          "count": 4
         },
         "css-scrollbar-width": {
+          "count": 2
+        },
+        "css-touch-action": {
           "count": 2
         },
         "css-where": {
@@ -669,7 +656,7 @@
           "count": 2
         },
         "css-math-functions": {
-          "count": 2
+          "count": 1
         },
         "flexbox-gap": {
           "count": 4
@@ -1171,13 +1158,13 @@
           "count": 1
         },
         "css-color-mix": {
-          "count": 5
+          "count": 3
         },
         "css-math-functions": {
-          "count": 4
+          "count": 3
         },
         "flexbox-gap": {
-          "count": 9
+          "count": 8
         }
       },
       "safari13": {
@@ -1185,10 +1172,10 @@
           "count": 1
         },
         "css-color-mix": {
-          "count": 5
+          "count": 3
         },
         "flexbox-gap": {
-          "count": 9
+          "count": 8
         }
       }
     },
@@ -1300,7 +1287,7 @@
           "count": 2
         },
         "css-math-functions": {
-          "count": 42
+          "count": 41
         },
         "css-not-sel-list": {
           "count": 2
@@ -1410,7 +1397,7 @@
           "count": 3
         },
         "css-logical-props": {
-          "count": 11
+          "count": 10
         },
         "css-matches-pseudo": {
           "count": 15
@@ -1518,7 +1505,7 @@
           "count": 7
         },
         "css-math-functions": {
-          "count": 9
+          "count": 7
         },
         "css-scrollbar-width": {
           "count": 1
@@ -1854,7 +1841,7 @@
           "count": 1
         },
         "css-math-functions": {
-          "count": 12
+          "count": 10
         },
         "css-scrollbar-width": {
           "count": 1
@@ -1962,7 +1949,7 @@
           "count": 12
         },
         "css-math-functions": {
-          "count": 5
+          "count": 4
         },
         "css-not-sel-list": {
           "count": 3
