@@ -67,7 +67,8 @@ test('boot.js applies the same scale as the domain parser', () => {
 
 test('the car entry pre-paint script applies the same scale', () => {
   const html = readFileSync(new URL('../large-screen.html', import.meta.url), 'utf8')
-  const source = /<script[^>]*>([\s\S]*?)<\/script\s*>/i.exec(html)?.[1]
+  // Match end tags that carry attributes or trailing whitespace too.
+  const source = /<script[^>]*>([\s\S]*?)<\/script[^>]*>/i.exec(html)?.[1]
   assert.ok(source, 'large-screen.html must pre-set --text-scale')
   for (const stored of [null, '', 'abc', '120', '30', '5000']) {
     const applied = []
