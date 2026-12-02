@@ -297,6 +297,9 @@ importers:
       pngjs:
         specifier: ^7.0.0
         version: 7.0.0
+      postcss:
+        specifier: 8.5.34
+        version: 8.5.34
       secretlint:
         specifier: ^14.1.0
         version: 14.1.0
