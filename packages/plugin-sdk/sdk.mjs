@@ -25,7 +25,9 @@ function decodeBytes(encoded) {
   if (typeof encoded !== 'string' || encoded.length % 4 !== 0 || encoded.length > 24 * 1024 * 1024 || !/^[A-Za-z0-9+/]*={0,2}$/.test(encoded)) {
     throw new PluginError('invalid_argument', 'Invalid SDK byte payload')
   }
-  const padding = encoded.endsWith('==') ? 2 : encoded.endsWith('=') ? 1 : 0
+  let padding = 0
+  if (encoded.endsWith('==')) padding = 2
+  else if (encoded.endsWith('=')) padding = 1
   const bytes = new Uint8Array(encoded.length / 4 * 3 - padding)
   for (let i = 0, j = 0; i < encoded.length; i += 4, j += 3) {
     const value = (alphabet.indexOf(encoded[i]) << 18) | (alphabet.indexOf(encoded[i + 1]) << 12) |
