@@ -19,7 +19,7 @@
     "lint:fix": "eslint . --fix",
     "format": "oxfmt \"src/**/*.{ts,tsx}\" \"tests/**/*.mjs\" \"scripts/**/*.mjs\" \"website/**/*.{mjs,js}\" \"public/**/*.js\" \"cloud-sync/**/*.mjs\" \"*.config.{js,mjs,ts}\"",
     "format:check": "oxfmt --check \"src/**/*.{ts,tsx}\" \"tests/**/*.mjs\" \"scripts/**/*.mjs\" \"website/**/*.{mjs,js}\" \"public/**/*.js\" \"cloud-sync/**/*.mjs\" \"*.config.{js,mjs,ts}\"",
-    "audit:deps": "pnpm audit --audit-level=high",
+    "audit:deps": "pnpm audit --registry=https://registry.npmjs.org --audit-level=high",
     "security:audit": "node scripts/security-audit.mjs",
     "security:secrets": "secretlint --secretlintignore .secretlintignore \"**/*\"",
     "security": "pnpm run security:audit && pnpm run security:secrets",

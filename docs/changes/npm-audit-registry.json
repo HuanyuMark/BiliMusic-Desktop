@@ -1,0 +1,7 @@
+{
+  "kind": "internal",
+  "platforms": ["all"],
+  "summary": "依赖安全审计固定查询 npm 官方 registry。",
+  "detail": "常用 npm 镜像没有实现 audit 接口，pnpm 审计会在本地失败；audit:deps 固定使用 registry.npmjs.org，CI 与本地行为一致。",
+  "pr": 71
+}
