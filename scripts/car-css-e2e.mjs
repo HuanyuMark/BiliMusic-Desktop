@@ -167,8 +167,18 @@ function serve(dist) {
 
 async function connect(port) {
   await waitForHttp(`http://127.0.0.1:${port}/json/version`)
-  const targets = await fetch(`http://127.0.0.1:${port}/json/list`).then(response => response.json())
-  const page = targets.find(item => item.type === 'page')
+  // Chromium 66 can take a moment to expose the initial page target, especially
+  // when the renderer was restarted; poll instead of assuming the first list is
+  // complete.
+  let page
+  const deadline = Date.now() + 10000
+  while (!page && Date.now() < deadline) {
+    const targets = await fetch(`http://127.0.0.1:${port}/json/list`)
+      .then(response => response.json())
+      .catch(() => [])
+    page = targets.find(item => item.type === 'page')
+    if (!page) await wait(200)
+  }
   if (!page) throw new Error('the pinned browser exposed no page target')
   const socket = new WebSocket(page.webSocketDebuggerUrl)
   let nextId = 0
@@ -231,7 +241,9 @@ try {
   server = await serve(dist)
   const profile = mkdtempSync(join(tmpdir(), 'bilimusic-chromium66-'))
   const flags = ['--headless', `--remote-debugging-port=${debugPort}`, `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--disable-gpu', '--disable-dev-shm-usage', '--hide-scrollbars', `--window-size=${width},${height}`, 'about:blank']
-  if (process.platform === 'linux') flags.unshift('--no-sandbox')
+  // The pinned Chromium predates the current renderer sandbox; on Windows the
+  // renderer fails to start under it, so disable it for this localhost-only gate.
+  if (process.platform !== 'darwin') flags.unshift('--no-sandbox')
   if (await exists(`http://127.0.0.1:${debugPort}/json/version`)) {
     throw new Error(`DevTools port ${debugPort} is already in use; close the stale browser first`)
   }
