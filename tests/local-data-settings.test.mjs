@@ -33,6 +33,8 @@ const {
   format: 'cjs',
   platform: 'node',
   jsx: 'automatic',
+  // The CJS bundle has no import.meta; platform.ts only needs the env absent.
+  define: {'import.meta.env': '{}'},
   external: ['react/jsx-runtime', 'lucide-react'],
   loader: {'.css': 'empty'},
   plugins: [
