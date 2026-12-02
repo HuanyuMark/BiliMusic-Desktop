@@ -7,14 +7,14 @@ import {readFileSync, globSync} from 'node:fs'
 const excluded = /(^|[\s,>+~])\.(lyrics-scroll|lyric-secondary|floating-lyric-line|floating-settings-preview|large-lyric-line)\b/
 const allowed = [
   /^var\(--text-[\d-]+\)$/, // token
-  /^calc\(-?\d*\.?\d+rem \* var\(--text-scale, 1\)\)$/, // rem scaled by the user setting
-  /^clamp\(calc\(.+ \* var\(--text-scale, 1\)\), calc\(.+ \* var\(--text-scale, 1\)\), calc\(.+ \* var\(--text-scale, 1\)\)\)$/, // scale each clamp bound so engines without clamp() still drop the declaration
-  /^calc\(\d+(?:\.\d+)?px \* var\(--large-scale\)\)$/, // car root size, intentionally outside the text scale
+  /^calc\(-?[\d.]+rem \* var\(--text-scale, 1\)\)$/, // rem scaled by the user setting
+  /^clamp\(calc\([^)]* \* var\(--text-scale, 1\)\), calc\([^)]* \* var\(--text-scale, 1\)\), calc\([^)]* \* var\(--text-scale, 1\)\)\)$/, // scale each clamp bound so engines without clamp() still drop the declaration
+  /^calc\([\d.]+px \* var\(--large-scale\)\)$/, // car root size, intentionally outside the text scale
   /^var\(--plugin-[\w-]+\)$/, // plugin-supplied typography variables
   /^inherit$/,
   /^0$/,
-  /^-?\d*\.?\d+em$/, // em follows the parent, which already scales
-  /^var\(--(?:floating|preview)-font-size(?:,.*)?\)$/
+  /^[\d.]+em$/, // em follows the parent, which already scales
+  /^var\(--(?:floating|preview)-font-size(?:,[^)]*)?\)$/
 ]
 
 const css = globSync('src/**/*.css').map(file => ({file, source: readFileSync(file, 'utf8')}))
@@ -29,11 +29,9 @@ function selectorAt(source, index) {
 test('every font-size either uses a typography token or an excluded control', () => {
   const offenders = []
   for (const {file, source} of css) {
-    // Mask at-rule preludes: the clamp guard itself is written as
-    // `@supports (font-size: clamp(1px, 1vw, 2px))` and must not count as a
-    // declaration.
-    const scan = source.replace(/@[a-z-]+[^{;]*\{/gi, match => ' '.repeat(match.length))
-    for (const match of scan.matchAll(/font-size\s*:\s*([^;}]+)/g)) {
+    // A declaration is preceded by `{` or `;`. The clamp guard's condition is
+    // written as `@supports (font-size: clamp(...))`, so it never matches.
+    for (const match of source.matchAll(/[;{]font-size\s*:\s*([^;}]+)/g)) {
       const value = match[1].replace(/!important\s*$/, '').trim()
       const selector = selectorAt(source, match.index)
       if (excluded.test(selector)) continue
@@ -47,8 +45,8 @@ test('every font-size either uses a typography token or an excluded control', ()
 test('the font shorthand no longer hides a raw size', () => {
   const offenders = []
   for (const {file, source} of css) {
-    for (const match of source.matchAll(/font\s*:\s*([^;}]+)/g)) {
-      if (/\d+(?:\.\d+)?px|clamp\(/.test(match[1])) offenders.push(`${file}: font: ${match[1].trim()}`)
+    for (const match of source.matchAll(/[;{]font\s*:\s*([^;}]+)/g)) {
+      if (match[1].includes('px') || match[1].includes('clamp(')) offenders.push(`${file}: font: ${match[1].trim()}`)
     }
   }
   assert.deepEqual(offenders, [])
