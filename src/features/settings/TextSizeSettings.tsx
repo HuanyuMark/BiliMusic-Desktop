@@ -2,15 +2,7 @@ import {useEffect, useState} from 'react'
 import {Type} from 'lucide-react'
 import {RangeControl} from '../../shared/RangeControl'
 import {useTextScaleStore} from '../../services/textScale'
-import {
-  TEXT_SCALE_MIN,
-  TEXT_SCALE_SLIDER_MAX,
-  textScaleFromInput,
-  textScaleHint,
-  textScaleLabel,
-  textScaleShowsInput,
-  textScaleSliderValue,
-} from '../../domain/textScale'
+import {TEXT_SCALE_MIN, TEXT_SCALE_SLIDER_MAX, textScaleFromInput, textScaleHint, textScaleLabel, textScaleShowsInput, textScaleSliderValue} from '../../domain/textScale'
 import './text-size-settings.css'
 
 /**
@@ -19,8 +11,8 @@ import './text-size-settings.css'
  * is being edited, so lowering the value does not make it vanish mid-edit.
  */
 export function TextSizeControl() {
-  const scale = useTextScaleStore((state) => state.scale)
-  const setScale = useTextScaleStore((state) => state.setScale)
+  const scale = useTextScaleStore(state => state.scale)
+  const setScale = useTextScaleStore(state => state.setScale)
   const [draft, setDraft] = useState(String(scale))
   const [editing, setEditing] = useState(false)
   useEffect(() => {
@@ -36,15 +28,7 @@ export function TextSizeControl() {
   return (
     <div className="text-size-control">
       <div className="text-size-slider">
-        <RangeControl
-          aria-label="文字大小"
-          aria-valuetext={textScaleLabel(scale)}
-          min={TEXT_SCALE_MIN}
-          max={TEXT_SCALE_SLIDER_MAX}
-          step={1}
-          value={textScaleSliderValue(scale)}
-          onChange={(event) => setScale(Number(event.target.value))}
-        />
+        <RangeControl aria-label="文字大小" aria-valuetext={textScaleLabel(scale)} min={TEXT_SCALE_MIN} max={TEXT_SCALE_SLIDER_MAX} step={1} value={textScaleSliderValue(scale)} onChange={event => setScale(Number(event.target.value))} />
         {(textScaleShowsInput(scale) || editing) && (
           <input
             className="text-size-number"
@@ -55,9 +39,9 @@ export function TextSizeControl() {
             aria-label="文字大小百分比"
             value={draft}
             onFocus={() => setEditing(true)}
-            onChange={(event) => setDraft(event.target.value)}
+            onChange={event => setDraft(event.target.value)}
             onBlur={commit}
-            onKeyDown={(event) => {
+            onKeyDown={event => {
               if (event.key === 'Enter') event.currentTarget.blur()
             }}
           />
@@ -74,7 +58,7 @@ export function TextSizeControl() {
 
 /** Appearance card; the effect is immediate, like the theme buttons. */
 export function TextSizeSettings() {
-  const scale = useTextScaleStore((state) => state.scale)
+  const scale = useTextScaleStore(state => state.scale)
   return (
     <section className="settings-card text-size-setting" aria-labelledby="settings-text-size">
       <div className="settings-icon">

@@ -1,11 +1,5 @@
 import {create} from 'zustand'
-import {
-  clampTextScale,
-  parseTextScale,
-  TEXT_SCALE_DEFAULT,
-  TEXT_SCALE_STORAGE_KEY,
-  textScaleCssValue,
-} from '../domain/textScale'
+import {clampTextScale, parseTextScale, TEXT_SCALE_DEFAULT, TEXT_SCALE_STORAGE_KEY, textScaleCssValue} from '../domain/textScale'
 
 function readScale(): number {
   try {
@@ -23,7 +17,7 @@ export function applyTextScale(scale: number): void {
 
 const initialScale = readScale()
 
-export const useTextScaleStore = create<{scale: number; setScale: (value: number) => void}>((set) => ({
+export const useTextScaleStore = create<{scale: number; setScale: (value: number) => void}>(set => ({
   scale: initialScale,
   setScale(requested) {
     const scale = clampTextScale(requested)
@@ -34,7 +28,7 @@ export const useTextScaleStore = create<{scale: number; setScale: (value: number
     }
     set({scale})
     applyTextScale(scale)
-  },
+  }
 }))
 
 applyTextScale(initialScale)
@@ -42,7 +36,7 @@ applyTextScale(initialScale)
 // Floating-lyrics and tray windows share localStorage; mirror changes made in
 // another window. `storage` does not fire in the window that wrote the value.
 if (typeof window !== 'undefined') {
-  window.addEventListener('storage', (event) => {
+  window.addEventListener('storage', event => {
     if (event.key !== TEXT_SCALE_STORAGE_KEY) return
     const scale = parseTextScale(event.newValue)
     useTextScaleStore.setState({scale})

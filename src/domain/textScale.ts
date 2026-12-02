@@ -48,7 +48,5 @@ export function textScaleLabel(scale: number): string {
 
 /** Only values above the slider range can clip fixed-height containers. */
 export function textScaleHint(scale: number): string | undefined {
-  return clampTextScale(scale) > TEXT_SCALE_SLIDER_MAX
-    ? '超过 150% 后，部分固定高度的界面可能被截断，后续版本会继续优化。'
-    : undefined
+  return clampTextScale(scale) > TEXT_SCALE_SLIDER_MAX ? '超过 150% 后，部分固定高度的界面可能被截断，后续版本会继续优化。' : undefined
 }
