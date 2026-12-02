@@ -27,3 +27,29 @@ test('frontend verification checks the edition, target and the bytes passed to t
   await writeFile(manifestPath, JSON.stringify(manifest))
   await assert.rejects(verifyFrontendBuild(directory, 'standard', 'chrome105'), /Missing frontend asset boot.js/)
 })
+
+test('legacy targets reject syntax the Oxc minifier leaves in place', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'bilimusic-frontend-build-'))
+  t.onTestFinished(() => rm(directory, {recursive: true, force: true}))
+  await mkdir(join(directory, 'assets'))
+  const manifest = {edition: 'standard', target: 'safari13', files: {}}
+  const manifestPath = join(directory, 'frontend-build.json')
+  const setBundle = async source => {
+    await writeFile(join(directory, 'assets/app.js'), source)
+    manifest.files['assets/app.js'] = createHash('sha256').update(source).digest('hex')
+    await writeFile(manifestPath, JSON.stringify(manifest))
+  }
+  for (const file of ['index.html', 'boot.js', 'boot.css']) {
+    await writeFile(join(directory, file), file)
+    manifest.files[file] = createHash('sha256').update(file).digest('hex')
+  }
+  await setBundle('const low = 0n')
+  await assert.rejects(verifyFrontendBuild(directory, 'standard', 'safari13'), /assets\/app\.js is not valid ECMAScript 2019/)
+
+  await setBundle('const low = BigInt(0)')
+  await verifyFrontendBuild(directory, 'standard', 'safari13')
+
+  manifest.target = 'chrome91'
+  await setBundle('const low = 0n')
+  await verifyFrontendBuild(directory, 'standard', 'chrome91')
+})
