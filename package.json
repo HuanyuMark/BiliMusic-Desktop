@@ -15,6 +15,8 @@
     "test:plugins": "vitest run --config vitest.plugins.config.mjs",
     "test:release": "vitest run --config vitest.plugins.config.mjs scripts/tests/test_release",
     "test:rust": "node scripts/rust-test.mjs",
+    "bindings:update": "node scripts/command-bindings.mjs update",
+    "bindings:check": "node scripts/command-bindings.mjs check",
     "lint": "node scripts/eslint-warning-budget.mjs",
     "lint:update-budget": "node scripts/eslint-warning-budget.mjs --update",
     "lint:fix": "eslint . --fix",

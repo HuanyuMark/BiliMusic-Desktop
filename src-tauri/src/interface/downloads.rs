@@ -86,62 +86,82 @@ pub fn mobile_download_directory(app: tauri::AppHandle) -> Result<String, Comman
     Ok(directory.to_string_lossy().into_owned())
 }
 
-#[cfg(target_os = "android")]
+// The signature is compiled on every platform so the binding exporter sees it.
+// Other platforms register the command too and return `UNSUPPORTED_PLATFORM`.
 #[tauri::command]
+#[specta::specta]
 pub async fn android_download_destination(
     app: tauri::AppHandle,
     action: String,
 ) -> Result<serde_json::Value, CommandError> {
-    tauri_plugin_android_player::download_destination(&app, &action)
-        .await
-        .map_err(CommandError::provider)
+    #[cfg(not(target_os = "android"))]
+    {
+        let _ = (app, action);
+        Err(CommandError::validation("UNSUPPORTED_PLATFORM"))
+    }
+    #[cfg(target_os = "android")]
+    {
+        tauri_plugin_android_player::download_destination(&app, &action)
+            .await
+            .map_err(CommandError::provider)
+    }
 }
 
-#[cfg(any(target_os = "android", target_os = "ios"))]
+// The signature is compiled on every platform so the binding exporter sees it.
+// Other platforms register the command too and return `UNSUPPORTED_PLATFORM`.
 #[tauri::command]
+#[specta::specta]
 pub async fn mobile_export_download(
     app: tauri::AppHandle,
     database: State<'_, Database>,
     download_id: String,
 ) -> Result<(), CommandError> {
-    use rusqlite::OptionalExtension;
-    use tauri::Manager;
-    let target: String = {
-        let connection = database
-            .0
-            .lock()
-            .map_err(|_| CommandError::database("数据库正忙"))?;
-        connection
-            .query_row(
-                "SELECT target_path FROM downloads WHERE id=?1 AND status='completed'",
-                [&download_id],
-                |row| row.get(0),
-            )
-            .optional()
-            .map_err(CommandError::database)?
-            .ok_or_else(|| CommandError::validation("找不到已下载的歌曲"))?
-    };
-    let directory = app
-        .path()
-        .app_data_dir()
-        .map_err(CommandError::database)?
-        .join("downloads")
-        .canonicalize()
-        .map_err(CommandError::database)?;
-    let path = std::path::PathBuf::from(target)
-        .canonicalize()
-        .map_err(CommandError::database)?;
-    if !path.starts_with(directory) || !path.is_file() {
-        return Err(CommandError::validation("下载文件不可用"));
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    {
+        let _ = (app, database, download_id);
+        Err(CommandError::validation("UNSUPPORTED_PLATFORM"))
     }
-    #[cfg(target_os = "ios")]
-    return tauri_plugin_ios_player::export_download(&app, &path)
-        .await
-        .map_err(CommandError::database);
-    #[cfg(target_os = "android")]
-    tauri_plugin_android_player::save_download(&app, &path)
-        .await
-        .map_err(CommandError::provider)
+    #[cfg(any(target_os = "android", target_os = "ios"))]
+    {
+        use rusqlite::OptionalExtension;
+        use tauri::Manager;
+        let target: String = {
+            let connection = database
+                .0
+                .lock()
+                .map_err(|_| CommandError::database("数据库正忙"))?;
+            connection
+                .query_row(
+                    "SELECT target_path FROM downloads WHERE id=?1 AND status='completed'",
+                    [&download_id],
+                    |row| row.get(0),
+                )
+                .optional()
+                .map_err(CommandError::database)?
+                .ok_or_else(|| CommandError::validation("找不到已下载的歌曲"))?
+        };
+        let directory = app
+            .path()
+            .app_data_dir()
+            .map_err(CommandError::database)?
+            .join("downloads")
+            .canonicalize()
+            .map_err(CommandError::database)?;
+        let path = std::path::PathBuf::from(target)
+            .canonicalize()
+            .map_err(CommandError::database)?;
+        if !path.starts_with(directory) || !path.is_file() {
+            return Err(CommandError::validation("下载文件不可用"));
+        }
+        #[cfg(target_os = "ios")]
+        return tauri_plugin_ios_player::export_download(&app, &path)
+            .await
+            .map_err(CommandError::database);
+        #[cfg(target_os = "android")]
+        tauri_plugin_android_player::save_download(&app, &path)
+            .await
+            .map_err(CommandError::provider)
+    }
 }
 
 /// Arguments for [`download_track_v2`].

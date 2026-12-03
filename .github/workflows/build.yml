@@ -55,6 +55,7 @@ jobs:
       - run: cargo fmt --check --manifest-path src-tauri/Cargo.toml
       - run: pnpm run check:rust:lint
       - run: pnpm run test:rust
+      - run: pnpm run bindings:check
       - uses: taiki-e/install-action@v2
         with:
           tool: cargo-deny
