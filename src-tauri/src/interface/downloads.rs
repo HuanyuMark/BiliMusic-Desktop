@@ -10,6 +10,7 @@ use tauri::State;
 use tokio::io::AsyncWriteExt;
 
 #[tauri::command]
+#[specta::specta]
 pub async fn downloads_list(
     database: State<'_, Database>,
 ) -> Result<Vec<DownloadRecord>, CommandError> {
@@ -27,18 +28,19 @@ pub async fn downloads_list(
     .map_err(CommandError::database)
 }
 
-#[derive(serde::Serialize)]
+#[derive(serde::Serialize, specta::Type)]
 struct DownloadRemovalFailure {
     id: String,
     message: String,
 }
 
-#[derive(serde::Serialize)]
+#[derive(serde::Serialize, specta::Type)]
 pub struct DownloadRemovalResult {
     failed: Vec<DownloadRemovalFailure>,
 }
 
 #[tauri::command]
+#[specta::specta]
 pub async fn download_remove_many(
     proxy: State<'_, crate::infrastructure::media_proxy::MediaProxy>,
     database: State<'_, Database>,
@@ -75,6 +77,7 @@ fn remove_downloads(connection: &rusqlite::Connection, ids: Vec<String>) -> Down
 }
 
 #[tauri::command]
+#[specta::specta]
 pub fn mobile_download_directory(app: tauri::AppHandle) -> Result<String, CommandError> {
     use tauri::Manager;
     let directory = app
@@ -168,7 +171,7 @@ pub async fn mobile_export_download(
 ///
 /// Tauri deserializes command arguments one by one, so a parameter object is
 /// the only way to keep this command readable without an arity suppression.
-#[derive(serde::Deserialize)]
+#[derive(serde::Deserialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct DownloadTrackRequest {
     pub expected_account_session: String,
@@ -183,6 +186,7 @@ pub struct DownloadTrackRequest {
 }
 
 #[tauri::command]
+#[specta::specta]
 pub async fn download_track_v2(
     app: tauri::AppHandle,
     database: State<'_, Database>,
@@ -466,6 +470,7 @@ pub async fn download_track_v2(
 /// Deprecated flat-argument form of [`download_track_v2`], kept for plugin and
 /// older frontend builds. New callers must use the `_v2` command.
 #[tauri::command]
+#[specta::specta]
 #[expect(
     clippy::too_many_arguments,
     reason = "deprecated flat IPC shim; use download_track_v2"
