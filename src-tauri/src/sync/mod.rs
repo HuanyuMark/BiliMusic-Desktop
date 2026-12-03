@@ -937,7 +937,7 @@ pub async fn sync_delete_cloud(
     Ok(())
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct HistoryPresence {
     pub can_sync: bool,

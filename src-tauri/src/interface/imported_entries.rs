@@ -7,7 +7,7 @@ use crate::{
 };
 use serde::Serialize;
 use tauri::State;
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Snapshot {
     session: String,
@@ -26,6 +26,7 @@ fn snapshot(c: &rusqlite::Connection, playlist: &str) -> Result<Snapshot, Comman
     })
 }
 #[tauri::command]
+#[specta::specta]
 pub fn playlist_import_contexts(
     database: State<'_, Database>,
     track_ids: Vec<String>,
@@ -35,6 +36,7 @@ pub fn playlist_import_contexts(
     imported_entries::track_contexts(&c, &ids).map_err(CommandError::validation)
 }
 #[tauri::command]
+#[specta::specta]
 pub fn playlist_import_entries(
     database: State<'_, Database>,
     playlist_id: String,
@@ -44,6 +46,7 @@ pub fn playlist_import_entries(
     snapshot(&c, &playlist_id)
 }
 #[tauri::command]
+#[specta::specta]
 pub fn playlist_import_seed(
     database: State<'_, Database>,
     expected_session: String,
@@ -59,6 +62,7 @@ pub fn playlist_import_seed(
     snapshot(&c, &playlist_id)
 }
 #[tauri::command]
+#[specta::specta]
 pub fn playlist_import_bind(
     database: State<'_, Database>,
     expected_session: String,
@@ -72,6 +76,7 @@ pub fn playlist_import_bind(
 }
 
 #[tauri::command]
+#[specta::specta]
 pub fn playlist_import_remove_missing(
     database: State<'_, Database>,
     expected_session: String,

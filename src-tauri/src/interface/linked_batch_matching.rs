@@ -17,7 +17,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use tauri::State;
 
-#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 enum JobState {
     Running,
@@ -32,7 +32,7 @@ impl JobState {
     }
 }
 
-#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub enum PauseReason {
     RateLimited,
@@ -43,7 +43,7 @@ pub enum PauseReason {
     Other,
 }
 
-#[derive(Default, Deserialize, Serialize)]
+#[derive(Default, Deserialize, Serialize, specta::Type)]
 struct Counts {
     matched: usize,
     skipped: usize,
@@ -74,7 +74,7 @@ impl Counts {
     }
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 struct Progress {
     run_id: String,
@@ -97,7 +97,7 @@ struct StoredJob {
     progress: Progress,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 struct PendingVideo {
     bvid: String,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -106,7 +106,7 @@ struct PendingVideo {
     part_order: Option<usize>,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 pub struct LinkedMatchJob {
     #[serde(flatten)]
     progress: Progress,
@@ -114,14 +114,14 @@ pub struct LinkedMatchJob {
     next: Option<PendingVideo>,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub enum VideoOutcome {
     Skipped,
     Failed,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub enum TrackOutcome {
     Protected,
@@ -131,7 +131,7 @@ pub enum TrackOutcome {
     Failed,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, specta::Type)]
 #[serde(
     tag = "kind",
     rename_all = "camelCase",
@@ -158,7 +158,7 @@ pub enum JobUpdate {
     Cancel,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct MatchLease {
     pub(super) folder_id: i64,
@@ -595,6 +595,7 @@ pub(super) fn commit(
 }
 
 #[tauri::command]
+#[specta::specta]
 pub fn linked_batch_match_job(
     database: State<'_, Database>,
     folder_id: i64,
@@ -608,6 +609,7 @@ pub fn linked_batch_match_job(
 }
 
 #[tauri::command]
+#[specta::specta]
 pub fn linked_batch_match_start(
     database: State<'_, Database>,
     folder_id: i64,
@@ -620,6 +622,7 @@ pub fn linked_batch_match_start(
 }
 
 #[tauri::command]
+#[specta::specta]
 pub fn linked_batch_match_update(
     database: State<'_, Database>,
     folder_id: i64,
