@@ -104,16 +104,16 @@
 :is(.lyric-chooser,.mobile-lyrics-chooser) label.lyric-query-field { display:flex;align-items:center;gap:10px;min-width:0;min-height:44px;margin:0;padding:7px 12px;border:1px solid var(--line);border-radius:14px;background:var(--base);color:var(--ink);transition:background 140ms,border-color 140ms,box-shadow 140ms; }
 .query-field-icon { display:grid;place-items:center;flex:0 0 31px;width:31px;height:31px;border-radius:10px;background:color-mix(in srgb,var(--cyan) 8%,transparent);color:var(--cyan); }
 .query-field-copy { display:block;min-width:0;flex:1; }
-:is(.lyric-chooser,.mobile-lyrics-chooser) .lyric-query-field input { width:100%;min-width:0;min-height:22px;height:22px;margin:0;padding:0;border:0;border-radius:0;outline:none;background:transparent;color:var(--ink);font:inherit;font-size:var(--text-14);font-weight:500;line-height:1.571;box-shadow:none; }
+:is(.lyric-chooser,.mobile-lyrics-chooser) .lyric-query-field input { width:100%;min-width:0;min-height:22px;height:auto;margin:0;padding:0;border:0;border-radius:0;outline:none;background:transparent;color:var(--ink);font:inherit;font-size:var(--text-14);font-weight:500;line-height:1.5714;box-shadow:none; }
 .lyric-query-field input::placeholder { color:var(--faint);font-size:var(--text-12);font-weight:400; }
 :is(.lyric-chooser,.mobile-lyrics-chooser) .lyric-query-field:focus-within { border-color:var(--cyan);background:var(--panel);box-shadow:0 0 0 3px color-mix(in srgb,var(--cyan) 8%,transparent); }
-:is(.lyric-chooser,.mobile-lyrics-chooser) .lyrics-search-submit { display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:10px 15px;border:0;border-radius:12px;background:var(--cyan);color:var(--base);font-family:inherit;font-size:var(--text-13);font-weight:600;white-space:nowrap;cursor:pointer; }
-:root[data-theme] :is(.lyric-chooser,.mobile-lyrics-chooser) .lyrics-search-submit { background:var(--cyan);color:var(--base); }
+:is(.lyric-chooser,.mobile-lyrics-chooser) .lyrics-search-submit { display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:10px 15px;border:0;border-radius:12px;background:var(--cyan);color:var(--extension-accent-foreground, var(--base));font-family:inherit;font-size:var(--text-13);font-weight:600;white-space:nowrap;cursor:pointer; }
+:root[data-theme] :is(.lyric-chooser,.mobile-lyrics-chooser) .lyrics-search-submit { background:var(--cyan);color:var(--extension-accent-foreground, var(--base)); }
 :is(.lyric-chooser,.mobile-lyrics-chooser) .lyrics-paste-action { display:flex;align-items:center;gap:8px;padding:10px 12px;border:0;border-radius:11px;background:transparent;color:var(--muted);font:inherit;font-size:var(--text-12);cursor:pointer; }
 .lyrics-lookup-tools .lyrics-paste-action:hover { color:var(--cyan);background:var(--line); }
 .lyrics-manual-form textarea { font-family:inherit;line-height:1.8;border-radius:12px;background:var(--base); }
 .mobile-manual-lyrics textarea { width:100%;min-height:220px;padding:15px;border:1px solid var(--line);border-radius:15px;background:var(--panel);color:var(--ink);font:inherit;font-size:var(--text-16);line-height:1.8;resize:vertical;outline:none; }
-.lyrics-manual-form button { justify-self:end;border:0;border-radius:11px;padding:10px 14px;background:var(--cyan);color:var(--base);font:inherit;font-size:var(--text-12); }
+.lyrics-manual-form button { justify-self:end;border:0;border-radius:11px;padding:10px 14px;background:var(--cyan);color:var(--extension-accent-foreground, var(--base));font:inherit;font-size:var(--text-12); }
 :is(.lyric-chooser,.mobile-lyrics-chooser) .candidate-list { display:grid;gap:5px;padding:4px 14px 16px; }
 :is(.lyric-chooser,.mobile-lyrics-chooser) .candidate-list>button { display:grid;grid-template-columns:minmax(0,1fr) auto 18px;align-items:center;gap:12px;width:100%;min-height:74px;padding:13px 12px;border:0;border-radius:13px;background:transparent;color:var(--ink);font-family:inherit;text-align:left;cursor:pointer; }
 :is(.lyric-chooser,.mobile-lyrics-chooser) .candidate-list>button:hover { background:var(--line); }
@@ -142,7 +142,7 @@
 @media(max-width:680px){
  .mobile-lyrics-chooser .mobile-lookup-fields { padding:0;gap:14px; }.mobile-lyrics-chooser .lyric-query-fields { display:grid;gap:10px; }
  .mobile-lyrics-chooser label.lyric-query-field { min-height:48px;padding:8px 12px;border-radius:12px;background:var(--panel); }
- .mobile-lyrics-chooser .lyric-query-field input { font-size:var(--text-16);line-height:1.5;height:24px; }
+ .mobile-lyrics-chooser .lyric-query-field input { font-size:var(--text-16);line-height:1.5;height:auto; }
  .mobile-lyrics-chooser .lyrics-search-submit { min-height:46px;width:100%;border-radius:13px;font-size:var(--text-14); }
  .mobile-lyrics-chooser .candidate-list { padding:0;gap:5px; }.mobile-lyrics-chooser .candidate-list>button { padding:13px 9px;gap:9px; }.mobile-lyrics-chooser .candidate-list strong { font-size:var(--text-15);white-space:normal; }.mobile-lyrics-chooser .candidate-list small { font-size:var(--text-11); }
 }
@@ -278,7 +278,7 @@
 .lyrics-record-meta>small { flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
 .lyrics-record-meta>p:only-child { max-width:100%; }
 .lyrics-record-meta>p+small::before { content:'·';margin-right:7px;color:var(--faint); }
-.lyrics-track-meta .lyrics-record-meta>p,.lyrics-track-meta .lyrics-record-meta>small { margin:0;line-height:20px; }
+.lyrics-track-meta .lyrics-record-meta>p,.lyrics-track-meta .lyrics-record-meta>small { margin:0;line-height:1.6667; }
 :root[data-layout="mobile"] .lyrics-record-meta>p { font-size:var(--text-13);color:var(--muted); }
 :root[data-layout="mobile"] .lyrics-record-meta>small { font-size:var(--text-12); }
 :root[data-layout="mobile"] .lyrics-source-meta { gap:6px;margin-top:0; }
@@ -289,4 +289,4 @@
  :root[data-layout="mobile"] .lyrics-meta-actions>button { width:44px;flex-basis:44px; }
 }
 
-.lyric-match-option { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--ink); font-size: calc(.85rem * var(--text-scale, 1)); cursor: pointer; }
+.lyric-match-option { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--ink); font-size: var(--text-rem-0-85); cursor: pointer; }

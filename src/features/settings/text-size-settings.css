@@ -1,86 +1,131 @@
-/* Text-size setting, shared by the standard card and the car setting row. */
-.text-size-setting > .text-size-value {
-  justify-self: end;
-  padding: 5px 9px;
-  border-radius: 7px;
-  background: rgba(81, 219, 234, 0.1);
-  color: var(--cyan);
-  font-size: var(--text-11);
+.settings-card.text-size-setting {
+  grid-template-columns: 42px minmax(0, 1fr);
+}
+
+.text-size-label {
+  min-width: 0;
+  font-size: var(--text-12);
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
-.text-size-control {
-  grid-column: 2 / -1;
+
+.text-size-controls {
+  grid-column: 2;
   display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-.text-size-slider {
-  display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 12px;
+  grid-gap: 8px;
   min-width: 0;
+  font-size: var(--text-12);
 }
-.text-size-slider > input[type='range'] {
-  display: block;
+
+.text-size-controls output,
+.text-size-custom {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.text-size-controls .text-size-slider {
   width: 100%;
   min-width: 0;
-  height: 24px;
+  height: 40px;
   margin: 0;
 }
-.text-size-number {
-  width: 68px;
-  height: 32px;
-  padding: 0 8px;
+
+.text-size-controls .text-size-slider::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  margin-top: -6.25px;
+}
+
+.text-size-controls .text-size-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+}
+
+.text-size-controls .text-size-slider:focus,
+.text-size-controls .ui-btn:focus,
+.text-size-custom input:focus {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.text-size-custom {
+  display: flex;
+  align-items: center;
+}
+
+.text-size-custom input {
+  box-sizing: border-box;
+  width: 4.5em;
+  margin-right: 4px;
+  min-height: 36px;
+  padding: 4px 6px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: var(--base);
   color: var(--ink);
-  font: inherit;
-  font-size: var(--text-12);
-  text-align: right;
-  font-variant-numeric: tabular-nums;
+  background: var(--base);
 }
-.text-size-number::-webkit-inner-spin-button,
-.text-size-number::-webkit-outer-spin-button {
-  margin: 0;
-  -webkit-appearance: none;
+
+.text-size-controls .ui-btn {
+  font-size: inherit;
+  white-space: nowrap;
 }
-.text-size-endpoints {
-  display: flex;
-  justify-content: space-between;
-  color: var(--muted);
-  font-size: var(--text-10);
-  font-variant-numeric: tabular-nums;
-}
+
 .text-size-hint {
+  grid-column: 2;
+  margin: 0;
   color: var(--muted);
-  font-size: var(--text-10);
+  font-size: var(--text-11);
   line-height: 1.5;
-  white-space: normal;
-  overflow: visible;
-  text-overflow: clip;
+  overflow-wrap: break-word;
 }
-/* The car row is a flex line: keep the label and give the control the rest. */
-.large-text-size-row {
-  align-items: flex-start;
+
+.large-setting-row.text-size-setting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  grid-gap: 8px 16px;
 }
-.large-text-size-row > .large-text-size {
-  flex: 1;
-  min-width: 0;
-  max-width: 560px;
+
+.large-setting-row .text-size-label,
+.large-setting-row .text-size-controls {
+  font-size: var(--text-rem-1);
 }
-.large-text-size-row .text-size-control {
-  grid-column: auto;
+
+.large-setting-row .text-size-controls .ui-btn {
+  border: 1px solid var(--ui-button-border, var(--line));
+  color: var(--ui-button-ink, var(--ink));
+  background: var(--ui-button-surface, var(--panel));
 }
-@media (max-width: 760px) {
-  .settings-card.text-size-setting {
-    align-items: flex-start;
+
+.large-setting-row .text-size-controls .ui-btn:hover {
+  border-color: var(--cyan);
+}
+
+.large-setting-row .text-size-slider,
+.large-setting-row .text-size-custom input {
+  min-height: var(--large-target);
+}
+
+.text-size-setting[data-enlarged] .text-size-label,
+.text-size-setting[data-enlarged] .text-size-controls,
+.text-size-setting[data-enlarged] .text-size-hint {
+  font-size: var(--text-size-editor-limit);
+}
+
+.large-setting-row.text-size-setting[data-enlarged] .text-size-label,
+.large-setting-row.text-size-setting[data-enlarged] .text-size-controls,
+.large-setting-row.text-size-setting[data-enlarged] .text-size-hint {
+  font-size: var(--text-size-editor-limit-large);
+}
+
+@media (max-width: 620px) {
+  .text-size-setting .text-size-controls,
+  .text-size-setting .text-size-hint {
+    grid-column: 1 / -1;
   }
-  .text-size-control {
-    flex: 1 0 100%;
-    margin-top: 4px;
+
+  .large-setting-row.text-size-setting {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

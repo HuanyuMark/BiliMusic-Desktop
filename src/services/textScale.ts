@@ -1,45 +1,36 @@
 import {create} from 'zustand'
-import {clampTextScale, parseTextScale, TEXT_SCALE_DEFAULT, TEXT_SCALE_STORAGE_KEY, textScaleCssValue} from '../domain/textScale'
+import {parseTextScale, TEXT_SCALE_DEFAULT, TEXT_SCALE_KEY} from '../domain/textScale'
 
-function readScale(): number {
+export const useTextScaleStore = create<{percent: number}>(() => ({percent: TEXT_SCALE_DEFAULT}))
+
+function applyTextScale(percent: number) {
+  document.documentElement.style.setProperty('--text-scale', String(percent / 100))
+  useTextScaleStore.setState({percent})
+}
+
+function readTextScale() {
   try {
-    return parseTextScale(typeof localStorage === 'undefined' ? undefined : localStorage.getItem(TEXT_SCALE_STORAGE_KEY))
+    return parseTextScale(localStorage.getItem(TEXT_SCALE_KEY))
   } catch {
     return TEXT_SCALE_DEFAULT
   }
 }
 
-/** Drives every --text-* token through one root variable. */
-export function applyTextScale(scale: number): void {
-  if (typeof document === 'undefined') return
-  document.documentElement.style.setProperty('--text-scale', textScaleCssValue(scale))
+export function setTextScale(percent: number) {
+  applyTextScale(percent)
+  try {
+    localStorage.setItem(TEXT_SCALE_KEY, String(percent))
+  } catch {
+    // The live setting still works when storage is blocked.
+  }
 }
 
-const initialScale = readScale()
-
-export const useTextScaleStore = create<{scale: number; setScale: (value: number) => void}>(set => ({
-  scale: initialScale,
-  setScale(requested) {
-    const scale = clampTextScale(requested)
-    try {
-      localStorage.setItem(TEXT_SCALE_STORAGE_KEY, String(scale))
-    } catch {
-      /* The setting still applies when storage is unavailable. */
-    }
-    set({scale})
-    applyTextScale(scale)
+export function installTextScale() {
+  applyTextScale(readTextScale())
+  function onStorage(event: StorageEvent) {
+    if (event.storageArea !== localStorage) return
+    if (event.key === TEXT_SCALE_KEY || event.key === null) applyTextScale(readTextScale())
   }
-}))
-
-applyTextScale(initialScale)
-
-// Floating-lyrics and tray windows share localStorage; mirror changes made in
-// another window. `storage` does not fire in the window that wrote the value.
-if (typeof window !== 'undefined') {
-  window.addEventListener('storage', event => {
-    if (event.key !== TEXT_SCALE_STORAGE_KEY) return
-    const scale = parseTextScale(event.newValue)
-    useTextScaleStore.setState({scale})
-    applyTextScale(scale)
-  })
+  window.addEventListener('storage', onStorage)
+  return () => window.removeEventListener('storage', onStorage)
 }

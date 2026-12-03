@@ -359,7 +359,8 @@ const contributions = object({}, {
   providers: array(object({...titled, title: value => text(160)(value) && /\P{White_Space}/u.test(value), contract: boundName, version: integer(1, 65535)}), 50, 1),
   configuration: object({settingsVersion: integer(1, 0xffff_ffff), fields: array(settingField, 200, 1)}),
   themes: array(object({...titled, entry: value => resource(value) && value.endsWith('.json')}), 25),
-  activationEvents: array(activation, 4)
+  activationEvents: array(activation, 4),
+  deviceLayout: object({safeArea: object({title: value => text(160)(value) && /\P{White_Space}/u.test(value)})})
 })
 const dependencyComponent = /^(?:0|[1-9]\d{0,8}|[*xX])$/
 function dependencyVersion(value) {
@@ -400,15 +401,15 @@ function assertDependencies(manifest, platforms) {
       || manifest.dependencies.some(item => item.id === manifest.id || item.platforms?.some(platform => !platforms.includes(platform))))) {
     throw new PluginError('invalid_argument', 'Invalid plugin dependencies', {field: 'dependencies'})
   }
-}
-
-function assertUniqueContributionIds(contributes) {
-  if (contributionSections(contributes).some(section => section && !unique(section.map(item => item.id)))) {
-    throw new PluginError('invalid_argument', 'Duplicate contribution ID', {field: 'contributes'})
+  if (contributes.deviceLayout) {
+    const [major, minor, patch] = manifest.minAppVersion.split('.').map(Number)
+    if (manifest.hostApiVersion !== 2 || (major === 0 && (minor < 5 || (minor === 5 && patch < 2))) ||
+        !platforms.some(platform => platform === 'android' || platform === 'harmony')) {
+      throw new PluginError('invalid_argument', 'Device layout requires SDK v2, app 0.5.2 and a supported platform', {field: 'contributes.deviceLayout'})
+    }
   }
-}
-
-function assertSlotContributions(contributes) {
+  const sections = [contributes.commands, contributes.views, contributes.slots, contributes.settings, contributes.themes, contributes.providers]
+  if (sections.some(section => section && !unique(section.map(item => item.id)))) throw new PluginError('invalid_argument', 'Duplicate contribution ID', {field: 'contributes'})
   const commands = new Set(contributes.commands?.map(item => item.id))
   if (contributes.slots?.some(slot => ((slot.placement === 'explore.cards') !== (slot.template === 'card')) ||
       (slot.command && !commands.has(slot.command)) || (slot.tabLabel !== undefined && slot.template !== 'rankedList'))) {

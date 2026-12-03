@@ -1,3 +1,4 @@
+import {TextSizeSettings} from './TextSizeSettings'
 import {PluginThemeSetting} from './PluginThemeSetting'
 import {LocalDataSettings} from './LocalDataSettings'
 import {ExtensionSettingsEntry} from './ExtensionsSettings'
@@ -15,12 +16,10 @@ import {UpdateSettings} from './UpdateSettings'
 import {PlaybackCacheSettings} from './PlaybackCacheSettings'
 import {ResumeSettings} from './ResumeSettings'
 import {SyncSettings} from '../sync/SyncSettings'
-import {isMobile, isIOS, isOHOS, isAndroid, supportsSafeAreaTweak} from '../../services/platform'
+import {isMobile, isIOS, isOHOS, isAndroid} from '../../services/platform'
 import {AndroidDownloadDestinationField} from '../downloads/AndroidDownloadDestination'
 import {Cloud, Download, FolderOpen, HardDrive, LoaderCircle, Moon, Sun} from 'lucide-react'
 import {SettingsDisclosure} from './SettingsDisclosure'
-import {SafeAreaSettings} from './SafeAreaSettings'
-import {TextSizeSettings} from './TextSizeSettings'
 import {systemThemeSupported, useThemeStore} from '../../services/theme'
 import {ThemeSystemIcon} from '../../shared/ThemeSystemIcon'
 import {useEffect, useState} from 'react'
@@ -93,9 +92,8 @@ export function SettingsView({embedded = false, onOpenExtensions}: {readonly emb
               )}
             </div>
           </div>
-          <PluginThemeSetting />
           <TextSizeSettings />
-          {supportsSafeAreaTweak && <SafeAreaSettings />}
+          <PluginThemeSetting />
         </div>
       </section>
       <section className="settings-group" aria-labelledby="settings-features">
@@ -144,7 +142,7 @@ export function SettingsView({embedded = false, onOpenExtensions}: {readonly emb
                   <strong>下载目录</strong>
                   <small>{loading ? '正在读取…' : downloadDirectory || '下载时选择保存位置'}</small>
                 </div>
-                <button type="button" onClick={() => void chooseDirectory()} disabled={loading}>
+                <button className="ui-btn ui-btn-secondary" type="button" onClick={() => void chooseDirectory()} disabled={loading}>
                   {loading ? <LoaderCircle className="spin" /> : <FolderOpen />}
                   更改
                 </button>

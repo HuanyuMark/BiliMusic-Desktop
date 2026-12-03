@@ -1,3 +1,4 @@
+import {TextSizeSettings} from '../features/settings/TextSizeSettings'
 import {PluginThemeSetting} from '../features/settings/PluginThemeSetting'
 import {LocalDataSettings} from '../features/settings/LocalDataSettings'
 import {SettingsDisclosure} from '../features/settings/SettingsDisclosure'
@@ -115,12 +116,7 @@ export function LargeSettings({onOpenExtensions, loginRequested}: {readonly onOp
             ))}
           </div>
         </div>
-        <div className="large-setting-row large-text-size-row">
-          <span>文字大小</span>
-          <div className="large-text-size">
-            <TextSizeControl />
-          </div>
-        </div>
+        <TextSizeSettings large />
         <div className="large-setting-row">
           <span>歌词字号</span>
           <div className="large-options">
