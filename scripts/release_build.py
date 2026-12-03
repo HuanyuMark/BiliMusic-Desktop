@@ -123,7 +123,7 @@ def build_target(target, version, build):
     elif target == 'ios':
         run('pnpm', 'run', 'ios:build', env=env)
     elif target == 'ohos':
-        run('pnpm', 'run', 'ohos:build', env=env)
+        run(sys.executable, 'scripts/ohos.py', 'build', '--target', 'aarch64', env=env)
     elif platform == 'Linux':
         run('pnpm', 'run', 'tauri', 'build', '--ci', '--target', rust, '--bundles', 'appimage,deb', env=env)
         deb = one_file(cargo / rust / 'release/bundle/deb', '*.deb')
