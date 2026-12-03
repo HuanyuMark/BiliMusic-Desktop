@@ -5,6 +5,10 @@
 // coexist while modules migrate. Account-scoped writes should use
 // `scopedCommand`, which keeps the account-epoch checks previously performed by
 // `scopedInvoke` in `desktopApi.ts`.
+//
+// The bindings are a build-time contract generated with `cfg(test)` enabled, so
+// they are a superset of what a given feature combination registers at runtime.
+// Commands missing from the runtime are rejected by Tauri as unknown commands.
 import {invoke} from '@tauri-apps/api/core'
 import {accountEpoch} from './accountScope'
 import {commands} from './bindings.gen'

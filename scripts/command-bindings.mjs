@@ -11,6 +11,10 @@ import {rustTestArgs, rustTestEnv} from './rust-test.mjs'
 // The binding file is a build contract, not a runtime guarantee: `cargo test`
 // includes commands whose cfg also lists `test`, so the generated surface is a
 // superset of the default `external-desktop-plugins` build.
+//
+// The file keeps tauri-specta's raw output. It is machine-generated and excluded
+// from `format` / `format:check` (see package.json), so formatter changes never
+// rewrite generated code; the check compares raw output byte for byte.
 const root = fileURLToPath(new URL('..', import.meta.url))
 const bindingsPath = 'src/services/bindings.gen.ts'
 const baselinePath = 'scripts/command-bindings-baseline.json'
@@ -89,9 +93,11 @@ function checkBaseline(uncovered) {
   process.exit(1)
 }
 
-run('cargo', rustTestArgs(['export_bindings']), {env: rustTestEnv()})
-// Run oxfmt through Node so the script works without a shell shim on Windows.
-run(process.execPath, ['node_modules/oxfmt/bin/oxfmt', bindingsPath])
+// The exporter test is `#[ignore]`d so a plain `cargo test` never rewrites the
+// checked-in file; ask libtest to run ignored tests here.
+run('cargo', rustTestArgs(['export_bindings', '--', '--ignored']), {
+  env: rustTestEnv()
+})
 
 const handler = commandNames('src-tauri/src/lib.rs', 'generate_handler![')
 const collected = commandNames('src-tauri/src/bindings.rs', 'collect_commands![')

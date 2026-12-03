@@ -276,6 +276,10 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
 mod tests {
     use super::*;
 
+    // Writing the file here keeps the export path covered by the script. It is
+    // ignored by default so a plain `cargo test` run (e.g. `pnpm run test:rust`)
+    // never rewrites the checked-in binding file outside `bindings:update`.
+    #[ignore = "regenerates src/services/bindings.gen.ts; run `pnpm run bindings:update`"]
     #[test]
     fn export_bindings() {
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
