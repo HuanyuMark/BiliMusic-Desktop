@@ -97,6 +97,29 @@ export const commands = {
   biliLinkedUnlink: (folderId: number, expectedAccountSession: string, options?: InvokeOptions) => __TAURI_INVOKE<null>('bili_linked_unlink', {folderId, expectedAccountSession}, options),
   listPreferences: (options?: InvokeOptions) => __TAURI_INVOKE<Value>('list_preferences', undefined, options),
   listPreferencesSave: (changes: Preference_Deserialize[], options?: InvokeOptions) => __TAURI_INVOKE<null>('list_preferences_save', {changes}, options),
+  downloadRemoveMany: (downloadIds: string[], expectedAccountSession: string, options?: InvokeOptions) => __TAURI_INVOKE<DownloadRemovalResult>('download_remove_many', {downloadIds, expectedAccountSession}, options),
+  downloadTrackV2: (request: DownloadTrackRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<boolean>('download_track_v2', {request}, options),
+  downloadsList: (options?: InvokeOptions) => __TAURI_INVOKE<DownloadRecord_Serialize[]>('downloads_list', undefined, options),
+  mobileDownloadDirectory: (options?: InvokeOptions) => __TAURI_INVOKE<string>('mobile_download_directory', undefined, options),
+  /**
+   *  Deprecated flat-argument form of [`bili_creator_catalog_v2`], kept for
+   *  plugin and older frontend builds. New callers must use the `_v2` command.
+   */
+  biliCreatorCatalog: (action: string, keyword: string | null, mid: number | null, page: number | null, order: string | null, expectedAccountSession: string | null, options?: InvokeOptions) => __TAURI_INVOKE<Value>('bili_creator_catalog', {action, keyword, mid, page, order, expectedAccountSession}, options),
+  biliCreatorCatalogV2: (request: CreatorCatalogRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<Value>('bili_creator_catalog_v2', {request}, options),
+  biliMediaOptions: (bvid: string, cid: number, background: boolean | null, options?: InvokeOptions) => __TAURI_INVOKE<MediaOptions_Serialize>('bili_media_options', {bvid, cid, background}, options),
+  biliSeason: (mid: number, seasonId: number, refresh: boolean | null, options?: InvokeOptions) => __TAURI_INVOKE<Season_Serialize>('bili_season', {mid, seasonId, refresh}, options),
+  biliSeasonCover: (mid: number, seasonId: number, options?: InvokeOptions) => __TAURI_INVOKE<string>('bili_season_cover', {mid, seasonId}, options),
+  biliSubtitleLines: (bvid: string, cid: number, language: string, offlineOnly: boolean | null, options?: InvokeOptions) => __TAURI_INVOKE<SubtitleLine[]>('bili_subtitle_lines', {bvid, cid, language, offlineOnly}, options),
+  biliSubtitles: (bvid: string, cid: number, offlineOnly: boolean | null, options?: InvokeOptions) => __TAURI_INVOKE<SubtitleChoice[]>('bili_subtitles', {bvid, cid, offlineOnly}, options),
+  biliVideoChapters: (bvid: string, cid: number, options?: InvokeOptions) => __TAURI_INVOKE<VideoChapter[]>('bili_video_chapters', {bvid, cid}, options),
+  listeningHydrateTags: (options?: InvokeOptions) => __TAURI_INVOKE<number>('listening_hydrate_tags', undefined, options),
+  listeningRecord: (scope: string, trackId: string, seconds: number | null, observedAt: number | null, sessionId: string | null, options?: InvokeOptions) => __TAURI_INVOKE<null>('listening_record', {scope, trackId, seconds, observedAt, sessionId}, options),
+  listeningScope: (options?: InvokeOptions) => __TAURI_INVOKE<string>('listening_scope', undefined, options),
+  listeningStatistics: (options?: InvokeOptions) => __TAURI_INVOKE<Value>('listening_statistics', undefined, options),
+  mediaPreferences: (options?: InvokeOptions) => __TAURI_INVOKE<QualityPreferences>('media_preferences', undefined, options),
+  mediaSetPreferences: (audioId: number | null, videoHeight: number | null, options?: InvokeOptions) => __TAURI_INVOKE<QualityPreferences>('media_set_preferences', {audioId, videoHeight}, options),
+  mediaSetSubtitlePreference: (language: string | null, options?: InvokeOptions) => __TAURI_INVOKE<void>('media_set_subtitle_preference', {language}, options),
   collectionProgress: (reference: string, options?: InvokeOptions) => __TAURI_INVOKE<CollectionProgress_Serialize | null>('collection_progress', {reference}, options),
   playbackCheckpoint: (trackId: string, scope: string, options?: InvokeOptions) => __TAURI_INVOKE<PlaybackCheckpoint | null>('playback_checkpoint', {trackId, scope}, options),
   playbackPosition: (trackId: string, seconds: number | null, observedAt: number | null, scope: string | null, collectionRef: string | null, options?: InvokeOptions) => __TAURI_INVOKE<number | null>('playback_position', {trackId, seconds, observedAt, scope, collectionRef}, options),
@@ -116,6 +139,11 @@ export const commands = {
 }
 
 /* Types */
+export type AudioQuality = {
+  lossless: boolean
+  bitrate: number
+}
+
 /**  Arguments for [`batch_match_commit_v2`]. */
 export type BatchMatchCommitRequest = BatchMatchCommitRequest_Serialize | BatchMatchCommitRequest_Deserialize
 
@@ -307,12 +335,127 @@ export type Counts = {
   conflicts: number
 }
 
+/**
+ *  Arguments for [`bili_creator_catalog_v2`].
+ *
+ *  Tauri deserializes command arguments one by one, so a parameter object is
+ *  the only way to keep this command readable without an arity suppression.
+ */
+export type CreatorCatalogRequest = CreatorCatalogRequest_Serialize | CreatorCatalogRequest_Deserialize
+
+/**
+ *  Arguments for [`bili_creator_catalog_v2`].
+ *
+ *  Tauri deserializes command arguments one by one, so a parameter object is
+ *  the only way to keep this command readable without an arity suppression.
+ */
+export type CreatorCatalogRequest_Deserialize = {
+  action: string
+  keyword?: string | null
+  mid?: number | null
+  page?: number | null
+  order?: string | null
+  expectedAccountSession?: string | null
+}
+
+/**
+ *  Arguments for [`bili_creator_catalog_v2`].
+ *
+ *  Tauri deserializes command arguments one by one, so a parameter object is
+ *  the only way to keep this command readable without an arity suppression.
+ */
+export type CreatorCatalogRequest_Serialize = {
+  action: string
+  keyword: string | null
+  mid: number | null
+  page: number | null
+  order: string | null
+  expectedAccountSession: string | null
+}
+
 export type DanmakuItem = {
   timeSeconds: number | null
   mode: number
   fontSize: number
   color: number
   text: string
+}
+
+export type DownloadRecord = DownloadRecord_Serialize | DownloadRecord_Deserialize
+
+export type DownloadRecord_Deserialize = {
+  id: string
+  trackId: string
+  targetPath: string
+  status: string
+  receivedBytes: number
+  totalBytes?: number | null
+  errorMessage?: string | null
+  track?: TrackRecord_Deserialize | null
+}
+
+export type DownloadRecord_Serialize = {
+  id: string
+  trackId: string
+  targetPath: string
+  status: string
+  receivedBytes: number
+  totalBytes: number | null
+  errorMessage: string | null
+  track?: TrackRecord_Serialize
+}
+
+export type DownloadRemovalFailure = {
+  id: string
+  message: string
+}
+
+export type DownloadRemovalResult = {
+  failed: DownloadRemovalFailure[]
+}
+
+/**
+ *  Arguments for [`download_track_v2`].
+ *
+ *  Tauri deserializes command arguments one by one, so a parameter object is
+ *  the only way to keep this command readable without an arity suppression.
+ */
+export type DownloadTrackRequest = DownloadTrackRequest_Serialize | DownloadTrackRequest_Deserialize
+
+/**
+ *  Arguments for [`download_track_v2`].
+ *
+ *  Tauri deserializes command arguments one by one, so a parameter object is
+ *  the only way to keep this command readable without an arity suppression.
+ */
+export type DownloadTrackRequest_Deserialize = {
+  expectedAccountSession: string
+  trackId: string
+  bvid: string
+  cid: number
+  title: string
+  targetDirectory: string
+  skipExisting?: boolean | null
+  audioId?: number | null
+  exportFormat?: string | null
+}
+
+/**
+ *  Arguments for [`download_track_v2`].
+ *
+ *  Tauri deserializes command arguments one by one, so a parameter object is
+ *  the only way to keep this command readable without an arity suppression.
+ */
+export type DownloadTrackRequest_Serialize = {
+  expectedAccountSession: string
+  trackId: string
+  bvid: string
+  cid: number
+  title: string
+  targetDirectory: string
+  skipExisting: boolean | null
+  audioId: number | null
+  exportFormat: string | null
 }
 
 export type Entry = Entry_Serialize | Entry_Deserialize
@@ -605,6 +748,20 @@ export type MatchSnapshot_Serialize = {
   trackExists: boolean
 }
 
+export type MediaOptions = MediaOptions_Serialize | MediaOptions_Deserialize
+
+export type MediaOptions_Deserialize = {
+  audio: QualityOption_Deserialize[]
+  video: QualityOption_Deserialize[]
+  progressiveMp4: boolean
+}
+
+export type MediaOptions_Serialize = {
+  audio: QualityOption_Serialize[]
+  video: QualityOption_Serialize[]
+  progressiveMp4: boolean
+}
+
 export type MetadataPatch = MetadataPatch_Serialize | MetadataPatch_Deserialize
 
 export type MetadataPatch_Deserialize = {
@@ -729,6 +886,25 @@ export type Progress_Serialize = {
   total: number
 } & Counts
 
+export type QualityOption = QualityOption_Serialize | QualityOption_Deserialize
+
+export type QualityOption_Deserialize = {
+  id: number
+  label: string
+  audioQuality?: AudioQuality | null
+}
+
+export type QualityOption_Serialize = {
+  id: number
+  label: string
+  audioQuality?: AudioQuality
+}
+
+export type QualityPreferences = {
+  audioId: number
+  videoHeight: number
+}
+
 export type Rule = {
   scope: string
   target: string
@@ -812,12 +988,60 @@ export type SearchPage_Serialize = {
   total: number
 }
 
+export type Season = Season_Serialize | Season_Deserialize
+
+export type SeasonSection = {
+  id: string
+  title: string
+  bvids: string[]
+}
+
 export type SeasonSummary = {
   id: number
   uploaderId: number
   title: string
   coverUrl: string
   uploaderName: string
+}
+
+export type SeasonTrack = SeasonTrack_Serialize | SeasonTrack_Deserialize
+
+export type SeasonTrack_Deserialize = {
+  publishedAt?: number | null
+  playCount?: number | null
+  bvid: string
+  aid: number
+  cid: number
+  title: string
+  coverUrl: string
+  durationSeconds: number
+  parts?: VideoPart[] | null
+}
+
+export type SeasonTrack_Serialize = {
+  publishedAt?: number
+  playCount?: number
+  bvid: string
+  aid: number
+  cid: number
+  title: string
+  coverUrl: string
+  durationSeconds: number
+  parts?: VideoPart[]
+}
+
+export type Season_Deserialize = {
+  summary: SeasonSummary
+  tracks: SeasonTrack_Deserialize[]
+  unavailable: number
+  sections: SeasonSection[]
+}
+
+export type Season_Serialize = {
+  summary: SeasonSummary
+  tracks: SeasonTrack_Serialize[]
+  unavailable: number
+  sections: SeasonSection[]
 }
 
 export type SeedRow = SeedRow_Serialize | SeedRow_Deserialize
@@ -896,6 +1120,19 @@ export type StoredLyrics = {
   selectedManually: boolean
   writeToken: string
   accountSession: string
+}
+
+export type SubtitleChoice = {
+  language: string
+  languageKey: string
+  label: string
+  ai: boolean
+}
+
+export type SubtitleLine = {
+  timeMs: number
+  endTimeMs: number
+  text: string
 }
 
 export type TrackInput = TrackInput_Serialize | TrackInput_Deserialize
@@ -1007,6 +1244,12 @@ export type UpdateRelease_Serialize = {
 export type Value = null | boolean | number | string | Value[] | {[key in string]: Value}
 
 export type VideoAccess = 'paid' | 'chargeExclusive' | 'chargeEarlyAccess'
+
+export type VideoChapter = {
+  startMs: number
+  endMs: number
+  title: string
+}
 
 export type VideoDescription = VideoDescription_Serialize | VideoDescription_Deserialize
 
