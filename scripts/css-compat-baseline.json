@@ -329,6 +329,21 @@
         }
       }
     },
+    "src/features/settings/plugin-settings.css": {
+      "chrome66": {
+        "css-logical-props": {
+          "count": 3
+        },
+        "css-math-functions": {
+          "count": 1
+        }
+      },
+      "safari13": {
+        "css-logical-props": {
+          "count": 3
+        }
+      }
+    },
     "src/features/settings/text-size-settings.css": {
       "chrome66": {
         "css-math-functions": {
