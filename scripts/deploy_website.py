@@ -35,7 +35,7 @@ LOCAL = 'http://127.0.0.1:3180'
 PUBLIC = 'https://bilimusic.cn'
 MANIFESTS = {'/api/v1/releases': 'releases.json', '/api/v1/updater': 'updater.json'}
 ENDPOINTS = ('/', '/plugins', *MANIFESTS, '/api/v1/plugin-stats', '/plugin-registry/index-v4.json')
-REQUIRED = {'Dockerfile', 'package.json', 'package-lock.json', 'server.mjs',
+REQUIRED = {'Dockerfile', 'package.json', 'pnpm-lock.yaml', 'server.mjs',
             'public/index.html', 'public/plugins.html'}
 
 
@@ -61,7 +61,7 @@ def code_path(name):
                             '.DS_Store', 'apk-downloads', 'plugin-registry'}
                    or part.startswith('.env') for part in path.parts)):
         return False
-    return (name in {'Dockerfile', '.dockerignore', 'package.json', 'package-lock.json'}
+    return (name in {'Dockerfile', '.dockerignore', 'package.json', 'pnpm-lock.yaml'}
             or len(path.parts) == 1 and path.suffix == '.mjs'
             or len(path.parts) > 1 and path.parts[0] in {'public', 'scripts'})
 
@@ -484,7 +484,7 @@ def cli():
     read_archive(payload, fingerprint)
     logging.disable(logging.CRITICAL)
     if_changed = args.if_changed or (args.dry_run and not args.force)
-    command = shlex.join(['python3', '-u', '-c', Path(__file__).read_text(), '_remote', root,
+    command = shlex.join(['python3', '-u', '-c', Path(__file__).read_text(encoding='utf-8'), '_remote', root,
                           fingerprint, str(int(if_changed)), str(int(args.dry_run)), str(len(payload))])
     with connect_release_ssh(host, user) as ssh:
         stdin, stdout, _ = ssh.exec_command(command, timeout=900)
