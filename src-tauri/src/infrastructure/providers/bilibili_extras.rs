@@ -401,7 +401,7 @@ pub(crate) fn subtitle_language_key(language: &str) -> String {
     .to_string()
 }
 
-#[derive(Debug, PartialEq, Eq, Serialize)]
+#[derive(Debug, PartialEq, Eq, Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct VideoDescription {
     pub bvid: String,

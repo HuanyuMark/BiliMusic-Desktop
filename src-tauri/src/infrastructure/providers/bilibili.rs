@@ -119,7 +119,7 @@ pub enum ProviderError {
     InvalidVideoLink,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub enum VideoAccess {
     Paid,
@@ -160,7 +160,7 @@ impl ProviderError {
     }
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct SearchPage {
     pub items: Vec<SearchItem>,
@@ -169,7 +169,7 @@ pub struct SearchPage {
     pub total: u64,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct SearchItem {
     pub published_at: Option<u64>,
@@ -183,7 +183,7 @@ pub struct SearchItem {
     pub description: String,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct VideoParts {
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -201,7 +201,7 @@ pub struct VideoParts {
     pub season: Option<SeasonSummary>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct VideoPart {
     pub cid: i64,
@@ -212,7 +212,7 @@ pub struct VideoPart {
     pub first_frame_url: String,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct PlaybackSource {
     pub quality_id: u32,
@@ -223,7 +223,7 @@ pub struct PlaybackSource {
     pub bandwidth: u64,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct VideoSource {
     pub video_url: String,
@@ -233,7 +233,7 @@ pub struct VideoSource {
     pub bandwidth: u64,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct DanmakuItem {
     pub time_seconds: f64,
@@ -285,7 +285,7 @@ pub struct FavoriteFolder {
     pub media_count: i64,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, specta::Type)]
 pub struct FavoriteVideo {
     #[serde(default)]
     pub pubtime: Option<u64>,
