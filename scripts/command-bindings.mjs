@@ -87,7 +87,7 @@ function checkBaseline(uncovered) {
   const added = [...actual].filter(name => !expectedSet.has(name))
   const removed = [...expectedSet].filter(name => !actual.has(name))
   if (!added.length && !removed.length) return
-  console.error('Command binding coverage changed. Run `pnpm run bindings:update` and commit the baseline.')
+  console.error('Command binding coverage changed. Run `npm run bindings:update` and commit the baseline.')
   if (added.length) console.error(`  not collected yet: ${added.join(', ')}`)
   if (removed.length) console.error(`  now collected: ${removed.join(', ')}`)
   process.exit(1)
@@ -115,7 +115,7 @@ if (mode === 'update') {
   const drift = git(['status', '--porcelain', '--', bindingsPath])
   if (drift.status !== 0) throw new Error(drift.stderr)
   if (drift.stdout) {
-    console.error(`${bindingsPath} is stale. Run \`pnpm run bindings:update\` and commit the result.`)
+    console.error(`${bindingsPath} is stale. Run \`npm run bindings:update\` and commit the result.`)
     process.exit(1)
   }
   checkBaseline(uncovered)
