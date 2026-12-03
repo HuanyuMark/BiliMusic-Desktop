@@ -80,11 +80,11 @@ export const commands = {
   batchMatchCommitV2: (request: BatchMatchCommitRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<boolean>('batch_match_commit_v2', {request}, options),
   batchMatchSnapshot: (trackId: string, allowMissing: boolean | null, options?: InvokeOptions) => __TAURI_INVOKE<MatchSnapshot_Serialize>('batch_match_snapshot', {trackId, allowMissing}, options),
   lyricMatchVersion: (expectedAccountSession: string, trackId: string, options?: InvokeOptions) => __TAURI_INVOKE<string>('lyric_match_version', {expectedAccountSession, trackId}, options),
-  playlistImportBind: (expectedSession: string, playlistId: string, changes: Change_Deserialize[], options?: InvokeOptions) => __TAURI_INVOKE<Snapshot_Serialize>('playlist_import_bind', {expectedSession, playlistId, changes}, options),
-  playlistImportContexts: (trackIds: string[], options?: InvokeOptions) => __TAURI_INVOKE<Entry_Serialize[]>('playlist_import_contexts', {trackIds}, options),
-  playlistImportEntries: (playlistId: string, options?: InvokeOptions) => __TAURI_INVOKE<Snapshot_Serialize>('playlist_import_entries', {playlistId}, options),
-  playlistImportRemoveMissing: (expectedSession: string, playlistId: string, entryId: string, expectedRevision: string, options?: InvokeOptions) => __TAURI_INVOKE<Snapshot_Serialize>('playlist_import_remove_missing', {expectedSession, playlistId, entryId, expectedRevision}, options),
-  playlistImportSeed: (expectedSession: string, playlistId: string, name: string, source: string, rows: SeedRow_Deserialize[], options?: InvokeOptions) => __TAURI_INVOKE<Snapshot_Serialize>('playlist_import_seed', {expectedSession, playlistId, name, source, rows}, options),
+  playlistImportBind: (expectedSession: string, playlistId: string, changes: Change_Deserialize[], options?: InvokeOptions) => __TAURI_INVOKE<ImportedEntriesSnapshot_Serialize>('playlist_import_bind', {expectedSession, playlistId, changes}, options),
+  playlistImportContexts: (trackIds: string[], options?: InvokeOptions) => __TAURI_INVOKE<ImportedEntry_Serialize[]>('playlist_import_contexts', {trackIds}, options),
+  playlistImportEntries: (playlistId: string, options?: InvokeOptions) => __TAURI_INVOKE<ImportedEntriesSnapshot_Serialize>('playlist_import_entries', {playlistId}, options),
+  playlistImportRemoveMissing: (expectedSession: string, playlistId: string, entryId: string, expectedRevision: string, options?: InvokeOptions) => __TAURI_INVOKE<ImportedEntriesSnapshot_Serialize>('playlist_import_remove_missing', {expectedSession, playlistId, entryId, expectedRevision}, options),
+  playlistImportSeed: (expectedSession: string, playlistId: string, name: string, source: string, rows: SeedRow_Deserialize[], options?: InvokeOptions) => __TAURI_INVOKE<ImportedEntriesSnapshot_Serialize>('playlist_import_seed', {expectedSession, playlistId, name, source, rows}, options),
   linkedBatchMatchJob: (folderId: number, expectedSession: string, options?: InvokeOptions) => __TAURI_INVOKE<LinkedMatchJob_Serialize | null>('linked_batch_match_job', {folderId, expectedSession}, options),
   linkedBatchMatchStart: (folderId: number, expectedSession: string, bvids: string[] | null, tracks: TrackInput_Deserialize[] | null, options?: InvokeOptions) => __TAURI_INVOKE<LinkedMatchJob_Serialize>('linked_batch_match_start', {folderId, expectedSession, bvids, tracks}, options),
   linkedBatchMatchUpdate: (folderId: number, expectedSession: string, runId: string, update: JobUpdate_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<LinkedMatchJob_Serialize>('linked_batch_match_update', {folderId, expectedSession, runId, update}, options),
@@ -187,6 +187,58 @@ export const commands = {
   recommendationSourceRemove: (sourceId: string, expectedRevision: number, options?: InvokeOptions) => __TAURI_INVOKE<null>('recommendation_source_remove', {sourceId, expectedRevision}, options),
   recommendationSourceRename: (sourceId: string, name: string, expectedRevision: number, options?: InvokeOptions) => __TAURI_INVOKE<RecommendationSourceRecord_Serialize>('recommendation_source_rename', {sourceId, name, expectedRevision}, options),
   recommendationSources: (options?: InvokeOptions) => __TAURI_INVOKE<RecommendationSourceRecord_Serialize[]>('recommendation_sources', undefined, options),
+  pluginApplyInstallPlan: (consent: PlanConsent_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<PluginSnapshot_Serialize>('plugin_apply_install_plan', {consent}, options),
+  pluginExecutableGrant: (id: string, grant: Grant_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<PluginSnapshot_Serialize>('plugin_executable_grant', {id, grant}, options),
+  pluginExecutableInstall: (id: string, version: string, grants: Grant_Deserialize[], legacyStorage: {[key in string]: {[key in string]: StorageRow}} | null, options?: InvokeOptions) => __TAURI_INVOKE<PluginSnapshot_Serialize>('plugin_executable_install', {id, version, grants, legacyStorage}, options),
+  pluginExecutableRevoke: (id: string, name: string, options?: InvokeOptions) => __TAURI_INVOKE<PluginSnapshot_Serialize>('plugin_executable_revoke', {id, name}, options),
+  pluginExecutableRollback: (id: string, revision: string, options?: InvokeOptions) => __TAURI_INVOKE<PluginSnapshot_Serialize>('plugin_executable_rollback', {id, revision}, options),
+  pluginExecutableRollbackPreview: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<RollbackPreview>('plugin_executable_rollback_preview', {id}, options),
+  pluginInstallPlan: (target: string, version: string, omitted: string[], options?: InvokeOptions) => __TAURI_INVOKE<InstallPlan_Serialize>('plugin_install_plan', {target, version, omitted}, options),
+  pluginMarketDisplay: (options?: InvokeOptions) => __TAURI_INVOKE<Value | null>('plugin_market_display', undefined, options),
+  pluginMarketRefresh: (options?: InvokeOptions) => __TAURI_INVOKE<PluginSnapshot_Serialize>('plugin_market_refresh', undefined, options),
+  pluginMarketStats: (options?: InvokeOptions) => __TAURI_INVOKE<MarketStats>('plugin_market_stats', undefined, options),
+  pluginRate: (id: string, score: number, options?: InvokeOptions) => __TAURI_INVOKE<Rated>('plugin_rate', {id, score}, options),
+  pluginResetTheme: (options?: InvokeOptions) => __TAURI_INVOKE<PluginSnapshot_Serialize>('plugin_reset_theme', undefined, options),
+  pluginSelectIconTheme: (selection: IconThemeSelection | null, options?: InvokeOptions) => __TAURI_INVOKE<PluginSnapshot_Serialize>('plugin_select_icon_theme', {selection}, options),
+  pluginSetEnabled: (id: string, enabled: boolean, options?: InvokeOptions) => __TAURI_INVOKE<PluginSnapshot_Serialize>('plugin_set_enabled', {id, enabled}, options),
+  pluginSnapshot: (options?: InvokeOptions) => __TAURI_INVOKE<PluginSnapshot_Serialize>('plugin_snapshot', undefined, options),
+  pluginUninstall: (id: string, retainPrivate: boolean | null, options?: InvokeOptions) => __TAURI_INVOKE<PluginSnapshot_Serialize>('plugin_uninstall', {id, retainPrivate}, options),
+  extensionActive: (options?: InvokeOptions) => __TAURI_INVOKE<ManifestView_Serialize[]>('extension_active', undefined, options),
+  extensionComplete: (request: string, result: Value | null, error: PluginFailure_Deserialize | null, options?: InvokeOptions) => __TAURI_INVOKE<null>('extension_complete', {request, result, error}, options),
+  extensionCurrentIconTheme: (options?: InvokeOptions) => __TAURI_INVOKE<Value | null>('extension_current_icon_theme', undefined, options),
+  extensionDispatch: (pluginId: string, kind: string, payload: Value, expectedInstance: string | null, callerRequest: string | null, options?: InvokeOptions) => __TAURI_INVOKE<Value>('extension_dispatch', {pluginId, kind, payload, expectedInstance, callerRequest}, options),
+  extensionFocusMain: (request: string, options?: InvokeOptions) => __TAURI_INVOKE<null>('extension_focus_main', {request}, options),
+  extensionIconTheme: (pluginId: string, version: string, themeId: string, preview: boolean | null, options?: InvokeOptions) => __TAURI_INVOKE<Value>('extension_icon_theme', {pluginId, version, themeId, preview}, options),
+  extensionRetryRuntime: (pluginId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>('extension_retry_runtime', {pluginId}, options),
+  extensionRuntimeStatus: (pluginId: string, options?: InvokeOptions) => __TAURI_INVOKE<RuntimeStatus>('extension_runtime_status', {pluginId}, options),
+  extensionSafeMode: (options?: InvokeOptions) => __TAURI_INVOKE<boolean>('extension_safe_mode', undefined, options),
+  extensionSetSafeMode: (enabled: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>('extension_set_safe_mode', {enabled}, options),
+  extensionStopAll: (reason: string | null, options?: InvokeOptions) => __TAURI_INVOKE<null>('extension_stop_all', {reason}, options),
+  extensionTaskScope: (options?: InvokeOptions) => __TAURI_INVOKE<Value>('extension_task_scope', undefined, options),
+  extensionTheme: (pluginId: string, version: string, themeId: string, options?: InvokeOptions) => __TAURI_INVOKE<ThemeView>('extension_theme', {pluginId, version, themeId}, options),
+  extensionCloseView: (instance: string, view: string, options?: InvokeOptions) => __TAURI_INVOKE<null>('extension_close_view', {instance, view}, options),
+  extensionLayoutView: (instance: string, view: string, layout: ViewLayout_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>('extension_layout_view', {instance, view, layout}, options),
+  extensionOpenView: (instance: string, id: string, initialState: Value | null, appearance: Value | null, options?: InvokeOptions) => __TAURI_INVOKE<string>('extension_open_view', {instance, id, initialState, appearance}, options),
+  extensionPostView: (instance: string, view: string, event: string, payload: Value, options?: InvokeOptions) => __TAURI_INVOKE<null>('extension_post_view', {instance, view, event, payload}, options),
+  extensionViewAppearance: (appearance: Value, options?: InvokeOptions) => __TAURI_INVOKE<null>('extension_view_appearance', {appearance}, options),
+  extensionClipboard: (request: string, action: ClipboardAction, kind: ClipboardKind, value: Value | null, options?: InvokeOptions) => __TAURI_INVOKE<Value>('extension_clipboard', {request, action, kind, value}, options),
+  extensionHttp: (input: Value, scope: Value, options?: InvokeOptions) => __TAURI_INVOKE<Value>('extension_http', {input, scope}, options),
+  extensionOpenExternal: (url: string, options?: InvokeOptions) => __TAURI_INVOKE<null>('extension_open_external', {url}, options),
+  extensionReadFile: (path: string, offset: number, length: number, options?: InvokeOptions) => __TAURI_INVOKE<Value>('extension_read_file', {path, offset, length}, options),
+  extensionService: (route: string, page: number | null, session: string | null, sourceId: string | null, credential: string | null, options?: InvokeOptions) => __TAURI_INVOKE<Value>('extension_service', {route, page, session, sourceId, credential}, options),
+  extensionWriteFile: (path: string, chunks: string[], options?: InvokeOptions) => __TAURI_INVOKE<null>('extension_write_file', {path, chunks}, options),
+  extensionAccountConnect: (instance: string, provider: string, apiKey: string | null, options?: InvokeOptions) => __TAURI_INVOKE<NativeConnection>('extension_account_connect', {instance, provider, apiKey}, options),
+  extensionAccountDisconnect: (instance: string, connection: string, options?: InvokeOptions) => __TAURI_INVOKE<null>('extension_account_disconnect', {instance, connection}, options),
+  extensionAccountInfo: (instance: string, provider: string, options?: InvokeOptions) => __TAURI_INVOKE<ConnectionInfo_Serialize>('extension_account_info', {instance, provider}, options),
+  extensionAccountList: (instance: string, provider: string, options?: InvokeOptions) => __TAURI_INVOKE<NativeConnection[]>('extension_account_list', {instance, provider}, options),
+  extensionAccountRequest: (instance: string, route: string, connection: string | null, params: {[key in string]: Value} | null, query: {[key in string]: Value} | null, body: Value | null, options?: InvokeOptions) =>
+    __TAURI_INVOKE<Value>('extension_account_request', {instance, route, connection, params, query, body}, options),
+  extensionLibraryCommit: (request: string, operation: string, actions: Value[], options?: InvokeOptions) => __TAURI_INVOKE<Value>('extension_library_commit', {request, operation, actions}, options),
+  pluginSettings: (plugin: string, request: string | null, update: SettingsUpdate | null, options?: InvokeOptions) => __TAURI_INVOKE<SettingsSnapshot>('plugin_settings', {plugin, request, update}, options),
+  pluginStorage: (request: string, partition: string, operation: StorageOperation_Deserialize, legacy: {[key in string]: StorageRow} | null, options?: InvokeOptions) => __TAURI_INVOKE<Value>('plugin_storage', {request, partition, operation, legacy}, options),
+  extensionEnrichTrack: (expectedAccountSession: string, expectedVersion: string, track: TrackInput_Deserialize, song: ExternalSongFields_Deserialize, fields: string[], options?: InvokeOptions) =>
+    __TAURI_INVOKE<EnrichedTrack_Serialize>('extension_enrich_track', {expectedAccountSession, expectedVersion, track, song, fields}, options),
+  hotSearchChart: (source: HotSearchSource, options?: InvokeOptions) => __TAURI_INVOKE<HotSearchChart_Serialize>('hot_search_chart', {source}, options),
   contentVisibility: (options?: InvokeOptions) => __TAURI_INVOKE<Value>('content_visibility', undefined, options),
   contentVisibilitySave: (expectedSession: string, changes: Rule[], options?: InvokeOptions) => __TAURI_INVOKE<null>('content_visibility_save', {expectedSession, changes}, options)
 }
@@ -225,6 +277,22 @@ export type Area = 'playback' | 'video' | 'sync' | 'download' | 'startup' | 'plu
 export type AudioQuality = {
   lossless: boolean
   bitrate: number
+}
+
+export type Author = Author_Serialize | Author_Deserialize
+
+export type Author_Deserialize = {
+  id: string
+  name: string
+  description: string
+  homepage?: string | null
+}
+
+export type Author_Serialize = {
+  id: string
+  name: string
+  description: string
+  homepage?: string
 }
 
 /**  Arguments for [`batch_match_commit_v2`]. */
@@ -278,6 +346,8 @@ export type CacheStatus = {
   completeTracks: number
 }
 
+export type Catalog = Catalog_Serialize | Catalog_Deserialize
+
 export type CatalogCandidate = CatalogCandidate_Serialize | CatalogCandidate_Deserialize
 
 export type CatalogCandidate_Deserialize = {
@@ -298,6 +368,26 @@ export type CatalogCandidate_Serialize = {
   source: string
 }
 
+export type Catalog_Deserialize = {
+  schemaVersion: number
+  revision: number
+  expiresAt: number
+  authors: Author_Deserialize[]
+  plugins: PluginManifestEntry_Deserialize[]
+  revoked?: Revocation[]
+}
+
+export type Catalog_Serialize = {
+  schemaVersion: number
+  revision: number
+  expiresAt: number
+  authors: Author_Serialize[]
+  plugins: PluginManifestEntry_Serialize[]
+  revoked: Revocation[]
+}
+
+export type Category = 'hot-search' | 'recommendation' | 'theme'
+
 export type Change = Change_Serialize | Change_Deserialize
 
 export type Change_Deserialize = {
@@ -313,6 +403,10 @@ export type Change_Serialize = {
   track: TrackInput_Serialize
   mode: string
 }
+
+export type ClipboardAction = 'read' | 'write'
+
+export type ClipboardKind = 'text' | 'image'
 
 export type Collection = Collection_Serialize | Collection_Deserialize
 
@@ -409,6 +503,24 @@ export type CommentPage = {
   total: number
 }
 
+export type ConnectionInfo = ConnectionInfo_Serialize | ConnectionInfo_Deserialize
+
+export type ConnectionInfo_Deserialize = {
+  provider: string
+  label: string
+  kind: string
+  promptLabel?: string | null
+}
+
+export type ConnectionInfo_Serialize = {
+  provider: string
+  label: string
+  kind: string
+  promptLabel?: string
+}
+
+export type Contribution = {kind: 'rankedList'; provider: Provider} | {kind: 'recommendation'; provider: Provider} | {kind: 'theme'; tokens: ThemeTokens}
+
 export type Counts = {
   matched: number
   skipped: number
@@ -462,6 +574,108 @@ export type DanmakuItem = {
   fontSize: number
   color: number
   text: string
+}
+
+export type Dependency = Dependency_Serialize | Dependency_Deserialize
+
+export type Dependency_Deserialize = {
+  id: string
+  range: string
+  optional?: boolean
+  platforms?: Platform[] | null
+}
+
+export type Dependency_Serialize = {
+  id: string
+  range: string
+  optional?: boolean
+  platforms?: Platform[]
+}
+
+export type DesktopCatalog = DesktopCatalog_Serialize | DesktopCatalog_Deserialize
+
+export type DesktopCatalog_Deserialize = {
+  schemaVersion: number
+  signingEpoch?: number | null
+  epoch?: number | null
+  issuedAt?: number | null
+  keyId?: string | null
+  revision: number
+  expiresAt: number
+  authors: Author_Deserialize[]
+  plugins: DesktopEntry_Deserialize[]
+  revoked: Revocation[]
+  serviceDescriptors?: ServiceDescriptor_Deserialize[]
+}
+
+export type DesktopCatalog_Serialize = {
+  schemaVersion: number
+  signingEpoch?: number
+  epoch?: number
+  issuedAt?: number
+  keyId?: string
+  revision: number
+  expiresAt: number
+  authors: Author_Serialize[]
+  plugins: DesktopEntry_Serialize[]
+  revoked: Revocation[]
+  serviceDescriptors?: ServiceDescriptor_Serialize[]
+}
+
+export type DesktopEntry = DesktopEntry_Serialize | DesktopEntry_Deserialize
+
+export type DesktopEntry_Deserialize = {
+  id: string
+  name: string
+  description: string
+  author: string
+  category: string
+  keywords: string[]
+  icon?: string | null
+  screenshots?: string[]
+  releases: DesktopRelease_Deserialize[]
+}
+
+export type DesktopEntry_Serialize = {
+  id: string
+  name: string
+  description: string
+  author: string
+  category: string
+  keywords: string[]
+  icon?: string
+  screenshots: string[]
+  releases: DesktopRelease_Serialize[]
+}
+
+export type DesktopRelease = DesktopRelease_Serialize | DesktopRelease_Deserialize
+
+export type DesktopRelease_Deserialize = {
+  format: string
+  hostApiVersion: number
+  version: string
+  minAppVersion: string
+  platforms: Platform[]
+  minWebView?: Partial<{[key in Platform]: string}> | null
+  permissions: Value
+  dependencies?: Dependency_Deserialize[]
+  changelog: string[]
+  sha256: string
+  size: number
+}
+
+export type DesktopRelease_Serialize = {
+  format: string
+  hostApiVersion: number
+  version: string
+  minAppVersion: string
+  platforms: Platform[]
+  minWebView?: Partial<{[key in Platform]: string}>
+  permissions: Value
+  dependencies?: Dependency_Serialize[]
+  changelog: string[]
+  sha256: string
+  size: number
 }
 
 export type Domain = 'library' | 'statistics'
@@ -559,28 +773,34 @@ export type EnrichedTrack_Serialize = {
   changed: boolean
 }
 
-export type Entry = Entry_Serialize | Entry_Deserialize
+export type ExecutableManifest = ExecutableManifest_Serialize | ExecutableManifest_Deserialize
 
-export type Entry_Deserialize = {
-  entryId: string
-  playlistId: string
-  order: number
-  song: Song_Deserialize
-  trackId?: string | null
-  mode?: string | null
-  revision: string
-  message?: string | null
+export type ExecutableManifest_Deserialize = {
+  format: string
+  id: string
+  version: string
+  hostApiVersion: number
+  minAppVersion: string
+  platforms: Platform[]
+  minWebView?: Partial<{[key in Platform]: string}> | null
+  entry?: string | null
+  permissions: PermissionRequest_Deserialize[]
+  dependencies?: Dependency_Deserialize[]
+  contributes?: {[key in string]: Value}
 }
 
-export type Entry_Serialize = {
-  entryId: string
-  playlistId: string
-  order: number
-  song: Song_Serialize
-  trackId?: string
-  mode?: string
-  revision: string
-  message?: string
+export type ExecutableManifest_Serialize = {
+  format: string
+  id: string
+  version: string
+  hostApiVersion: number
+  minAppVersion: string
+  platforms: Platform[]
+  minWebView?: Partial<{[key in Platform]: string}>
+  entry: string | null
+  permissions: PermissionRequest_Serialize[]
+  dependencies?: Dependency_Serialize[]
+  contributes?: {[key in string]: Value}
 }
 
 export type ExternalPlaylist = ExternalPlaylist_Serialize | ExternalPlaylist_Deserialize
@@ -602,6 +822,28 @@ export type ExternalPlaylist_Serialize = {
 }
 
 export type ExternalSong = ExternalSong_Serialize | ExternalSong_Deserialize
+
+export type ExternalSongFields = ExternalSongFields_Serialize | ExternalSongFields_Deserialize
+
+export type ExternalSongFields_Deserialize = {
+  provider?: string
+  songId: string
+  title: string
+  artists: string[]
+  album?: string | null
+  coverUrl?: string | null
+  durationSeconds?: number | null
+}
+
+export type ExternalSongFields_Serialize = {
+  provider: string
+  songId: string
+  title: string
+  artists: string[]
+  album: string | null
+  coverUrl: string | null
+  durationSeconds: number | null
+}
 
 export type ExternalSong_Deserialize = {
   sourceId: string
@@ -881,6 +1123,18 @@ export type Folder = {
   scope: string
 }
 
+export type Grant = Grant_Serialize | Grant_Deserialize
+
+export type Grant_Deserialize = {
+  name: string
+  scope?: Value | null
+}
+
+export type Grant_Serialize = {
+  name: string
+  scope?: Value
+}
+
 export type Health = {
   app: string
   database: string
@@ -889,6 +1143,41 @@ export type Health = {
 
 export type HistoryPresence = {
   canSync: boolean
+}
+
+export type HotSearchBadge = 'hot' | 'new' | 'viral' | 'rising'
+
+export type HotSearchChart = HotSearchChart_Serialize | HotSearchChart_Deserialize
+
+export type HotSearchChart_Deserialize = {
+  items: HotSearchItem_Deserialize[]
+  stale: boolean
+}
+
+export type HotSearchChart_Serialize = {
+  items: HotSearchItem_Serialize[]
+  stale: boolean
+}
+
+export type HotSearchItem = HotSearchItem_Serialize | HotSearchItem_Deserialize
+
+export type HotSearchItem_Deserialize = {
+  keyword: string
+  title?: string | null
+  badge?: HotSearchBadge | null
+}
+
+export type HotSearchItem_Serialize = {
+  keyword: string
+  title?: string
+  badge?: HotSearchBadge
+}
+
+export type HotSearchSource = 'bilibili' | 'netease' | 'qq'
+
+export type IconThemeSelection = {
+  plugin: string
+  id: string
 }
 
 export type ImportEntry = ImportEntry_Serialize | ImportEntry_Deserialize
@@ -905,6 +1194,42 @@ export type ImportEntry_Serialize = {
   metadata: MetadataPatch_Serialize | null
   replaceTrackId: string | null
   originalPosition: number | null
+}
+
+export type ImportedEntriesSnapshot = ImportedEntriesSnapshot_Serialize | ImportedEntriesSnapshot_Deserialize
+
+export type ImportedEntriesSnapshot_Deserialize = {
+  session: string
+  entries: ImportedEntry_Deserialize[]
+}
+
+export type ImportedEntriesSnapshot_Serialize = {
+  session: string
+  entries: ImportedEntry_Serialize[]
+}
+
+export type ImportedEntry = ImportedEntry_Serialize | ImportedEntry_Deserialize
+
+export type ImportedEntry_Deserialize = {
+  entryId: string
+  playlistId: string
+  order: number
+  song: Song_Deserialize
+  trackId?: string | null
+  mode?: string | null
+  revision: string
+  message?: string | null
+}
+
+export type ImportedEntry_Serialize = {
+  entryId: string
+  playlistId: string
+  order: number
+  song: Song_Serialize
+  trackId?: string
+  mode?: string
+  revision: string
+  message?: string
 }
 
 export type Input = Input_Serialize | Input_Deserialize
@@ -953,6 +1278,88 @@ export type Input_Serialize = {
   domain?: Domain
   pluginId?: string
   pluginVersion?: string
+}
+
+export type InstallPlan = InstallPlan_Serialize | InstallPlan_Deserialize
+
+export type InstallPlan_Deserialize = {
+  id: string
+  snapshotDigest: string
+  installRevision: string
+  packages: PlanItem_Deserialize[]
+  optionalIds: string[]
+  skipped: {[key in string]: string}
+}
+
+export type InstallPlan_Serialize = {
+  id: string
+  snapshotDigest: string
+  installRevision: string
+  packages: PlanItem_Serialize[]
+  optionalIds: string[]
+  skipped: {[key in string]: string}
+}
+
+export type Installed = Installed_Serialize | Installed_Deserialize
+
+export type InstalledExecutableView = InstalledExecutableView_Serialize | InstalledExecutableView_Deserialize
+
+export type InstalledExecutableView_Deserialize = {
+  id: string
+  version: string
+  entry?: DesktopEntry_Deserialize | null
+  manifest?: ExecutableManifest_Deserialize | null
+  enabled: boolean
+  trusted: boolean
+  authorityIssue?: string | null
+  compatible: boolean
+  revoked: boolean
+  grants: Grant_Deserialize[]
+  pinned: boolean
+  previousVersion?: string | null
+}
+
+export type InstalledExecutableView_Serialize = {
+  id: string
+  version: string
+  entry: DesktopEntry_Serialize | null
+  manifest: ExecutableManifest_Serialize | null
+  enabled: boolean
+  trusted: boolean
+  authorityIssue?: string
+  compatible: boolean
+  revoked: boolean
+  grants: Grant_Serialize[]
+  pinned: boolean
+  previousVersion: string | null
+}
+
+export type InstalledView = InstalledView_Serialize | InstalledView_Deserialize
+
+export type InstalledView_Deserialize = {
+  revoked: boolean
+  compatible: boolean
+  trusted: boolean
+} & Installed_Deserialize
+
+export type InstalledView_Serialize = {
+  revoked: boolean
+  compatible: boolean
+  trusted: boolean
+} & Installed_Serialize
+
+export type Installed_Deserialize = {
+  entry: PluginManifestEntry_Deserialize
+  package: Package
+  enabled: boolean
+  package_bytes?: string | null
+}
+
+export type Installed_Serialize = {
+  entry: PluginManifestEntry_Serialize
+  package: Package
+  enabled: boolean
+  package_bytes?: string
 }
 
 export type JobState = 'running' | 'paused' | 'completed' | 'cancelled'
@@ -1091,6 +1498,22 @@ export type LyricSearchResult_Serialize = {
   warning: string | null
 }
 
+export type ManifestView = ManifestView_Serialize | ManifestView_Deserialize
+
+export type ManifestView_Deserialize = {
+  manifest: Value
+  grants: Grant_Deserialize[]
+}
+
+export type ManifestView_Serialize = {
+  manifest: Value
+  grants: Grant_Serialize[]
+}
+
+export type MarketStats = {
+  myRatings: {[key in string]: number}
+} & PublicStats
+
 export type MatchLease = {
   folderId: number
   runId: string
@@ -1143,7 +1566,30 @@ export type MetadataPatch_Serialize = {
   coverUrl: string | null
 }
 
+export type NativeConnection = {
+  reference: string
+  provider: string
+  label: string
+  storageKey: string
+}
+
 export type Outcome = 'started' | 'succeeded' | 'failed' | 'skipped' | 'cancelled'
+
+export type Package = {
+  schemaVersion: number
+  id: string
+  version: string
+  contribution: Contribution
+}
+
+export type PageBounds = {
+  x: number | null
+  y: number | null
+  width: number | null
+  height: number | null
+}
+
+export type PageMotion = 'exit'
 
 export type PauseReason = 'rateLimited' | 'verificationRequired' | 'authRequired' | 'network' | 'user' | 'other'
 
@@ -1158,6 +1604,68 @@ export type PendingVideo_Serialize = {
   bvid: string
   tracks?: TrackInput_Serialize[]
 }
+
+export type Permission = 'recommendation-account'
+
+export type PermissionRequest = PermissionRequest_Serialize | PermissionRequest_Deserialize
+
+export type PermissionRequest_Deserialize = {
+  name: string
+  required?: boolean
+  platforms?: Platform[] | null
+  scope?: Value | null
+}
+
+export type PermissionRequest_Serialize = {
+  name: string
+  required: boolean
+  platforms?: Platform[]
+  scope?: Value
+}
+
+export type PlanConsent = PlanConsent_Serialize | PlanConsent_Deserialize
+
+export type PlanConsent_Deserialize = {
+  id: string
+  target: string
+  version: string
+  omitted?: string[]
+  grants?: {[key in string]: Grant_Deserialize[]}
+}
+
+export type PlanConsent_Serialize = {
+  id: string
+  target: string
+  version: string
+  omitted: string[]
+  grants: {[key in string]: Grant_Serialize[]}
+}
+
+export type PlanItem = PlanItem_Serialize | PlanItem_Deserialize
+
+export type PlanItem_Deserialize = {
+  id: string
+  name: string
+  author: Author_Deserialize
+  version: string
+  digest: string
+  required: boolean
+  alreadyActive: boolean
+  permissions: PermissionRequest_Deserialize[]
+}
+
+export type PlanItem_Serialize = {
+  id: string
+  name: string
+  author: Author_Serialize
+  version: string
+  digest: string
+  required: boolean
+  alreadyActive: boolean
+  permissions: PermissionRequest_Serialize[]
+}
+
+export type Platform = 'macos' | 'windows' | 'linux' | 'ios' | 'android' | 'car' | 'harmony'
 
 export type PlaybackCheckpoint = {
   seconds: number | null
@@ -1219,6 +1727,80 @@ export type PlaylistRecord_Serialize = {
   biliFolderId?: number
 }
 
+export type PluginFailure = PluginFailure_Serialize | PluginFailure_Deserialize
+
+export type PluginFailure_Deserialize = {
+  code: string
+  message: string
+  retryAtMs?: number | null
+  field?: string | null
+}
+
+export type PluginFailure_Serialize = {
+  code: string
+  message: string
+  retryAtMs?: number
+  field?: string
+}
+
+export type PluginManifestEntry = PluginManifestEntry_Serialize | PluginManifestEntry_Deserialize
+
+export type PluginManifestEntry_Deserialize = {
+  id: string
+  name: string
+  description: string
+  author: string
+  category: Category
+  keywords: string[]
+  icon?: string | null
+  screenshots?: string[]
+  releases: Release[]
+}
+
+export type PluginManifestEntry_Serialize = {
+  id: string
+  name: string
+  description: string
+  author: string
+  category: Category
+  keywords: string[]
+  icon?: string
+  screenshots: string[]
+  releases: Release[]
+}
+
+export type PluginSnapshot = PluginSnapshot_Serialize | PluginSnapshot_Deserialize
+
+export type PluginSnapshot_Deserialize = {
+  catalog?: Catalog_Deserialize | null
+  status: Status
+  installed: InstalledView_Deserialize[]
+  platform: Platform
+  appVersion: string
+  executableHost: boolean
+  executablePermissions: string[]
+  webViewVersion?: string | null
+  development: boolean
+  desktopCatalog?: DesktopCatalog_Deserialize | null
+  desktopInstalled: InstalledExecutableView_Deserialize[]
+  selectedIconTheme?: IconThemeSelection | null
+}
+
+export type PluginSnapshot_Serialize = {
+  catalog: Catalog_Serialize | null
+  status: Status
+  installed: InstalledView_Serialize[]
+  platform: Platform
+  appVersion: string
+  executableHost: boolean
+  executablePermissions: string[]
+  webViewVersion?: string
+  development: boolean
+  desktopCatalog: DesktopCatalog_Serialize | null
+  desktopInstalled: InstalledExecutableView_Serialize[]
+  selectedIconTheme: IconThemeSelection | null
+}
+
 export type Preference = Preference_Serialize | Preference_Deserialize
 
 export type Preference_Deserialize = {
@@ -1264,6 +1846,14 @@ export type Progress_Serialize = {
   done: number
   total: number
 } & Counts
+
+export type Provider = 'bilibili' | 'netease' | 'qq'
+
+export type PublicStats = {
+  counts: {[key in string]: number}
+  ratings: {[key in string]: RatingSummary}
+  available: boolean
+}
 
 export type QrGenerateResponse = {
   attemptId: string
@@ -1317,6 +1907,15 @@ export type QualityOption_Serialize = {
 export type QualityPreferences = {
   audioId: number
   videoHeight: number
+}
+
+export type Rated = {
+  score: number
+} & RatingSummary
+
+export type RatingSummary = {
+  average: number | null
+  count: number
 }
 
 export type RecommendationBindingRef = {
@@ -1487,10 +2086,38 @@ export type Record_Serialize = {
   event: Input_Serialize
 }
 
+export type Release = {
+  version: string
+  minAppVersion: string
+  platforms: Platform[]
+  permissions: Permission[]
+  changelog: string[]
+  sha256: string
+  size: number
+}
+
+export type Revocation = {
+  id: string
+  version: string
+}
+
+export type RollbackPreview = {
+  revision: string
+  version: string
+  settingsKeys: string[]
+  otherAccounts: number
+}
+
 export type Rule = {
   scope: string
   target: string
   hidden: boolean
+}
+
+export type RuntimeStatus = {
+  running: boolean
+  coolingDown: boolean
+  safeMode: boolean
 }
 
 export type SaveLyricsInput = SaveLyricsInput_Serialize | SaveLyricsInput_Deserialize
@@ -1638,16 +2265,55 @@ export type SeedRow_Serialize = {
   song: Song_Serialize
 }
 
-export type Snapshot = Snapshot_Serialize | Snapshot_Deserialize
+export type ServiceAuth = {kind: 'oauth2-pkce'; authorizeUrl: string; tokenUrl: string; clientId: string; scopes: string[]} | {kind: 'api-key'; promptLabel: string; header: string}
 
-export type Snapshot_Deserialize = {
-  session: string
-  entries: Entry_Deserialize[]
+export type ServiceDescriptor = ServiceDescriptor_Serialize | ServiceDescriptor_Deserialize
+
+export type ServiceDescriptor_Deserialize = {
+  id: string
+  label: string
+  auth: ServiceAuth
+  routes: ServiceRoute_Deserialize[]
 }
 
-export type Snapshot_Serialize = {
-  session: string
-  entries: Entry_Serialize[]
+export type ServiceDescriptor_Serialize = {
+  id: string
+  label: string
+  auth: ServiceAuth
+  routes: ServiceRoute_Serialize[]
+}
+
+export type ServiceRoute = ServiceRoute_Serialize | ServiceRoute_Deserialize
+
+export type ServiceRoute_Deserialize = {
+  id: string
+  origin: string
+  pathTemplate: string
+  method: string
+  parameters: string[]
+  response: string[]
+  guest?: boolean
+}
+
+export type ServiceRoute_Serialize = {
+  id: string
+  origin: string
+  pathTemplate: string
+  method: string
+  parameters: string[]
+  response: string[]
+  guest?: boolean
+}
+
+export type SettingsSnapshot = {
+  version: number
+  revision: string
+  values: {[key in string]: Value}
+}
+
+export type SettingsUpdate = {
+  expectedRevision: string
+  patch: {[key in string]: Value}
 }
 
 export type Song = Song_Serialize | Song_Deserialize
@@ -1692,6 +2358,8 @@ export type SourceTitleContext_Serialize = {
   chapterContext: boolean
 }
 
+export type Status = 'online' | 'cached' | 'expired' | 'unavailable' | 'unconfigured'
+
 export type Step =
   | 'resolve'
   | 'source'
@@ -1725,6 +2393,31 @@ export type Step =
   | 'plugin-render'
   | 'plugin-deactivate'
   | 'plugin-exit'
+
+export type StorageOperation = StorageOperation_Serialize | StorageOperation_Deserialize
+
+export type StorageOperation_Deserialize = {kind: 'get'; keys: string[]} | {kind: 'scan'; prefix: string; cursor?: string | null} | {kind: 'commit'; patch: StoragePatch_Deserialize}
+
+export type StorageOperation_Serialize = {kind: 'get'; keys: string[]} | {kind: 'scan'; prefix: string; cursor: string | null} | {kind: 'commit'; patch: StoragePatch_Serialize}
+
+export type StoragePatch = StoragePatch_Serialize | StoragePatch_Deserialize
+
+export type StoragePatch_Deserialize = {
+  set?: {[key in string]: Value}
+  delete?: string[]
+  expected?: {[key in string]: string | null}
+}
+
+export type StoragePatch_Serialize = {
+  set: {[key in string]: Value}
+  delete: string[]
+  expected: {[key in string]: string | null}
+}
+
+export type StorageRow = {
+  value: Value
+  revision: string
+}
 
 export type StoredLyrics = {
   trackId: string
@@ -1779,6 +2472,16 @@ export type SubtitleLine = {
   timeMs: number
   endTimeMs: number
   text: string
+}
+
+export type ThemeTokens = {
+  accent: string
+}
+
+export type ThemeView = {
+  id: string
+  document: Value
+  assets: {[key in string]: string}
 }
 
 export type TrackInput = TrackInput_Serialize | TrackInput_Deserialize
@@ -1985,4 +2688,22 @@ export type VideoSource = {
   mimeType: string
   codecs: string
   bandwidth: number
+}
+
+export type ViewLayout = ViewLayout_Serialize | ViewLayout_Deserialize
+
+export type ViewLayout_Deserialize = {
+  revision: number
+  bounds?: PageBounds | null
+  clipRight?: number | null
+  focus?: boolean
+  motion?: PageMotion | null
+}
+
+export type ViewLayout_Serialize = {
+  revision: number
+  bounds: PageBounds | null
+  clipRight: number | null
+  focus: boolean
+  motion: PageMotion | null
 }
