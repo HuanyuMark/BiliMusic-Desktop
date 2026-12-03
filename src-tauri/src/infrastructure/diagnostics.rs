@@ -65,6 +65,7 @@ pub enum Step {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
+#[serde(rename = "DiagnosticOutcome")]
 #[serde(rename_all = "kebab-case")]
 pub enum Outcome {
     Started,

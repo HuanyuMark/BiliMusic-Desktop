@@ -239,6 +239,45 @@ export const commands = {
   extensionEnrichTrack: (expectedAccountSession: string, expectedVersion: string, track: TrackInput_Deserialize, song: ExternalSongFields_Deserialize, fields: string[], options?: InvokeOptions) =>
     __TAURI_INVOKE<EnrichedTrack_Serialize>('extension_enrich_track', {expectedAccountSession, expectedVersion, track, song, fields}, options),
   hotSearchChart: (source: HotSearchSource, options?: InvokeOptions) => __TAURI_INVOKE<HotSearchChart_Serialize>('hot_search_chart', {source}, options),
+  syncBackground: (hint: Hint, bulkImport: boolean | null, options?: InvokeOptions) => __TAURI_INVOKE<Report_Serialize>('sync_background', {hint, bulkImport}, options),
+  /**  Rolling 30-day payload estimates, including unsuccessful exchanges. */
+  syncDiagnostics: (options?: InvokeOptions) => __TAURI_INVOKE<Diagnostic[]>('sync_diagnostics', undefined, options),
+  syncDevices: (refresh: boolean | null, options?: InvokeOptions) => __TAURI_INVOKE<Row_Serialize[]>('sync_devices', {refresh}, options),
+  syncRetireDevice: (deviceId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>('sync_retire_device', {deviceId}, options),
+  localDataBuildBundle: (expectedEpoch: string, options?: InvokeOptions) => __TAURI_INVOKE<Bundle>('local_data_build_bundle', {expectedEpoch}, options),
+  localDataExportToDirectory: (directory: string, expectedEpoch: string, options?: InvokeOptions) => __TAURI_INVOKE<string>('local_data_export_to_directory', {directory, expectedEpoch}, options),
+  localDataImportDirectory: (directory: string, mode: ImportMode, expectedEpoch: string, expectedSha256: string, options?: InvokeOptions) => __TAURI_INVOKE<ImportResult>('local_data_import_directory', {directory, mode, expectedEpoch, expectedSha256}, options),
+  localDataImportPayload: (manifestJson: string, backupJson: string, mode: ImportMode, expectedEpoch: string, expectedSha256: string, options?: InvokeOptions) => __TAURI_INVOKE<ImportResult>('local_data_import_payload', {manifestJson, backupJson, mode, expectedEpoch, expectedSha256}, options),
+  localDataPreviewImportDirectory: (directory: string, options?: InvokeOptions) => __TAURI_INVOKE<LocalDataPreview>('local_data_preview_import_directory', {directory}, options),
+  localDataPreviewImportPayload: (manifestJson: string, backupJson: string, options?: InvokeOptions) => __TAURI_INVOKE<LocalDataPreview>('local_data_preview_import_payload', {manifestJson, backupJson}, options),
+  syncArchiveInvalidTrackReferences: (revision: string, options?: InvokeOptions) => __TAURI_INVOKE<string>('sync_archive_invalid_track_references', {revision}, options),
+  listeningSync: (automatic: boolean | null, options?: InvokeOptions) => __TAURI_INVOKE<boolean>('listening_sync', {automatic}, options),
+  listeningSyncConfigure: (uid: string, enabled: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>('listening_sync_configure', {uid, enabled}, options),
+  syncConflictOptions: (options?: InvokeOptions) => __TAURI_INVOKE<ConflictMenu>('sync_conflict_options', undefined, options),
+  /**
+   *  Deprecated flat-argument form of [`sync_connect_v2`], kept for plugin and
+   *  older frontend builds. New callers must use the `_v2` command.
+   */
+  syncConnect: (settings: Config_Deserialize, username: string, password: string, consent: boolean, options?: InvokeOptions) => __TAURI_INVOKE<SyncStatus_Serialize>('sync_connect', {settings, username, password, consent}, options),
+  syncConnectV2: (request: SyncConnectRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<SyncStatus_Serialize>('sync_connect_v2', {request}, options),
+  syncCurrentTrack: (trackId: string, options?: InvokeOptions) => __TAURI_INVOKE<TrackRecord_Serialize | null>('sync_current_track', {trackId}, options),
+  syncDeleteCloud: (options?: InvokeOptions) => __TAURI_INVOKE<null>('sync_delete_cloud', undefined, options),
+  syncDisconnect: (options?: InvokeOptions) => __TAURI_INVOKE<null>('sync_disconnect', undefined, options),
+  syncExport: (options?: InvokeOptions) => __TAURI_INVOKE<string>('sync_export', undefined, options),
+  syncHydrateSources: (expectedAccountSession: string, trackIds: string[] | null, titleIds: string[] | null, options?: InvokeOptions) => __TAURI_INVOKE<number>('sync_hydrate_sources', {expectedAccountSession, trackIds, titleIds}, options),
+  syncImportGuest: (options?: InvokeOptions) => __TAURI_INVOKE<number>('sync_import_guest', undefined, options),
+  syncNow: (resolution: string | null, preview: boolean | null, automatic: boolean | null, options?: InvokeOptions) => __TAURI_INVOKE<SyncOutcome_Serialize>('sync_now', {resolution, preview, automatic}, options),
+  syncPause: (paused: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>('sync_pause', {paused}, options),
+  syncStatus: (options?: InvokeOptions) => __TAURI_INVOKE<SyncStatus_Serialize>('sync_status', undefined, options),
+  diagnosticEnvironment: (options?: InvokeOptions) => __TAURI_INVOKE<DiagnosticEnvironment_Serialize>('diagnostic_environment', undefined, options),
+  diagnosticsClear: (expectedAccountSession: string, options?: InvokeOptions) => __TAURI_INVOKE<null>('diagnostics_clear', {expectedAccountSession}, options),
+  diagnosticsReady: (options?: InvokeOptions) => __TAURI_INVOKE<void>('diagnostics_ready', undefined, options),
+  diagnosticsRecent: (expectedAccountSession: string, operation: string | null, area: Area | null, options?: InvokeOptions) => __TAURI_INVOKE<Record_Serialize[]>('diagnostics_recent', {expectedAccountSession, operation, area}, options),
+  diagnosticsRecord: (expectedAccountSession: string | null, event: Input_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>('diagnostics_record', {expectedAccountSession, event}, options),
+  diagnosticsSaveReport: (expectedAccountSession: string, operation: string | null, area: Area | null, options?: InvokeOptions) => __TAURI_INVOKE<boolean>('diagnostics_save_report', {expectedAccountSession, operation, area}, options),
+  localPlaylistPick: (options?: InvokeOptions) => __TAURI_INVOKE<ExternalPlaylist_Serialize | null>('local_playlist_pick', undefined, options),
+  appDownloadUpdate: (requestId: string, onProgress: Channel<UpdateProgress_Deserialize>, options?: InvokeOptions) => __TAURI_INVOKE<null>('app_download_update', {requestId, onProgress}, options),
+  appInstallUpdate: (requestId: string, options?: InvokeOptions) => __TAURI_INVOKE<string>('app_install_update', {requestId}, options),
   contentVisibility: (options?: InvokeOptions) => __TAURI_INVOKE<Value>('content_visibility', undefined, options),
   contentVisibilitySave: (expectedSession: string, changes: Rule[], options?: InvokeOptions) => __TAURI_INVOKE<null>('content_visibility_save', {expectedSession, changes}, options)
 }
@@ -339,11 +378,23 @@ export type BiliVideoSourceRequest_Serialize = {
   compatible: boolean | null
 }
 
+export type Bundle = {
+  folderName: string
+  manifestJson: string
+  backupJson: string
+  counts: LocalDataCounts
+}
+
 export type CacheStatus = {
   limitBytes: number
   usedBytes: number
   tracks: number
   completeTracks: number
+}
+
+export type CandidateOption = {
+  cell: Cell
+  label: string
 }
 
 export type Catalog = Catalog_Serialize | Catalog_Deserialize
@@ -387,6 +438,8 @@ export type Catalog_Serialize = {
 }
 
 export type Category = 'hot-search' | 'recommendation' | 'theme'
+
+export type Cell = {type: 'value'; value: Value} | {type: 'missing'}
 
 export type Change = Change_Serialize | Change_Deserialize
 
@@ -503,6 +556,42 @@ export type CommentPage = {
   total: number
 }
 
+export type Config = Config_Serialize | Config_Deserialize
+
+export type Config_Deserialize = {
+  enabled: boolean
+  provider: string
+  uid: string
+  url: string
+  history: boolean
+  statistics?: boolean
+  initialized?: boolean
+  deviceId?: string
+}
+
+export type Config_Serialize = {
+  enabled: boolean
+  provider: string
+  uid: string
+  url: string
+  history: boolean
+  statistics: boolean
+  initialized: boolean
+  deviceId: string
+}
+
+export type Conflict = {
+  key: string
+  field: string
+  local: Value
+  remote: Value
+}
+
+export type ConflictMenu = {
+  token: string
+  options: {[key in string]: CandidateOption[]}
+}
+
 export type ConnectionInfo = ConnectionInfo_Serialize | ConnectionInfo_Deserialize
 
 export type ConnectionInfo_Deserialize = {
@@ -520,15 +609,6 @@ export type ConnectionInfo_Serialize = {
 }
 
 export type Contribution = {kind: 'rankedList'; provider: Provider} | {kind: 'recommendation'; provider: Provider} | {kind: 'theme'; tokens: ThemeTokens}
-
-export type Counts = {
-  matched: number
-  skipped: number
-  failed: number
-  protected: number
-  unmatched: number
-  conflicts: number
-}
 
 /**
  *  Arguments for [`bili_creator_catalog_v2`].
@@ -677,6 +757,69 @@ export type DesktopRelease_Serialize = {
   sha256: string
   size: number
 }
+
+export type Device = Device_Serialize | Device_Deserialize
+
+export type DeviceStatus = 'ready' | 'waiting' | 'retired' | 'dormant' | 'unknown' | 'empty'
+
+export type Device_Deserialize = {
+  id: string
+  name: string
+  platform: string
+  ready: boolean
+  hasData: boolean
+  retired: boolean
+  /**  Server time of a capability heartbeat or a changed source, not last local GET. */
+  lastActivity?: number | null
+  sources: {[key in string]: string}
+}
+
+export type Device_Serialize = {
+  id: string
+  name: string
+  platform: string
+  ready: boolean
+  hasData: boolean
+  retired: boolean
+  /**  Server time of a capability heartbeat or a changed source, not last local GET. */
+  lastActivity: number | null
+  sources: {[key in string]: string}
+}
+
+export type Diagnostic = {
+  domain: string
+  requests: number
+  uploadedBytes: number
+  downloadedBytes: number
+  cacheHits: number
+  failedRequests: number
+}
+
+export type DiagnosticEnvironment = DiagnosticEnvironment_Serialize | DiagnosticEnvironment_Deserialize
+
+export type DiagnosticEnvironment_Deserialize = {
+  osName?: string | null
+  osVersion?: string | null
+  osBuild?: string | null
+  apiLevel?: number | null
+  deviceModel?: string | null
+  architecture?: string | null
+  webviewVersion?: string | null
+  webviewPackage?: string | null
+}
+
+export type DiagnosticEnvironment_Serialize = {
+  osName: string | null
+  osVersion: string | null
+  osBuild: string | null
+  apiLevel: number | null
+  deviceModel: string | null
+  architecture: string | null
+  webviewVersion: string | null
+  webviewPackage: string | null
+}
+
+export type DiagnosticOutcome = 'started' | 'succeeded' | 'failed' | 'skipped' | 'cancelled'
 
 export type Domain = 'library' | 'statistics'
 
@@ -1141,6 +1284,8 @@ export type Health = {
   schemaVersion: number
 }
 
+export type Hint = 'tick' | 'data' | 'foreground' | 'online' | 'statistics' | 'configured'
+
 export type HistoryPresence = {
   canSync: boolean
 }
@@ -1196,6 +1341,12 @@ export type ImportEntry_Serialize = {
   originalPosition: number | null
 }
 
+export type ImportMode = 'merge' | 'overwrite'
+
+export type ImportResult = {
+  safetySnapshotPath: string
+}
+
 export type ImportedEntriesSnapshot = ImportedEntriesSnapshot_Serialize | ImportedEntriesSnapshot_Deserialize
 
 export type ImportedEntriesSnapshot_Deserialize = {
@@ -1238,7 +1389,7 @@ export type Input_Deserialize = {
   operation?: string
   area?: Area
   step?: Step
-  outcome?: Outcome
+  outcome?: DiagnosticOutcome
   code?: string | null
   initialCode?: string | null
   source?: Source | null
@@ -1261,7 +1412,7 @@ export type Input_Serialize = {
   operation: string
   area: Area
   step: Step
-  outcome: Outcome
+  outcome: DiagnosticOutcome
   code?: string
   initialCode?: string
   source?: Source
@@ -1375,6 +1526,8 @@ export type JobUpdate_Deserialize =
 
 export type JobUpdate_Serialize = {kind: 'resolve'; bvid: string; tracks: TrackInput_Serialize[]} | {kind: 'skipVideo'; bvid: string; outcome: VideoOutcome} | {kind: 'finishTrack'; bvid: string; trackId: string; outcome: TrackOutcome} | {kind: 'pause'; reason: PauseReason; retryAt: number | null} | {kind: 'cancel'}
 
+export type Kind = 'favorite' | 'playlist' | 'history'
+
 export type LibrarySummary = {
   tracks: number
   playlists: number
@@ -1397,15 +1550,44 @@ export type LinkedFolder_Serialize = {
   videos: FavoriteVideo_Serialize[]
 }
 
+export type LinkedMatchCounts = {
+  matched: number
+  skipped: number
+  failed: number
+  protected: number
+  unmatched: number
+  conflicts: number
+}
+
 export type LinkedMatchJob = LinkedMatchJob_Serialize | LinkedMatchJob_Deserialize
 
 export type LinkedMatchJob_Deserialize = {
   next?: PendingVideo_Deserialize | null
-} & Progress_Deserialize
+} & LinkedMatchProgress_Deserialize
 
 export type LinkedMatchJob_Serialize = {
   next?: PendingVideo_Serialize
-} & Progress_Serialize
+} & LinkedMatchProgress_Serialize
+
+export type LinkedMatchProgress = LinkedMatchProgress_Serialize | LinkedMatchProgress_Deserialize
+
+export type LinkedMatchProgress_Deserialize = {
+  runId: string
+  state: JobState
+  reason?: PauseReason | null
+  retryAt?: number | null
+  done: number
+  total: number
+} & LinkedMatchCounts
+
+export type LinkedMatchProgress_Serialize = {
+  runId: string
+  state: JobState
+  reason?: PauseReason
+  retryAt?: number
+  done: number
+  total: number
+} & LinkedMatchCounts
 
 export type LinkedMatchedCover = LinkedMatchedCover_Serialize | LinkedMatchedCover_Deserialize
 
@@ -1447,6 +1629,20 @@ export type LinkedRemoval_Serialize = {
   removed: string[]
   failed: LinkedRemovalFailure[]
 }
+
+export type LocalDataCounts = {
+  playlists: number
+  tracks: number
+  favorites: number
+  collections: number
+  chapters: number
+  lyrics: number
+  listeningRecords: number
+}
+
+export type LocalDataPreview = {
+  warnings: [string]
+} & Manifest
 
 export type LyricBiasWrite = LyricBiasWrite_Serialize | LyricBiasWrite_Deserialize
 
@@ -1496,6 +1692,17 @@ export type LyricSearchResult_Deserialize = {
 export type LyricSearchResult_Serialize = {
   candidates: LyricCandidate_Serialize[]
   warning: string | null
+}
+
+export type Manifest = {
+  schemaVersion: number
+  appVersion: string
+  exportedAt: string
+  accountScope: Scope
+  counts: LocalDataCounts
+  backupFile: string
+  backupSha256: string
+  backupSize: number
 }
 
 export type ManifestView = ManifestView_Serialize | ManifestView_Deserialize
@@ -1572,8 +1779,6 @@ export type NativeConnection = {
   label: string
   storageKey: string
 }
-
-export type Outcome = 'started' | 'succeeded' | 'failed' | 'skipped' | 'cancelled'
 
 export type Package = {
   schemaVersion: number
@@ -1773,7 +1978,7 @@ export type PluginSnapshot = PluginSnapshot_Serialize | PluginSnapshot_Deseriali
 
 export type PluginSnapshot_Deserialize = {
   catalog?: Catalog_Deserialize | null
-  status: Status
+  status: PluginStatus
   installed: InstalledView_Deserialize[]
   platform: Platform
   appVersion: string
@@ -1788,7 +1993,7 @@ export type PluginSnapshot_Deserialize = {
 
 export type PluginSnapshot_Serialize = {
   catalog: Catalog_Serialize | null
-  status: Status
+  status: PluginStatus
   installed: InstalledView_Serialize[]
   platform: Platform
   appVersion: string
@@ -1800,6 +2005,8 @@ export type PluginSnapshot_Serialize = {
   desktopInstalled: InstalledExecutableView_Serialize[]
   selectedIconTheme: IconThemeSelection | null
 }
+
+export type PluginStatus = 'online' | 'cached' | 'expired' | 'unavailable' | 'unconfigured'
 
 export type Preference = Preference_Serialize | Preference_Deserialize
 
@@ -1826,26 +2033,6 @@ export type PrepareRecommendationTrack_Serialize = {
   track: TrackInput_Serialize
   reference: RecommendationBindingRef
 }
-
-export type Progress = Progress_Serialize | Progress_Deserialize
-
-export type Progress_Deserialize = {
-  runId: string
-  state: JobState
-  reason?: PauseReason | null
-  retryAt?: number | null
-  done: number
-  total: number
-} & Counts
-
-export type Progress_Serialize = {
-  runId: string
-  state: JobState
-  reason?: PauseReason
-  retryAt?: number
-  done: number
-  total: number
-} & Counts
 
 export type Provider = 'bilibili' | 'netease' | 'qq'
 
@@ -2096,6 +2283,22 @@ export type Release = {
   size: number
 }
 
+export type Report = Report_Serialize | Report_Deserialize
+
+export type Report_Deserialize = {
+  library?: SyncOutcome_Deserialize | null
+  libraryError?: string | null
+  statistics: boolean
+  statisticsError?: string | null
+}
+
+export type Report_Serialize = {
+  library: SyncOutcome_Serialize | null
+  libraryError: string | null
+  statistics: boolean
+  statisticsError: string | null
+}
+
 export type Revocation = {
   id: string
   version: string
@@ -2107,6 +2310,18 @@ export type RollbackPreview = {
   settingsKeys: string[]
   otherAccounts: number
 }
+
+export type Row = Row_Serialize | Row_Deserialize
+
+export type Row_Deserialize = {
+  status: DeviceStatus
+  current: boolean
+} & Device_Deserialize
+
+export type Row_Serialize = {
+  status: DeviceStatus
+  current: boolean
+} & Device_Serialize
 
 export type Rule = {
   scope: string
@@ -2154,6 +2369,8 @@ export type SavedChapters_Serialize = {
   revision: string
   chapters: SavedChapter[] | null
 }
+
+export type Scope = 'account' | 'guest'
 
 export type SearchItem = SearchItem_Serialize | SearchItem_Deserialize
 
@@ -2358,8 +2575,6 @@ export type SourceTitleContext_Serialize = {
   chapterContext: boolean
 }
 
-export type Status = 'online' | 'cached' | 'expired' | 'unavailable' | 'unconfigured'
-
 export type Step =
   | 'resolve'
   | 'source'
@@ -2474,6 +2689,91 @@ export type SubtitleLine = {
   text: string
 }
 
+/**  Arguments for [`sync_connect_v2`]. */
+export type SyncConnectRequest = SyncConnectRequest_Serialize | SyncConnectRequest_Deserialize
+
+/**  Arguments for [`sync_connect_v2`]. */
+export type SyncConnectRequest_Deserialize = {
+  settings: Config_Deserialize
+  username: string
+  password: string
+  consent: boolean
+}
+
+/**  Arguments for [`sync_connect_v2`]. */
+export type SyncConnectRequest_Serialize = {
+  settings: Config_Serialize
+  username: string
+  password: string
+  consent: boolean
+}
+
+export type SyncOutcome = SyncOutcome_Serialize | SyncOutcome_Deserialize
+
+export type SyncOutcome_Deserialize = {
+  skipped: boolean
+  conflicts: Conflict[]
+  visibilityError?: string | null
+  importError?: string | null
+  chaptersError?: string | null
+  favoriteOrderError?: string | null
+  records: number
+  bytes: number
+  changed: boolean
+}
+
+export type SyncOutcome_Serialize = {
+  skipped: boolean
+  conflicts: Conflict[]
+  visibilityError: string | null
+  importError: string | null
+  chaptersError: string | null
+  favoriteOrderError: string | null
+  records: number
+  bytes: number
+  changed: boolean
+}
+
+export type SyncRepairEntry = {
+  kind: Kind
+  trackId: string
+  label: string
+}
+
+export type SyncRepairPreview = {
+  revision: string
+  total: number
+  entries: SyncRepairEntry[]
+}
+
+export type SyncStatus = SyncStatus_Serialize | SyncStatus_Deserialize
+
+export type SyncStatus_Deserialize = {
+  visibilityError?: string | null
+  importError?: string | null
+  chaptersError?: string | null
+  favoriteOrderError?: string | null
+  localError?: string | null
+  trackRepair?: SyncRepairPreview | null
+  config: Config_Deserialize
+  lastSuccess?: string | null
+  records: number
+  bytes: number
+}
+
+export type SyncStatus_Serialize = {
+  visibilityError: string | null
+  importError: string | null
+  chaptersError: string | null
+  favoriteOrderError: string | null
+  localError: string | null
+  trackRepair: SyncRepairPreview | null
+  config: Config_Serialize
+  lastSuccess: string | null
+  records: number
+  bytes: number
+}
+
 export type ThemeTokens = {
   accent: string
 }
@@ -2585,6 +2885,20 @@ export type TrackedFeedback_Serialize = {
   title: string
   description?: string
   createdAt: string
+}
+
+export type UpdateProgress = UpdateProgress_Serialize | UpdateProgress_Deserialize
+
+export type UpdateProgress_Deserialize = {
+  phase: string
+  received: number
+  total?: number | null
+}
+
+export type UpdateProgress_Serialize = {
+  phase: string
+  received: number
+  total: number | null
 }
 
 export type UpdateRelease = UpdateRelease_Serialize | UpdateRelease_Deserialize
