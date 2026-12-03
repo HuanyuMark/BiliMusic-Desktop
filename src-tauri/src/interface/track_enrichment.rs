@@ -17,7 +17,7 @@ pub struct EnrichedTrack {
     pub(super) changed: bool,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct ExternalSongFields {
     #[serde(default = "default_song_provider")]
@@ -36,6 +36,7 @@ fn default_song_provider() -> String {
 
 #[cfg(any(desktop, target_os = "ios", target_os = "android", target_env = "ohos"))]
 #[tauri::command]
+#[specta::specta]
 pub fn extension_enrich_track(
     window: tauri::WebviewWindow,
     library: State<'_, Database>,

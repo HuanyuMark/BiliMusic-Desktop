@@ -96,7 +96,7 @@ pub enum PluginError {
     RatingUnavailable,
 }
 
-#[derive(Clone, Copy, Serialize)]
+#[derive(Clone, Copy, Serialize, specta::Type)]
 #[serde(rename_all = "lowercase")]
 enum Status {
     Online,
@@ -106,7 +106,7 @@ enum Status {
     Unconfigured,
 }
 
-#[derive(Clone, Deserialize, Serialize)]
+#[derive(Clone, Deserialize, Serialize, specta::Type)]
 struct Installed {
     entry: Entry,
     package: Package,
@@ -115,7 +115,7 @@ struct Installed {
     package_bytes: Option<String>,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 struct InstalledView {
     #[serde(flatten)]
@@ -125,7 +125,8 @@ struct InstalledView {
     trusted: bool,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
+#[serde(rename = "PluginSnapshot")]
 #[serde(rename_all = "camelCase")]
 pub struct Snapshot {
     catalog: Option<Catalog>,

@@ -8,6 +8,7 @@ use crate::{
 use serde::Serialize;
 use tauri::State;
 #[derive(Serialize, specta::Type)]
+#[serde(rename = "ImportedEntriesSnapshot")]
 #[serde(rename_all = "camelCase")]
 pub struct Snapshot {
     session: String,

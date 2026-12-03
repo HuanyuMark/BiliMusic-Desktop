@@ -44,6 +44,7 @@ pub struct Value {
     pub legacy: bool,
 }
 #[derive(Debug, Clone, Serialize, specta::Type)]
+#[serde(rename = "ImportedEntry")]
 #[serde(rename_all = "camelCase")]
 pub struct Entry {
     pub entry_id: String,
