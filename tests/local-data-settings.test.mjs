@@ -33,9 +33,7 @@ const {
   format: 'cjs',
   platform: 'node',
   jsx: 'automatic',
-  // The CJS bundle has no import.meta; platform.ts only needs the env absent.
-  define: {'import.meta.env': '{}'},
-  external: ['react/jsx-runtime', 'lucide-react'],
+  external: ['react/jsx-runtime', '../../shared/icons'],
   loader: {'.css': 'empty'},
   plugins: [
     {
@@ -83,7 +81,8 @@ function setup(inDesktopShell = true) {
     }
   }
   const mod = {exports: {}}
-  new Function('require', 'module', 'exports', 'fixture', output.text)(createRequire(import.meta.url), mod, mod.exports, fixture)
+  const require = createRequire(import.meta.url)
+  new Function('require', 'module', 'exports', 'fixture', output.text)(name => require(name === '../../shared/icons' ? 'lucide-react' : name), mod, mod.exports, fixture)
   const {LocalDataSettings, LocalBackupDialog} = mod.exports
   return {
     imports,

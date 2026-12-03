@@ -254,13 +254,13 @@
           "count": 2
         },
         "css-math-functions": {
-          "count": 12
+          "count": 16
         },
         "css-text-decoration-thickness": {
           "count": 1
         },
         "flexbox-gap": {
-          "count": 6
+          "count": 7
         }
       },
       "chrome91": {
@@ -273,7 +273,7 @@
           "count": 2
         },
         "flexbox-gap": {
-          "count": 6
+          "count": 7
         }
       }
     },
