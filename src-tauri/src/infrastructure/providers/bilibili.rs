@@ -243,14 +243,14 @@ pub struct DanmakuItem {
     pub text: String,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct QrLogin {
     pub key: String,
     pub url: String,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct QrLoginStatus {
     pub status: String,
@@ -259,7 +259,7 @@ pub struct QrLoginStatus {
     pub cookie_header: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct AccountProfile {
     pub logged_in: bool,
@@ -278,7 +278,7 @@ pub struct AccountProfile {
     pub vip_label: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, specta::Type)]
 pub struct FavoriteFolder {
     pub id: i64,
     pub title: String,
@@ -305,7 +305,7 @@ pub struct FavoriteVideo {
     pub attr: u64,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, specta::Type)]
 pub struct FavoritePage {
     #[serde(default)]
     pub medias: Option<Vec<FavoriteVideo>>,
@@ -318,7 +318,7 @@ struct FavoriteFoldersData {
     list: Option<Vec<FavoriteFolder>>,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct SubscribedSeason {
     pub reference: String,
@@ -328,7 +328,7 @@ pub struct SubscribedSeason {
     pub video_count: Option<u64>,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 #[serde(rename_all = "camelCase")]
 pub struct SubscribedSeasonPage {
     pub items: Vec<SubscribedSeason>,

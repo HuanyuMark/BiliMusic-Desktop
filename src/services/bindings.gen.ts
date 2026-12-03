@@ -134,11 +134,94 @@ export const commands = {
   playlistImportCommit: (expectedScope: string, expectedAccountSession: string | null, playlistId: string, name: string, entries: ImportEntry_Deserialize[], options?: InvokeOptions) =>
     __TAURI_INVOKE<PlaylistRecord_Serialize>('playlist_import_commit', {expectedScope, expectedAccountSession, playlistId, name, entries}, options),
   playlistImportScope: (options?: InvokeOptions) => __TAURI_INVOKE<string>('playlist_import_scope', undefined, options),
+  accountSession: (options?: InvokeOptions) => __TAURI_INVOKE<string>('account_session', undefined, options),
+  biliAccountProfile: (options?: InvokeOptions) => __TAURI_INVOKE<AccountProfile_Serialize>('bili_account_profile', undefined, options),
+  biliFavoriteFolders: (options?: InvokeOptions) => __TAURI_INVOKE<FavoriteFolder[]>('bili_favorite_folders', undefined, options),
+  biliFavoriteVideos: (folderId: number, page: number, options?: InvokeOptions) => __TAURI_INVOKE<FavoritePage_Serialize>('bili_favorite_videos', {folderId, page}, options),
+  biliLogout: (options?: InvokeOptions) => __TAURI_INVOKE<null>('bili_logout', undefined, options),
+  biliQrLoginGenerate: (options?: InvokeOptions) => __TAURI_INVOKE<QrLogin>('bili_qr_login_generate', undefined, options),
+  biliQrLoginPoll: (key: string, options?: InvokeOptions) => __TAURI_INVOKE<QrLoginStatus_Serialize>('bili_qr_login_poll', {key}, options),
+  biliSubscribedSeasons: (expectedAccountSession: string, page: number, options?: InvokeOptions) => __TAURI_INVOKE<SubscribedSeasonPage_Serialize>('bili_subscribed_seasons', {expectedAccountSession, page}, options),
+  confirmTrackedFeedback: (accountSession: string, localId: string, completionRevision: string, answer: FeedbackResolutionAnswer, reason: string | null, options?: InvokeOptions) =>
+    __TAURI_INVOKE<FeedbackStatus_Serialize>('confirm_tracked_feedback', {accountSession, localId, completionRevision, answer, reason}, options),
+  feedbackAccount: (options?: InvokeOptions) => __TAURI_INVOKE<FeedbackAccount | null>('feedback_account', undefined, options),
+  getFeedbackPolicy: (options?: InvokeOptions) => __TAURI_INVOKE<FeedbackPolicy>('get_feedback_policy', undefined, options),
+  getTrackedFeedbackStatus: (accountSession: string, localId: string, options?: InvokeOptions) => __TAURI_INVOKE<FeedbackStatus_Serialize>('get_tracked_feedback_status', {accountSession, localId}, options),
+  getTrackedFeedbackUpdates: (accountSession: string, options?: InvokeOptions) => __TAURI_INVOKE<TrackedFeedbackUpdate[]>('get_tracked_feedback_updates', {accountSession}, options),
+  listTrackedFeedback: (accountSession: string, options?: InvokeOptions) => __TAURI_INVOKE<TrackedFeedback_Serialize[]>('list_tracked_feedback', {accountSession}, options),
+  previewFeedbackDiagnostic: (accountSession: string, operation: string, throughAtMs: number | null, options?: InvokeOptions) => __TAURI_INVOKE<FeedbackDiagnostic_Serialize>('preview_feedback_diagnostic', {accountSession, operation, throughAtMs}, options),
+  submitAppFeedback: (input: FeedbackInput_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<FeedbackReceipt>('submit_app_feedback', {input}, options),
+  submitTrackedFeedbackFollowUp: (accountSession: string, localId: string, input: FeedbackFollowUpInput_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<FeedbackStatus_Serialize>('submit_tracked_feedback_follow_up', {accountSession, localId, input}, options),
+  neteaseQrLoginCancel: (attemptId: string, options?: InvokeOptions) => __TAURI_INVOKE<null>('netease_qr_login_cancel', {attemptId}, options),
+  neteaseQrLoginGenerate: (termsAccepted: boolean, options?: InvokeOptions) => __TAURI_INVOKE<QrGenerateResponse>('netease_qr_login_generate', {termsAccepted}, options),
+  neteaseQrLoginPoll: (attemptId: string, termsAccepted: boolean, options?: InvokeOptions) => __TAURI_INVOKE<QrPollResponse_Serialize>('netease_qr_login_poll', {attemptId, termsAccepted}, options),
+  /**
+   *  Opens the official NetEase login page in an isolated webview and waits for
+   *  the session cookie. This is the desktop path: the QR endpoint rejects the
+   *  client with business code 8821 on some networks, while a real browser
+   *  session works for the account and daily-recommendation endpoints.
+   *
+   *  Mobile presents the provider page in a separate native view.
+   */
+  neteaseWebLogin: (termsAccepted: boolean, options?: InvokeOptions) => __TAURI_INVOKE<RecommendationSourceRecord_Serialize>('netease_web_login', {termsAccepted}, options),
+  neteaseWebLoginCancel: (options?: InvokeOptions) => __TAURI_INVOKE<null>('netease_web_login_cancel', undefined, options),
+  recommendationBind: (sourceId: string, day: string, songId: string, track: Value, expectedEntryRevision: number, expectedToken: string, options?: InvokeOptions) => __TAURI_INVOKE<RecommendationSongRecord_Serialize>('recommendation_bind', {sourceId, day, songId, track, expectedEntryRevision, expectedToken}, options),
+  recommendationBindManual: (sourceId: string, day: string, songId: string, track: Value, expectedEntryRevision: number, expectedToken: string, options?: InvokeOptions) =>
+    __TAURI_INVOKE<RecommendationSongRecord_Serialize>('recommendation_bind_manual', {sourceId, day, songId, track, expectedEntryRevision, expectedToken}, options),
+  recommendationClearAll: (options?: InvokeOptions) => __TAURI_INVOKE<number>('recommendation_clear_all', undefined, options),
+  recommendationDaily: (sourceId: string, day: string, options?: InvokeOptions) => __TAURI_INVOKE<RecommendationSnapshotRecord_Serialize | null>('recommendation_daily', {sourceId, day}, options),
+  /**
+   *  Deprecated flat-argument form of [`recommendation_match_fail_v2`], kept for
+   *  plugin and older frontend builds. New callers must use the `_v2` command.
+   */
+  recommendationMatchFail: (sourceId: string, day: string, songId: string, matchState: string, errorCode: string | null, retryAt: number | null, expectedEntryRevision: number, expectedToken: string, options?: InvokeOptions) =>
+    __TAURI_INVOKE<RecommendationSongRecord_Serialize>('recommendation_match_fail', {sourceId, day, songId, matchState, errorCode, retryAt, expectedEntryRevision, expectedToken}, options),
+  recommendationMatchFailV2: (request: RecommendationMatchFailRequest_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<RecommendationSongRecord_Serialize>('recommendation_match_fail_v2', {request}, options),
+  recommendationMatchReset: (sourceId: string, day: string, expectedToken: string, options?: InvokeOptions) => __TAURI_INVOKE<number>('recommendation_match_reset', {sourceId, day, expectedToken}, options),
+  /**
+   *  Materialize the catalog identity before a recommendation enters the player
+   *  or library. The lyric body is filled by the standard selected-lyrics cache.
+   */
+  recommendationPrepareTracks: (expectedAccountSession: string, bindings: PrepareRecommendationTrack_Deserialize[], options?: InvokeOptions) => __TAURI_INVOKE<EnrichedTrack_Serialize[]>('recommendation_prepare_tracks', {expectedAccountSession, bindings}, options),
+  recommendationRefresh: (sourceId: string, day: string, expectedToken: string, confirmEmpty: boolean | null, options?: InvokeOptions) => __TAURI_INVOKE<RecommendationRefreshResponse_Serialize>('recommendation_refresh', {sourceId, day, expectedToken, confirmEmpty}, options),
+  recommendationSourceRemove: (sourceId: string, expectedRevision: number, options?: InvokeOptions) => __TAURI_INVOKE<null>('recommendation_source_remove', {sourceId, expectedRevision}, options),
+  recommendationSourceRename: (sourceId: string, name: string, expectedRevision: number, options?: InvokeOptions) => __TAURI_INVOKE<RecommendationSourceRecord_Serialize>('recommendation_source_rename', {sourceId, name, expectedRevision}, options),
+  recommendationSources: (options?: InvokeOptions) => __TAURI_INVOKE<RecommendationSourceRecord_Serialize[]>('recommendation_sources', undefined, options),
   contentVisibility: (options?: InvokeOptions) => __TAURI_INVOKE<Value>('content_visibility', undefined, options),
   contentVisibilitySave: (expectedSession: string, changes: Rule[], options?: InvokeOptions) => __TAURI_INVOKE<null>('content_visibility_save', {expectedSession, changes}, options)
 }
 
 /* Types */
+export type AccountProfile = AccountProfile_Serialize | AccountProfile_Deserialize
+
+export type AccountProfile_Deserialize = {
+  loggedIn: boolean
+  userId?: number | null
+  name?: string | null
+  avatarUrl?: string | null
+  level?: number | null
+  seniorMember?: boolean | null
+  vipActive?: boolean | null
+  vipType?: number | null
+  vipTheme?: string | null
+  vipLabel?: string | null
+}
+
+export type AccountProfile_Serialize = {
+  loggedIn: boolean
+  userId: number | null
+  name: string | null
+  avatarUrl: string | null
+  level: number | null
+  seniorMember?: boolean
+  vipActive: boolean | null
+  vipType?: number
+  vipTheme?: string
+  vipLabel?: string
+}
+
+export type Area = 'playback' | 'video' | 'sync' | 'download' | 'startup' | 'plugin'
+
 export type AudioQuality = {
   lossless: boolean
   bitrate: number
@@ -381,6 +464,8 @@ export type DanmakuItem = {
   text: string
 }
 
+export type Domain = 'library' | 'statistics'
+
 export type DownloadRecord = DownloadRecord_Serialize | DownloadRecord_Deserialize
 
 export type DownloadRecord_Deserialize = {
@@ -458,6 +543,22 @@ export type DownloadTrackRequest_Serialize = {
   exportFormat: string | null
 }
 
+export type Engine = 'web-audio' | 'web-video' | 'android-media-player' | 'android-exoplayer' | 'av-player' | 'ohos-avplayer' | 'webview2' | 'wk-webview'
+
+export type EnrichedTrack = EnrichedTrack_Serialize | EnrichedTrack_Deserialize
+
+export type EnrichedTrack_Deserialize = {
+  track: TrackRecord_Deserialize
+  lyrics?: StoredLyrics | null
+  changed: boolean
+}
+
+export type EnrichedTrack_Serialize = {
+  track: TrackRecord_Serialize
+  lyrics: StoredLyrics | null
+  changed: boolean
+}
+
 export type Entry = Entry_Serialize | Entry_Deserialize
 
 export type Entry_Deserialize = {
@@ -522,6 +623,24 @@ export type ExternalSong_Serialize = {
   coverUrl: string | null
 }
 
+export type FavoriteFolder = {
+  id: number
+  title: string
+  media_count: number
+}
+
+export type FavoritePage = FavoritePage_Serialize | FavoritePage_Deserialize
+
+export type FavoritePage_Deserialize = {
+  medias?: FavoriteVideo_Deserialize[] | null
+  has_more: boolean
+}
+
+export type FavoritePage_Serialize = {
+  medias: FavoriteVideo_Serialize[] | null
+  has_more: boolean
+}
+
 export type FavoriteVideo = FavoriteVideo_Serialize | FavoriteVideo_Deserialize
 
 export type FavoriteVideo_Deserialize = {
@@ -558,6 +677,204 @@ export type FeedPage_Serialize = {
   nextPage: number | null
 }
 
+export type FeedbackAccount = {
+  uid: string
+  accountSession: string
+}
+
+export type FeedbackDiagnostic = FeedbackDiagnostic_Serialize | FeedbackDiagnostic_Deserialize
+
+export type FeedbackDiagnostic_Deserialize = {
+  schemaVersion: number
+  operation: string
+  records: Record_Deserialize[]
+}
+
+export type FeedbackDiagnostic_Serialize = {
+  schemaVersion: number
+  operation: string
+  records: Record_Serialize[]
+}
+
+export type FeedbackEnvironment = FeedbackEnvironment_Serialize | FeedbackEnvironment_Deserialize
+
+export type FeedbackEnvironment_Deserialize = {
+  system: string
+  systemBuild?: string | null
+  apiLevel?: number | null
+  deviceModel?: string | null
+  architecture?: string | null
+  webview: string
+  webviewPackage?: string | null
+  largeScreen?: boolean | null
+}
+
+export type FeedbackEnvironment_Serialize = {
+  system: string
+  systemBuild?: string
+  apiLevel?: number
+  deviceModel?: string
+  architecture?: string
+  webview: string
+  webviewPackage?: string
+  largeScreen?: boolean
+}
+
+export type FeedbackFollowUp = FeedbackFollowUp_Serialize | FeedbackFollowUp_Deserialize
+
+export type FeedbackFollowUpInput = FeedbackFollowUpInput_Serialize | FeedbackFollowUpInput_Deserialize
+
+export type FeedbackFollowUpInput_Deserialize = {
+  requestId: string
+  message?: string | null
+  diagnostic?: FeedbackDiagnostic_Deserialize | null
+  images?: FeedbackImageInput[]
+}
+
+export type FeedbackFollowUpInput_Serialize = {
+  requestId: string
+  message: string | null
+  diagnostic: FeedbackDiagnostic_Serialize | null
+  images: FeedbackImageInput[]
+}
+
+export type FeedbackFollowUp_Deserialize = {
+  id: string
+  body?: string | null
+  createdAt: string
+  imageCount: number
+  hasDiagnostic: boolean
+}
+
+export type FeedbackFollowUp_Serialize = {
+  id: string
+  body?: string
+  createdAt: string
+  imageCount: number
+  hasDiagnostic: boolean
+}
+
+export type FeedbackImageInput = {
+  mimeType: string
+  base64: string
+}
+
+export type FeedbackInput = FeedbackInput_Serialize | FeedbackInput_Deserialize
+
+export type FeedbackInput_Deserialize = {
+  category: string
+  title: string
+  message: string
+  email?: string | null
+  contact?: string
+  consent: boolean
+  policyVersion: string
+  images?: FeedbackImageInput[]
+  accountSession: string
+  anonymous?: boolean
+  environment?: FeedbackEnvironment_Deserialize | null
+  diagnostic?: FeedbackDiagnostic_Deserialize | null
+}
+
+export type FeedbackInput_Serialize = {
+  category: string
+  title: string
+  message: string
+  email: string | null
+  contact: string
+  consent: boolean
+  policyVersion: string
+  images: FeedbackImageInput[]
+  accountSession: string
+  anonymous: boolean
+  environment: FeedbackEnvironment_Serialize | null
+  diagnostic: FeedbackDiagnostic_Serialize | null
+}
+
+export type FeedbackPolicy = {
+  version: string
+  title: string
+  sections: [string, string][]
+}
+
+export type FeedbackReceipt = {
+  id: string
+}
+
+export type FeedbackReply = {
+  id: string
+  body: string
+  createdAt: string
+}
+
+export type FeedbackResolutionAnswer = 'resolved' | 'unresolved'
+
+export type FeedbackResolutionCheck = FeedbackResolutionCheck_Serialize | FeedbackResolutionCheck_Deserialize
+
+export type FeedbackResolutionCheck_Deserialize = {
+  completionRevision: string
+  answer?: FeedbackResolutionAnswer | null
+  answeredAt?: string | null
+}
+
+export type FeedbackResolutionCheck_Serialize = {
+  completionRevision: string
+  answer?: FeedbackResolutionAnswer
+  answeredAt?: string
+}
+
+export type FeedbackResolutionHistory = FeedbackResolutionHistory_Serialize | FeedbackResolutionHistory_Deserialize
+
+export type FeedbackResolutionHistory_Deserialize = {
+  completionRevision: string
+  completedAt: string
+  answer: FeedbackResolutionAnswer
+  answeredAt: string
+  reason?: string | null
+}
+
+export type FeedbackResolutionHistory_Serialize = {
+  completionRevision: string
+  completedAt: string
+  answer: FeedbackResolutionAnswer
+  answeredAt: string
+  reason?: string
+}
+
+export type FeedbackStatus = FeedbackStatus_Serialize | FeedbackStatus_Deserialize
+
+export type FeedbackStatusValue = 'new' | 'in_progress' | 'resolved' | 'closed'
+
+export type FeedbackStatus_Deserialize = {
+  id: string
+  status: FeedbackStatusValue
+  description?: string | null
+  createdAt: string
+  statusChangedAt?: string | null
+  completedAt?: string | null
+  replies: FeedbackReply[]
+  updateRevision?: string | null
+  canFollowUp?: boolean | null
+  followUps?: FeedbackFollowUp_Deserialize[]
+  resolutionCheck?: FeedbackResolutionCheck_Deserialize | null
+  resolutionHistory?: FeedbackResolutionHistory_Deserialize[]
+}
+
+export type FeedbackStatus_Serialize = {
+  id: string
+  status: FeedbackStatusValue
+  description?: string
+  createdAt: string
+  statusChangedAt?: string
+  completedAt?: string
+  replies: FeedbackReply[]
+  updateRevision?: string
+  canFollowUp?: boolean
+  followUps?: FeedbackFollowUp_Serialize[]
+  resolutionCheck?: FeedbackResolutionCheck_Serialize
+  resolutionHistory?: FeedbackResolutionHistory_Serialize[]
+}
+
 export type Folder = {
   id: string
   name: string
@@ -588,6 +905,54 @@ export type ImportEntry_Serialize = {
   metadata: MetadataPatch_Serialize | null
   replaceTrackId: string | null
   originalPosition: number | null
+}
+
+export type Input = Input_Serialize | Input_Deserialize
+
+export type Input_Deserialize = {
+  operation?: string
+  area?: Area
+  step?: Step
+  outcome?: Outcome
+  code?: string | null
+  initialCode?: string | null
+  source?: Source | null
+  origin?: Source | null
+  engine?: Engine | null
+  elapsedMs?: number | null
+  http?: number | null
+  requestedQuality?: number | null
+  actualQuality?: number | null
+  codec?: string | null
+  bvid?: string | null
+  cid?: number | null
+  bytes?: number | null
+  domain?: Domain | null
+  pluginId?: string | null
+  pluginVersion?: string | null
+}
+
+export type Input_Serialize = {
+  operation: string
+  area: Area
+  step: Step
+  outcome: Outcome
+  code?: string
+  initialCode?: string
+  source?: Source
+  origin?: Source
+  engine?: Engine
+  elapsedMs?: number
+  http?: number
+  requestedQuality?: number
+  actualQuality?: number
+  codec?: string
+  bvid?: string
+  cid?: number
+  bytes?: number
+  domain?: Domain
+  pluginId?: string
+  pluginVersion?: string
 }
 
 export type JobState = 'running' | 'paused' | 'completed' | 'cancelled'
@@ -778,6 +1143,8 @@ export type MetadataPatch_Serialize = {
   coverUrl: string | null
 }
 
+export type Outcome = 'started' | 'succeeded' | 'failed' | 'skipped' | 'cancelled'
+
 export type PauseReason = 'rateLimited' | 'verificationRequired' | 'authRequired' | 'network' | 'user' | 'other'
 
 export type PendingVideo = PendingVideo_Serialize | PendingVideo_Deserialize
@@ -866,6 +1233,18 @@ export type Preference_Serialize = {
   sortRule: string | null
 }
 
+export type PrepareRecommendationTrack = PrepareRecommendationTrack_Serialize | PrepareRecommendationTrack_Deserialize
+
+export type PrepareRecommendationTrack_Deserialize = {
+  track: TrackInput_Deserialize
+  reference: RecommendationBindingRef
+}
+
+export type PrepareRecommendationTrack_Serialize = {
+  track: TrackInput_Serialize
+  reference: RecommendationBindingRef
+}
+
 export type Progress = Progress_Serialize | Progress_Deserialize
 
 export type Progress_Deserialize = {
@@ -886,6 +1265,41 @@ export type Progress_Serialize = {
   total: number
 } & Counts
 
+export type QrGenerateResponse = {
+  attemptId: string
+  qrUrl: string
+}
+
+export type QrLogin = {
+  key: string
+  url: string
+}
+
+export type QrLoginStatus = QrLoginStatus_Serialize | QrLoginStatus_Deserialize
+
+export type QrLoginStatus_Deserialize = {
+  status: string
+  message: string
+  cookieHeader?: string | null
+}
+
+export type QrLoginStatus_Serialize = {
+  status: string
+  message: string
+}
+
+export type QrPollResponse = QrPollResponse_Serialize | QrPollResponse_Deserialize
+
+export type QrPollResponse_Deserialize = {
+  status: string
+  source?: RecommendationSourceRecord_Deserialize | null
+}
+
+export type QrPollResponse_Serialize = {
+  status: string
+  source?: RecommendationSourceRecord_Serialize
+}
+
 export type QualityOption = QualityOption_Serialize | QualityOption_Deserialize
 
 export type QualityOption_Deserialize = {
@@ -903,6 +1317,174 @@ export type QualityOption_Serialize = {
 export type QualityPreferences = {
   audioId: number
   videoHeight: number
+}
+
+export type RecommendationBindingRef = {
+  sourceId: string
+  day: string
+  neteaseSongId: string
+  entryRevision: number
+}
+
+/**  Arguments for [`recommendation_match_fail_v2`]. */
+export type RecommendationMatchFailRequest = RecommendationMatchFailRequest_Serialize | RecommendationMatchFailRequest_Deserialize
+
+/**  Arguments for [`recommendation_match_fail_v2`]. */
+export type RecommendationMatchFailRequest_Deserialize = {
+  sourceId: string
+  day: string
+  songId: string
+  matchState: string
+  errorCode?: string | null
+  retryAt?: number | null
+  expectedEntryRevision: number
+  expectedToken: string
+}
+
+/**  Arguments for [`recommendation_match_fail_v2`]. */
+export type RecommendationMatchFailRequest_Serialize = {
+  sourceId: string
+  day: string
+  songId: string
+  matchState: string
+  errorCode: string | null
+  retryAt: number | null
+  expectedEntryRevision: number
+  expectedToken: string
+}
+
+export type RecommendationRefreshResponse = RecommendationRefreshResponse_Serialize | RecommendationRefreshResponse_Deserialize
+
+export type RecommendationRefreshResponse_Deserialize = {
+  snapshot?: RecommendationSnapshotRecord_Deserialize | null
+  needsConfirmation: boolean
+}
+
+export type RecommendationRefreshResponse_Serialize = {
+  snapshot: RecommendationSnapshotRecord_Serialize | null
+  needsConfirmation: boolean
+}
+
+export type RecommendationSnapshotRecord = RecommendationSnapshotRecord_Serialize | RecommendationSnapshotRecord_Deserialize
+
+export type RecommendationSnapshotRecord_Deserialize = {
+  source: RecommendationSourceRecord_Deserialize
+  day: string
+  fetchedAt?: number | null
+  songCount: number
+  songs: RecommendationSongRecord_Deserialize[]
+}
+
+export type RecommendationSnapshotRecord_Serialize = {
+  source: RecommendationSourceRecord_Serialize
+  day: string
+  fetchedAt?: number
+  songCount: number
+  songs: RecommendationSongRecord_Serialize[]
+}
+
+export type RecommendationSongRecord = RecommendationSongRecord_Serialize | RecommendationSongRecord_Deserialize
+
+export type RecommendationSongRecord_Deserialize = {
+  sourceId: string
+  day: string
+  position: number
+  neteaseSongId: string
+  title: string
+  artists: string[]
+  album?: string | null
+  durationSeconds?: number | null
+  coverUrl?: string | null
+  matchState: string
+  trackId?: string | null
+  bvid?: string | null
+  cid?: number | null
+  track?: Value | null
+  matchMode?: string | null
+  entryRevision: number
+  matchAttempts: number
+  matchRetryAt?: number | null
+  matchErrorCode?: string | null
+  matchedAt?: number | null
+}
+
+export type RecommendationSongRecord_Serialize = {
+  sourceId: string
+  day: string
+  position: number
+  neteaseSongId: string
+  title: string
+  artists: string[]
+  album?: string
+  durationSeconds?: number | null
+  coverUrl?: string
+  matchState: string
+  trackId?: string
+  bvid?: string
+  cid?: number
+  track?: Value
+  matchMode?: string
+  entryRevision: number
+  matchAttempts: number
+  matchRetryAt?: number
+  matchErrorCode?: string
+  matchedAt?: number
+}
+
+export type RecommendationSourceRecord = RecommendationSourceRecord_Serialize | RecommendationSourceRecord_Deserialize
+
+export type RecommendationSourceRecord_Deserialize = {
+  id: string
+  provider: string
+  providerUid: string
+  nickname: string
+  name: string
+  nameCustom: boolean
+  sortOrder: number
+  revision: number
+  credentialToken: string
+  termsAcceptedAt?: number | null
+  lastRefreshAt?: number | null
+  lastRefreshState: string
+  lastErrorCode?: string | null
+  lastErrorAt?: number | null
+  retryAt?: number | null
+  createdAt: number
+  updatedAt: number
+}
+
+export type RecommendationSourceRecord_Serialize = {
+  id: string
+  provider: string
+  providerUid: string
+  nickname: string
+  name: string
+  nameCustom: boolean
+  sortOrder: number
+  revision: number
+  credentialToken: string
+  termsAcceptedAt?: number
+  lastRefreshAt?: number
+  lastRefreshState: string
+  lastErrorCode?: string
+  lastErrorAt?: number
+  retryAt?: number
+  createdAt: number
+  updatedAt: number
+}
+
+export type Record = Record_Serialize | Record_Deserialize
+
+export type Record_Deserialize = {
+  at: number
+  build: string
+  event: Input_Deserialize
+}
+
+export type Record_Serialize = {
+  at: number
+  build: string
+  event: Input_Serialize
 }
 
 export type Rule = {
@@ -1110,6 +1692,40 @@ export type SourceTitleContext_Serialize = {
   chapterContext: boolean
 }
 
+export type Step =
+  | 'resolve'
+  | 'source'
+  | 'media-ready'
+  | 'start'
+  | 'buffer'
+  | 'decode'
+  | 'quality-switch'
+  | 'control'
+  | 'recovery'
+  | 'track-record'
+  | 'audio-focus'
+  | 'media-key'
+  | 'export'
+  | 'transfer'
+  | 'convert'
+  | 'destination'
+  | 'exchange'
+  | 'backoff'
+  | 'database'
+  | 'media-proxy'
+  | 'native-ready'
+  | 'webview-ready'
+  | 'webview-process'
+  | 'process-exit'
+  | 'previous-startup'
+  | 'plugin-activate'
+  | 'plugin-queue'
+  | 'plugin-execute'
+  | 'plugin-capability'
+  | 'plugin-render'
+  | 'plugin-deactivate'
+  | 'plugin-exit'
+
 export type StoredLyrics = {
   trackId: string
   provider: string
@@ -1120,6 +1736,36 @@ export type StoredLyrics = {
   selectedManually: boolean
   writeToken: string
   accountSession: string
+}
+
+export type SubscribedSeason = SubscribedSeason_Serialize | SubscribedSeason_Deserialize
+
+export type SubscribedSeasonPage = SubscribedSeasonPage_Serialize | SubscribedSeasonPage_Deserialize
+
+export type SubscribedSeasonPage_Deserialize = {
+  items: SubscribedSeason_Deserialize[]
+  nextPage?: number | null
+}
+
+export type SubscribedSeasonPage_Serialize = {
+  items: SubscribedSeason_Serialize[]
+  nextPage: number | null
+}
+
+export type SubscribedSeason_Deserialize = {
+  reference: string
+  title: string
+  coverUrl: string
+  uploaderName: string
+  videoCount?: number | null
+}
+
+export type SubscribedSeason_Serialize = {
+  reference: string
+  title: string
+  coverUrl: string
+  uploaderName: string
+  videoCount: number | null
 }
 
 export type SubtitleChoice = {
@@ -1213,6 +1859,29 @@ export type TrackRecord_Serialize = {
   sourceVideoTitle: string
   titleOverridden: boolean
   sourceTitleContext: SourceTitleContext_Serialize | null
+}
+
+export type TrackedFeedback = TrackedFeedback_Serialize | TrackedFeedback_Deserialize
+
+export type TrackedFeedbackUpdate = {
+  localId: string
+  updateRevision: string
+}
+
+export type TrackedFeedback_Deserialize = {
+  localId: string
+  id?: string | null
+  title: string
+  description?: string | null
+  createdAt: string
+}
+
+export type TrackedFeedback_Serialize = {
+  localId: string
+  id?: string
+  title: string
+  description?: string
+  createdAt: string
 }
 
 export type UpdateRelease = UpdateRelease_Serialize | UpdateRelease_Deserialize
