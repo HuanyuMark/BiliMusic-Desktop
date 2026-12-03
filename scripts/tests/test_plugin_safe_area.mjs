@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
-import {test} from 'node:test'
+import {test} from 'vitest'
 import {fileURLToPath} from 'node:url'
 import {validateManifest} from '../../packages/plugin-sdk/contract.mjs'
 import {buildProject} from '../../packages/plugin-tools/project.mjs'

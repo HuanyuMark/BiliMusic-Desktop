@@ -261,7 +261,7 @@ test('new releases verify 11 platform entries while same-version patches still v
   const previous = {version: '0.5.1', platforms: [...manifest.platforms, ...retired]}
   const verify = async (version, platforms) => {
     await writeFile(plan, JSON.stringify({manifest: {version, platforms}, previous}))
-    await run(process.execPath, ['--import', preload, resolve('scripts/verify_release_downloads.mjs'), plan, report, 'a'.repeat(64)])
+    await run(process.execPath, ['--import', pathToFileURL(preload).href, resolve('scripts/verify_release_downloads.mjs'), plan, report, 'a'.repeat(64)])
     return JSON.parse(await readFile(report, 'utf8')).results
   }
   assert.equal(manifest.platforms.length, 11)

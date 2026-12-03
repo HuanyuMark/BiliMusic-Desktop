@@ -6,7 +6,7 @@ import {readFileSync, globSync} from 'node:fs'
 // their own size controls; everything else must use a typography token.
 const excluded = /(^|[\s,>+~])\.(lyrics-scroll|lyric-secondary|floating-lyric-line|floating-settings-preview|large-lyric-line)\b/
 const allowed = [
-  /^var\(--text-[\d-]+\)$/, // token
+  /^var\(--text-[\w-]+\)$/, // token
   /^calc\(-?[\d.]+rem \* var\(--text-scale, 1\)\)$/, // rem scaled by the user setting
   /^clamp\(calc\([^)]* \* var\(--text-scale, 1\)\), calc\([^)]* \* var\(--text-scale, 1\)\), calc\([^)]* \* var\(--text-scale, 1\)\)\)$/, // scale each clamp bound so engines without clamp() still drop the declaration
   /^calc\([\d.]+px \* var\(--large-scale\)\)$/, // car root size, intentionally outside the text scale
@@ -63,8 +63,8 @@ test('the font shorthand no longer hides a raw size', () => {
 })
 
 test('every referenced typography token is defined', () => {
-  const defined = new Set(css.flatMap(({source}) => [...source.matchAll(/(--text-[\d-]+)\s*:/g)].map(match => match[1])))
-  const referenced = new Set(css.flatMap(({source}) => [...source.matchAll(/var\((--text-[\d-]+)\)/g)].map(match => match[1])))
+  const defined = new Set(css.flatMap(({source}) => [...source.matchAll(/(--text-[\w-]+)\s*:/g)].map(match => match[1])))
+  const referenced = new Set(css.flatMap(({source}) => [...source.matchAll(/var\((--text-[\w-]+)\)/g)].map(match => match[1])))
   const missing = [...referenced].filter(token => !defined.has(token))
   assert.deepEqual(missing, [], '在 src/styles/global.css 的 :root 中补上缺失的 token')
   assert.ok(

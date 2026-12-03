@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import {readdir, readFile} from 'node:fs/promises'
 import {join} from 'node:path'
-import test from 'node:test'
+import {test} from 'vitest'
 
 async function sources(root, extensions) {
   const files = await readdir(root, {recursive: true})
-  return Promise.all(files.filter(file => extensions.test(file)).map(async file => [join(root, file), await readFile(join(root, file), 'utf8')]))
+  return Promise.all(files.filter(file => extensions.test(file)).map(async file => [join(root, file).replaceAll('\\', '/'), await readFile(join(root, file), 'utf8')]))
 }
 
 test('all application selects use the shared primitive', async () => {

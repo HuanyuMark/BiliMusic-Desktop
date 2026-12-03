@@ -78,38 +78,6 @@
   --on-accent: #07131b;
   --cyan: var(--plugin-accent-dark, #51dbea);
   --blue: #54a7ff;
-  /* Typography scale. The base is px so the car edition's 1800px root-size
-     step does not silently enlarge text; the car instead multiplies by its
-     own --large-scale, and every token then applies the user's --text-scale.
-     Legacy rem sizes stay in rem and keep following the root as before. */
-  --text-multiplier: 1;
-  --text-scale: 1;
-  --text-8: calc(8px * var(--text-multiplier, 1) * var(--text-scale, 1));
-  --text-9: calc(9px * var(--text-multiplier, 1) * var(--text-scale, 1));
-  --text-9-5: calc(9.5px * var(--text-multiplier, 1) * var(--text-scale, 1));
-  --text-10: calc(10px * var(--text-multiplier, 1) * var(--text-scale, 1));
-  --text-10-5: calc(10.5px * var(--text-multiplier, 1) * var(--text-scale, 1));
-  --text-11: calc(11px * var(--text-multiplier, 1) * var(--text-scale, 1));
-  --text-11-5: calc(11.5px * var(--text-multiplier, 1) * var(--text-scale, 1));
-  --text-12: calc(12px * var(--text-multiplier, 1) * var(--text-scale, 1));
-  --text-12-5: calc(12.5px * var(--text-multiplier, 1) * var(--text-scale, 1));
-  --text-13: calc(13px * var(--text-multiplier, 1) * var(--text-scale, 1));
-  --text-13-5: calc(13.5px * var(--text-multiplier, 1) * var(--text-scale, 1));
-  --text-14: calc(14px * var(--text-multiplier, 1) * var(--text-scale, 1));
-  --text-15: calc(15px * var(--text-multiplier, 1) * var(--text-scale, 1));
-  --text-15-5: calc(15.5px * var(--text-multiplier, 1) * var(--text-scale, 1));
-  --text-16: calc(16px * var(--text-multiplier, 1) * var(--text-scale, 1));
-  --text-17: calc(17px * var(--text-multiplier, 1) * var(--text-scale, 1));
-  --text-18: calc(18px * var(--text-multiplier, 1) * var(--text-scale, 1));
-  --text-19: calc(19px * var(--text-multiplier, 1) * var(--text-scale, 1));
-  --text-20: calc(20px * var(--text-multiplier, 1) * var(--text-scale, 1));
-  --text-21: calc(21px * var(--text-multiplier, 1) * var(--text-scale, 1));
-  --text-22: calc(22px * var(--text-multiplier, 1) * var(--text-scale, 1));
-  --text-23: calc(23px * var(--text-multiplier, 1) * var(--text-scale, 1));
-  --text-24: calc(24px * var(--text-multiplier, 1) * var(--text-scale, 1));
-  --text-25: calc(25px * var(--text-multiplier, 1) * var(--text-scale, 1));
-  --text-28: calc(28px * var(--text-multiplier, 1) * var(--text-scale, 1));
-  --text-40: calc(40px * var(--text-multiplier, 1) * var(--text-scale, 1));
 }
 
 * { box-sizing: border-box; }

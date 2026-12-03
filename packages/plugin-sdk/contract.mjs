@@ -401,19 +401,29 @@ function assertDependencies(manifest, platforms) {
       || manifest.dependencies.some(item => item.id === manifest.id || item.platforms?.some(platform => !platforms.includes(platform))))) {
     throw new PluginError('invalid_argument', 'Invalid plugin dependencies', {field: 'dependencies'})
   }
+}
+
+function assertUniqueContributionIds(contributes) {
+  if (contributionSections(contributes).some(section => section && !unique(section.map(item => item.id)))) {
+    throw new PluginError('invalid_argument', 'Duplicate contribution ID', {field: 'contributes'})
+  }
+}
+
+function assertSlotContributions(contributes) {
+  const commands = new Set(contributes.commands?.map(item => item.id))
+  if (contributes.slots?.some(slot => ((slot.placement === 'explore.cards') !== (slot.template === 'card')) ||
+      (slot.command && !commands.has(slot.command)) || (slot.tabLabel !== undefined && slot.template !== 'rankedList'))) {
+    throw new PluginError('invalid_argument', 'Invalid slot placement, command, or tab label', {field: 'contributes.slots'})
+  }
+}
+
+function assertDeviceLayout(manifest, platforms, contributes) {
   if (contributes.deviceLayout) {
     const [major, minor, patch] = manifest.minAppVersion.split('.').map(Number)
     if (manifest.hostApiVersion !== 2 || (major === 0 && (minor < 5 || (minor === 5 && patch < 2))) ||
         !platforms.some(platform => platform === 'android' || platform === 'harmony')) {
       throw new PluginError('invalid_argument', 'Device layout requires SDK v2, app 0.5.2 and a supported platform', {field: 'contributes.deviceLayout'})
     }
-  }
-  const sections = [contributes.commands, contributes.views, contributes.slots, contributes.settings, contributes.themes, contributes.providers]
-  if (sections.some(section => section && !unique(section.map(item => item.id)))) throw new PluginError('invalid_argument', 'Duplicate contribution ID', {field: 'contributes'})
-  const commands = new Set(contributes.commands?.map(item => item.id))
-  if (contributes.slots?.some(slot => ((slot.placement === 'explore.cards') !== (slot.template === 'card')) ||
-      (slot.command && !commands.has(slot.command)) || (slot.tabLabel !== undefined && slot.template !== 'rankedList'))) {
-    throw new PluginError('invalid_argument', 'Invalid slot placement, command, or tab label', {field: 'contributes.slots'})
   }
 }
 
@@ -458,6 +468,7 @@ export function validateManifest(manifest) {
   assertUniquePermissionNames(permissions)
   assertPermissionPlatforms(permissions, platforms)
   assertDependencies(manifest, platforms)
+  assertDeviceLayout(manifest, platforms, contributes)
   assertUniqueContributionIds(contributes)
   assertSlotContributions(contributes)
   assertUniqueActivationEvents(contributes)

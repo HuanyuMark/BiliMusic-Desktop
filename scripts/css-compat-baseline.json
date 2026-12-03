@@ -104,6 +104,44 @@
         }
       }
     },
+    "src/features/plugins/safe-area-controls.css": {
+      "chrome66": {
+        "css-color-mix": {
+          "count": 3
+        },
+        "css-logical-props": {
+          "count": 3
+        },
+        "css-math-functions": {
+          "count": 3
+        },
+        "flexbox-gap": {
+          "count": 2
+        }
+      },
+      "chrome91": {
+        "css-color-mix": {
+          "count": 3
+        }
+      },
+      "safari13": {
+        "css-color-mix": {
+          "count": 3
+        },
+        "css-logical-props": {
+          "count": 3
+        },
+        "css-overscroll-behavior": {
+          "count": 1
+        },
+        "css-touch-action": {
+          "count": 1
+        },
+        "flexbox-gap": {
+          "count": 2
+        }
+      }
+    },
     "src/features/search/explore.css": {
       "chrome66": {
         "css-color-mix": {
@@ -216,7 +254,7 @@
           "count": 2
         },
         "css-math-functions": {
-          "count": 11
+          "count": 12
         },
         "css-text-decoration-thickness": {
           "count": 1
@@ -291,41 +329,10 @@
         }
       }
     },
-    "src/features/settings/safe-area-settings.css": {
+    "src/features/settings/text-size-settings.css": {
       "chrome66": {
-        "css-color-mix": {
-          "count": 4
-        },
-        "css-logical-props": {
-          "count": 3
-        },
         "css-math-functions": {
-          "count": 3
-        },
-        "flexbox-gap": {
-          "count": 3
-        }
-      },
-      "chrome91": {
-        "css-color-mix": {
           "count": 4
-        }
-      },
-      "safari13": {
-        "css-color-mix": {
-          "count": 4
-        },
-        "css-logical-props": {
-          "count": 3
-        },
-        "css-overscroll-behavior": {
-          "count": 1
-        },
-        "css-touch-action": {
-          "count": 1
-        },
-        "flexbox-gap": {
-          "count": 3
         }
       }
     },
@@ -340,8 +347,16 @@
       }
     },
     "src/features/video/video-description.css": {
+      "chrome66": {
+        "flexbox-gap": {
+          "count": 1
+        }
+      },
       "safari13": {
         "css-overscroll-behavior": {
+          "count": 1
+        },
+        "flexbox-gap": {
           "count": 1
         }
       }
@@ -355,7 +370,7 @@
           "count": 20
         },
         "css-color-mix": {
-          "count": 11
+          "count": 10
         },
         "css-env-function": {
           "count": 7
@@ -382,7 +397,7 @@
           "count": 2
         },
         "flexbox-gap": {
-          "count": 41
+          "count": 42
         },
         "viewport-unit-variants": {
           "count": 1
@@ -701,6 +716,9 @@
         "css-env-function": {
           "count": 2
         },
+        "css-logical-props": {
+          "count": 1
+        },
         "css-math-functions": {
           "count": 1
         },
@@ -713,6 +731,9 @@
       },
       "safari13": {
         "css-color-mix": {
+          "count": 1
+        },
+        "css-logical-props": {
           "count": 1
         },
         "flexbox-gap": {
@@ -1187,13 +1208,8 @@
       }
     },
     "src/styles/components/select-menu.css": {
-      "chrome66": {
-        "flexbox-gap": {
-          "count": 1
-        }
-      },
       "safari13": {
-        "flexbox-gap": {
+        "css-overscroll-behavior": {
           "count": 1
         }
       }
@@ -1205,6 +1221,9 @@
         },
         "css-color-mix": {
           "count": 3
+        },
+        "css-logical-props": {
+          "count": 2
         },
         "css-math-functions": {
           "count": 3
@@ -1219,6 +1238,9 @@
         },
         "css-color-mix": {
           "count": 3
+        },
+        "css-logical-props": {
+          "count": 2
         },
         "flexbox-gap": {
           "count": 8
@@ -1297,10 +1319,13 @@
     "src/styles/extension-theme.css": {
       "chrome66": {
         "css-color-mix": {
-          "count": 9
+          "count": 11
         },
         "css-matches-pseudo": {
           "count": 8
+        },
+        "css-not-sel-list": {
+          "count": 1
         },
         "css-unprefixed-mask": {
           "count": 1
@@ -1308,7 +1333,7 @@
       },
       "safari13": {
         "css-color-mix": {
-          "count": 9
+          "count": 11
         },
         "css-matches-pseudo": {
           "count": 8
@@ -1336,7 +1361,7 @@
           "count": 11
         },
         "css-matches-pseudo": {
-          "count": 2
+          "count": 4
         },
         "css-math-functions": {
           "count": 41
@@ -1349,6 +1374,9 @@
         },
         "css-unprefixed-mask": {
           "count": 1
+        },
+        "css-where": {
+          "count": 2
         },
         "flexbox-gap": {
           "count": 54
@@ -1371,7 +1399,7 @@
           "count": 11
         },
         "css-matches-pseudo": {
-          "count": 2
+          "count": 4
         },
         "css-overscroll-behavior": {
           "count": 4
@@ -1387,6 +1415,9 @@
         },
         "css-unprefixed-mask": {
           "count": 1
+        },
+        "css-where": {
+          "count": 2
         },
         "flexbox-gap": {
           "count": 54
