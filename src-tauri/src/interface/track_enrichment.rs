@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 #[cfg(any(desktop, target_os = "ios", target_os = "android", target_env = "ohos"))]
 use tauri::State;
 
-#[derive(Serialize)]
+#[derive(Serialize, specta::Type)]
 pub struct EnrichedTrack {
     pub(super) track: TrackRecord,
     pub(super) lyrics: Option<StoredLyrics>,
