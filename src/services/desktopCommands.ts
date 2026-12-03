@@ -7,9 +7,24 @@
 // `scopedInvoke` in `desktopApi.ts`.
 import {invoke} from '@tauri-apps/api/core'
 import {accountEpoch} from './accountScope'
+import {commands} from './bindings.gen'
 
 export {commands} from './bindings.gen'
 export type * from './bindings.gen'
+
+// The flat-argument shims stay registered and exported during the transition.
+// `download_track` is not exported: it has more arguments than specta supports,
+// and new code should use `commands.downloadTrackV2` with a request object.
+/** @deprecated Use {@link commands.biliCreatorCatalogV2} with a request object. */
+export const biliCreatorCatalog = commands.biliCreatorCatalog
+/** @deprecated Use {@link commands.biliVideoSourceV2} with a request object. */
+export const biliVideoSource = commands.biliVideoSource
+/** @deprecated Use {@link commands.batchMatchCommitV2} with a request object. */
+export const batchMatchCommit = commands.batchMatchCommit
+/** @deprecated Use {@link commands.recommendationMatchFailV2} with a request object. */
+export const recommendationMatchFail = commands.recommendationMatchFail
+/** @deprecated Use {@link commands.syncConnectV2} with a request object. */
+export const syncConnect = commands.syncConnect
 
 /**
  * Resolve the current account session, run [call] with it, and reject when the
