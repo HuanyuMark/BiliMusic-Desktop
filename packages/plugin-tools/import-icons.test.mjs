@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
-import {test} from 'vitest'
+import {onTestFinished, test} from 'vitest'
 import {runCli} from './cli.mjs'
 import {parseSvg} from './import-icons.mjs'
 
@@ -41,9 +41,9 @@ test('drops active SVG content and reads safe paint in nested groups', () => {
   assert.throws(() => parseSvg('<svg><path d="M0 0 X1 1"/></svg>'), /Invalid SVG path/)
 })
 
-test('CLI imports SVG and Iconify aliases, including explicit and automatic filled states', async t => {
+test('CLI imports SVG and Iconify aliases, including explicit and automatic filled states', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'icon-import-'))
-  t.after(() => rm(dir, {recursive: true, force: true}))
+  onTestFinished(() => rm(dir, {recursive: true, force: true}))
   const svg = '<svg viewBox="0 0 24 24"><path d="M0 0L3 4L4 3Z"/></svg>'
   await mkdir(join(dir, 'svg'))
   for (const file of ['play', 'play-filled', 'star-outline', 'star-solid']) await writeFile(join(dir, 'svg', file + '.svg'), svg)
