@@ -278,6 +278,22 @@ export const commands = {
   localPlaylistPick: (options?: InvokeOptions) => __TAURI_INVOKE<ExternalPlaylist_Serialize | null>('local_playlist_pick', undefined, options),
   appDownloadUpdate: (requestId: string, onProgress: Channel<UpdateProgress_Deserialize>, options?: InvokeOptions) => __TAURI_INVOKE<null>('app_download_update', {requestId, onProgress}, options),
   appInstallUpdate: (requestId: string, options?: InvokeOptions) => __TAURI_INVOKE<string>('app_install_update', {requestId}, options),
+  floatingLyricsConfigure: (locked: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>('floating_lyrics_configure', {locked}, options),
+  floatingLyricsControl: (action: string, options?: InvokeOptions) => __TAURI_INVOKE<null>('floating_lyrics_control', {action}, options),
+  floatingLyricsEnable: (enabled: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>('floating_lyrics_enable', {enabled}, options),
+  floatingLyricsSnapshot: (options?: InvokeOptions) => __TAURI_INVOKE<Value>('floating_lyrics_snapshot', undefined, options),
+  floatingLyricsUnlock: (options?: InvokeOptions) => __TAURI_INVOKE<null>('floating_lyrics_unlock', undefined, options),
+  floatingLyricsUnlockReady: (options?: InvokeOptions) => __TAURI_INVOKE<null>('floating_lyrics_unlock_ready', undefined, options),
+  floatingLyricsUpdate: (frame: Value, options?: InvokeOptions) => __TAURI_INVOKE<null>('floating_lyrics_update', {frame}, options),
+  desktopMiniPanel: (expanded: boolean, options?: InvokeOptions) => __TAURI_INVOKE<null>('desktop_mini_panel', {expanded}, options),
+  desktopMiniSet: (enabled: boolean, options?: InvokeOptions) => __TAURI_INVOKE<boolean>('desktop_mini_set', {enabled}, options),
+  desktopMiniState: (options?: InvokeOptions) => __TAURI_INVOKE<boolean>('desktop_mini_state', undefined, options),
+  trayPlayerAction: (action: Action, options?: InvokeOptions) => __TAURI_INVOKE<null>('tray_player_action', {action}, options),
+  trayPlayerSnapshot: (options?: InvokeOptions) => __TAURI_INVOKE<TraySnapshot_Serialize>('tray_player_snapshot', undefined, options),
+  desktopMediaUpdate: (snapshot: MediaSnapshot_Deserialize, options?: InvokeOptions) => __TAURI_INVOKE<null>('desktop_media_update', {snapshot}, options),
+  windowCloseToTray: (enabled: boolean | null, options?: InvokeOptions) => __TAURI_INVOKE<boolean>('window_close_to_tray', {enabled}, options),
+  globalShortcutsApply: (bindings: GlobalBinding[], enabled: boolean, suspended: boolean | null, options?: InvokeOptions) => __TAURI_INVOKE<Registration>('global_shortcuts_apply', {bindings, enabled, suspended}, options),
+  globalShortcutsShow: (options?: InvokeOptions) => __TAURI_INVOKE<null>('global_shortcuts_show', undefined, options),
   contentVisibility: (options?: InvokeOptions) => __TAURI_INVOKE<Value>('content_visibility', undefined, options),
   contentVisibilitySave: (expectedSession: string, changes: Rule[], options?: InvokeOptions) => __TAURI_INVOKE<null>('content_visibility_save', {expectedSession, changes}, options)
 }
@@ -310,6 +326,8 @@ export type AccountProfile_Serialize = {
   vipTheme?: string
   vipLabel?: string
 }
+
+export type Action = {action: 'dismiss'} | {action: 'show'} | {action: 'quit'} | {action: 'previous'} | {action: 'toggle'} | {action: 'next'}
 
 export type Area = 'playback' | 'video' | 'sync' | 'download' | 'startup' | 'plugin'
 
@@ -376,6 +394,11 @@ export type BiliVideoSourceRequest_Serialize = {
   cid: number
   refresh: boolean | null
   compatible: boolean | null
+}
+
+export type BindingError = {
+  action: string
+  message: string
 }
 
 export type Bundle = {
@@ -1266,6 +1289,15 @@ export type Folder = {
   scope: string
 }
 
+export type GlobalBinding = {
+  action: string
+  code: string
+  ctrl: boolean
+  alt: boolean
+  shift: boolean
+  meta: boolean
+}
+
 export type Grant = Grant_Serialize | Grant_Deserialize
 
 export type Grant_Deserialize = {
@@ -1756,6 +1788,18 @@ export type MediaOptions_Serialize = {
   video: QualityOption_Serialize[]
   progressiveMp4: boolean
 }
+
+export type MediaSnapshot = MediaSnapshot_Serialize | MediaSnapshot_Deserialize
+
+export type MediaSnapshot_Deserialize = {
+  album: string
+  metadataChanged: boolean
+} & TraySnapshot_Deserialize
+
+export type MediaSnapshot_Serialize = {
+  album: string
+  metadataChanged: boolean
+} & TraySnapshot_Serialize
 
 export type MetadataPatch = MetadataPatch_Serialize | MetadataPatch_Deserialize
 
@@ -2271,6 +2315,11 @@ export type Record_Serialize = {
   at: number
   build: string
   event: Input_Serialize
+}
+
+export type Registration = {
+  registered: string[]
+  errors: BindingError[]
 }
 
 export type Release = {
@@ -2885,6 +2934,36 @@ export type TrackedFeedback_Serialize = {
   title: string
   description?: string
   createdAt: string
+}
+
+export type TraySnapshot = TraySnapshot_Serialize | TraySnapshot_Deserialize
+
+export type TraySnapshot_Deserialize = {
+  id?: string | null
+  title: string
+  artist: string
+  coverUrl?: string | null
+  duration: number | null
+  position: number | null
+  playing: boolean
+  advancing: boolean
+  rate: number | null
+  capturedAt: number
+  theme: string
+}
+
+export type TraySnapshot_Serialize = {
+  id: string | null
+  title: string
+  artist: string
+  coverUrl: string | null
+  duration: number | null
+  position: number | null
+  playing: boolean
+  advancing: boolean
+  rate: number | null
+  capturedAt: number
+  theme: string
 }
 
 export type UpdateProgress = UpdateProgress_Serialize | UpdateProgress_Deserialize
