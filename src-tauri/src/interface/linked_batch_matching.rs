@@ -44,6 +44,7 @@ pub enum PauseReason {
 }
 
 #[derive(Default, Deserialize, Serialize, specta::Type)]
+#[serde(rename = "LinkedMatchCounts")]
 struct Counts {
     matched: usize,
     skipped: usize,
@@ -75,6 +76,7 @@ impl Counts {
 }
 
 #[derive(Deserialize, Serialize, specta::Type)]
+#[serde(rename = "LinkedMatchProgress")]
 #[serde(rename_all = "camelCase")]
 struct Progress {
     run_id: String,

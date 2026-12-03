@@ -97,6 +97,7 @@ pub enum PluginError {
 }
 
 #[derive(Clone, Copy, Serialize, specta::Type)]
+#[serde(rename = "PluginStatus")]
 #[serde(rename_all = "lowercase")]
 enum Status {
     Online,
