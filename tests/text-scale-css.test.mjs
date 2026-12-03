@@ -14,7 +14,7 @@ const allowed = [
   /^inherit$/,
   /^0$/,
   /^[\d.]+em$/, // em follows the parent, which already scales
-  /^var\(--(?:floating|preview)-font-size(?:,[^)]*)?\)$/
+  /^var\(--(?:floating|preview)-font-size(?:,[^)]*|)\)$/
 ]
 
 const css = globSync('src/**/*.css').map(file => ({file, source: readFileSync(file, 'utf8')}))
@@ -40,6 +40,16 @@ test('every font-size either uses a typography token or an excluded control', ()
     }
   }
   assert.deepEqual(offenders, [], '新增字号请使用 --text-* token；歌词/悬浮歌词正文需加入排除列表')
+})
+
+test('plugin font-size tokens accept an optional fallback and reject malformed values', () => {
+  const pattern = allowed[8]
+  assert.match('var(--floating-font-size)', pattern)
+  assert.match('var(--preview-font-size, 12px)', pattern)
+  assert.doesNotMatch('var(--floating-font-size,', pattern)
+  assert.doesNotMatch('var(--other-font-size)', pattern)
+  // Long fallback values must stay linear instead of backtracking.
+  assert.match(`var(--preview-font-size, ${'x'.repeat(50000)})`, pattern)
 })
 
 test('the font shorthand no longer hides a raw size', () => {
